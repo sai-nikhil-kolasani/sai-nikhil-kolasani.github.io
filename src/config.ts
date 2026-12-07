@@ -37,9 +37,8 @@ export const EXPERIENCE: Role[] = [
     period: 'Feb 2025 – Mar 2026',
     location: 'Kissimmee, FL',
     bullets: [
-      'Built dedicated infrastructure for Elasticsearch and Couchbase Capella, including Elasticsearch in an air-gapped environment.',
-      'Managed a 24/7 production environment and supported a development team of 50+ engineers.',
-      'Took part in an on-site visit with Disney Cruise Line as an engineer.',
+      'Built separate infrastructure environments for Elasticsearch and Couchbase Capella, including Elasticsearch in an air-gapped environment.',
+      'Managed an environment that ran 24/7 and supported a development team of 50+ engineers.',
     ],
   },
   { title: 'DevOps Engineer', org: 'Scholar IT Solutions Inc.', period: 'Feb 2024 – Feb 2025', bullets: ['Automated supply chain and ERP integrations, working with Python and REST APIs.'] },
