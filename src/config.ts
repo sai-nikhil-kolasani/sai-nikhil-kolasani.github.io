@@ -21,7 +21,7 @@ export interface Study { degree: string; school: string; period: string }
 export const EXPERIENCE: Role[] = [
   {
     title: 'AI DevOps Developer',
-    org: 'CEI',
+    org: 'Computer Enterprises, Inc.',
     period: 'Mar 2026 – Present',
     location: 'Austin, TX',
     bullets: [
@@ -30,9 +30,21 @@ export const EXPERIENCE: Role[] = [
       'Support CI/CD migration and post-migration verification.',
     ],
   },
-  { title: 'DevOps Engineer', org: 'Scholar IT Solutions Inc.', period: 'Feb 2024 – Feb 2025', bullets: [] },
+  {
+    // Working label pending approval of the exact public wording.
+    title: 'System Engineer',
+    org: 'Disney Cruise Line',
+    period: 'Feb 2025 – Mar 2026',
+    location: 'Kissimmee, FL',
+    bullets: [
+      'Built dedicated infrastructure for Elasticsearch and Couchbase Capella, including Elasticsearch in an air-gapped environment.',
+      'Managed a 24/7 production environment and supported a development team of 50+ engineers.',
+      'Took part in an on-site visit with Disney Cruise Line as an engineer.',
+    ],
+  },
+  { title: 'DevOps Engineer', org: 'Scholar IT Solutions Inc.', period: 'Feb 2024 – Feb 2025', bullets: ['Automated supply chain and ERP integrations, working with Python and REST APIs.'] },
   { title: 'Graduate Research Assistant', org: 'Wichita State University', period: 'Aug 2022 – Dec 2023', bullets: [] },
-  { title: 'DevOps Engineer', org: 'Synchrony', period: 'Sep 2020 – Nov 2021', location: 'Bengaluru, India', bullets: [] },
+  { title: 'DevOps Engineer', org: 'Synchrony', period: 'Sep 2020 – Nov 2021', location: 'Bengaluru, India', bullets: ['Strengthened production reliability through centralized logging (ELK), real-time monitoring and security patching.'] },
   { title: 'DevOps / System Administrator', org: 'Valdel Engineers & Constructors', period: 'Jun 2018 – Sep 2020', location: 'Bengaluru, India', bullets: [] },
 ];
 

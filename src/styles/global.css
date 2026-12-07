@@ -24,5 +24,5 @@
   .prose-case figure { @apply my-8; }
   .prose-case figcaption { @apply mt-2 text-sm text-mute; }
   .prose-case code { @apply rounded bg-[#EEF1F5] px-1.5 py-0.5 text-[0.9em]; }
-  .prose-case pre code { @apply bg-transparent p-0; }
+  .prose-case pre code { @apply bg-transparent p-0 text-slate-200; }
 }
