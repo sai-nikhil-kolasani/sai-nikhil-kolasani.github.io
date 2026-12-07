@@ -1,0 +1,30 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import { getCollection } from "astro:content";
+import { withBase } from "../../lib";
+
+export async function getStaticPaths() {
+  const projects = await getCollection("projects", (p) => !p.data.draft);
+  return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
+}
+
+const { project } = Astro.props;
+const { Content } = await project.render();
+const { title, summary, category, status, demoUrl, sourceUrl } = project.data;
+---
+
+<BaseLayout title={`${title} | Sai Nikhil Kolasani`} description={summary} sideBarActiveItemID="projects" ogType="article">
+  <a href={withBase("/projects/")} class="text-sm font-semibold">← All projects</a>
+  <h1 class="text-4xl font-bold mt-3">{title}</h1>
+  <div class="flex flex-wrap gap-2 my-3">
+    <span class="badge badge-secondary">{category}</span>
+    {status && <span class="badge badge-outline">{status}</span>}
+  </div>
+  <div class="flex flex-wrap gap-3 mb-6">
+    {demoUrl && <a class="btn btn-sm" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
+    {sourceUrl && <a class="btn btn-sm btn-outline" href={sourceUrl} target="_blank" rel="noopener">Source code</a>}
+  </div>
+  <article class="prose max-w-none prose-img:rounded-lg prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto">
+    <Content />
+  </article>
+</BaseLayout>

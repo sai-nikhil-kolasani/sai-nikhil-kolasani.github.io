@@ -1,0 +1,17 @@
+---
+import { withBase } from "../lib";
+const { slug, title, summary, category, status, tags = [] } = Astro.props;
+---
+
+<a href={withBase(`/projects/${slug}/`)} class="block rounded-lg bg-base-100 border border-base-300 hover:shadow-xl transition ease-in-out p-5 my-3">
+  <div class="flex flex-wrap items-center gap-2">
+    <h3 class="text-xl font-bold">{title}</h3>
+    <span class="badge badge-secondary">{category}</span>
+    {status && <span class="badge badge-outline">{status}</span>}
+  </div>
+  <p class="py-2">{summary}</p>
+  <div class="flex flex-wrap gap-2">
+    {tags.map((t: string) => <span class="badge badge-ghost">{t}</span>)}
+  </div>
+  <span class="font-semibold text-sm">View project →</span>
+</a>

@@ -1,0 +1,27 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import ProjectCard from "../components/ProjectCard.astro";
+import { getCollection } from "astro:content";
+import { withBase } from "../lib";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
+
+const featured = (await getCollection("projects", (p) => p.data.featured && !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
+  <div class="pb-10 mt-5">
+    <h1 class="text-4xl sm:text-5xl font-bold">Sai Nikhil Kolasani</h1>
+    <p class="text-2xl sm:text-3xl py-3 font-bold">AI &amp; DevOps Engineer</p>
+    <p class="py-2 text-lg">
+      I build automation for GitHub migrations, CI/CD and developer workflows, plus reproducible developer
+      environments and local-first AI tools. Start with the project below.
+    </p>
+    <div class="mt-6 flex flex-wrap gap-3">
+      <a class="btn" href={withBase("/projects/")}>View my projects</a>
+      <a class="btn btn-outline" href={withBase("/contact/")}>Get in touch</a>
+    </div>
+  </div>
+
+  <h2 class="text-3xl w-full font-bold mb-2">Featured projects</h2>
+  {featured.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
+</BaseLayout>

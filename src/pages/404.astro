@@ -1,0 +1,12 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { withBase } from "../lib";
+---
+
+<BaseLayout title="Page not found | Sai Nikhil Kolasani" description="This page could not be found.">
+  <div class="text-center">
+    <h1 class="text-7xl font-bold mb-2">404</h1>
+    <h3 class="text-2xl">The page you're looking for couldn't be found.</h3>
+    <a class="btn mt-9" href={withBase("/")}>Home</a>
+  </div>
+</BaseLayout>

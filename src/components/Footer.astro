@@ -1,0 +1,11 @@
+---
+import { OWNER_NAME } from "../config";
+const today = new Date();
+---
+
+<footer class="footer footer-center block mb-5 pt-10">
+  <div class="pb-2">&copy; {today.getFullYear()} {OWNER_NAME}</div>
+  <div class="inline opacity-75">
+    Built with <a href="https://github.com/manuelernestog/astrofy" target="_blank" rel="noopener" class="font-bold">Astrofy</a> (MIT)
+  </div>
+</footer>

@@ -1,0 +1,17 @@
+---
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ProjectCard from "../../components/ProjectCard.astro";
+import { getCollection } from "astro:content";
+
+const projects = (await getCollection("projects", (p) => !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+---
+
+<BaseLayout
+  title="Projects | Sai Nikhil Kolasani"
+  description="Projects by Sai Nikhil Kolasani, including a reproducible macOS DevOps workstation toolkit."
+  sideBarActiveItemID="projects"
+>
+  <h1 class="text-3xl w-full font-bold mb-2">Projects</h1>
+  <p class="mb-4">Projects with what each does and what has been verified.</p>
+  {projects.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
+</BaseLayout>

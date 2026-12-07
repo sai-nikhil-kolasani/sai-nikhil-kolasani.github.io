@@ -1,0 +1,21 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+
+const skills = ["GitHub Actions", "CI/CD automation", "GitHub migrations", "Node.js", "PowerShell", "Developer tooling"];
+---
+
+<BaseLayout
+  title="About | Sai Nikhil Kolasani"
+  description="Sai Nikhil Kolasani is an AI and DevOps engineer in Austin, Texas, building automation for GitHub migrations, CI/CD and developer workflows."
+  sideBarActiveItemID="about"
+>
+  <h1 class="text-3xl font-bold mb-4">About</h1>
+  <p class="text-lg">
+    I’m an AI and DevOps engineer based in Austin, Texas. I build automation for GitHub migrations, CI/CD, and
+    developer workflows. My personal projects focus on reproducible developer environments and local-first AI tools.
+  </p>
+  <h2 class="text-2xl font-bold mt-8 mb-3">Skills</h2>
+  <ul class="flex flex-wrap gap-2">
+    {skills.map((s) => <li class="badge badge-outline badge-lg">{s}</li>)}
+  </ul>
+</BaseLayout>
