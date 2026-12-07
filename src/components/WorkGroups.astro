@@ -1,0 +1,29 @@
+---
+import ProjectCard from "./ProjectCard.astro";
+import { getCollection } from "astro:content";
+
+const all = (await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV)).sort((a, b) => a.data.order - b.data.order);
+const enterprise = all.filter((p) => p.data.group === "enterprise");
+const innovation = all.filter((p) => p.data.group === "innovation");
+---
+
+<div class="space-y-16">
+  {enterprise.length > 0 && (
+    <div>
+      <h3 class="mb-1 text-2xl font-bold">Enterprise Engineering</h3>
+      <p class="mb-6 max-w-2xl text-mute">Platform and delivery work for enterprise teams. Wording is sanitized and shows only what I am cleared to share.</p>
+      <div class="grid gap-5 md:grid-cols-3">
+        {enterprise.map((p) => <ProjectCard slug={p.slug} compact={true} {...p.data} />)}
+      </div>
+    </div>
+  )}
+  {innovation.length > 0 && (
+    <div>
+      <h3 class="mb-1 text-2xl font-bold">Innovation Projects</h3>
+      <p class="mb-8 max-w-2xl text-mute">Personal projects that apply the same discipline to developer environments and local-first AI.</p>
+      <div class="space-y-16">
+        {innovation.map((p) => <ProjectCard slug={p.slug} featured={true} {...p.data} />)}
+      </div>
+    </div>
+  )}
+</div>

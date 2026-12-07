@@ -7,7 +7,13 @@ const projects = defineCollection({
   schema: z.object({
     title: z.string(),
     summary: z.string(),
-    category: z.enum(["DevOps", "Local-first AI", "Automation"]),
+    category: z.enum(["DevOps", "Local-first AI", "Automation", "Platform", "Reliability"]),
+    // Work page groups. Enterprise projects stay drafts until their wording is approved.
+    group: z.enum(["enterprise", "innovation"]).default("innovation"),
+    // Optional brand assets for the case-study hero (full logo) and cards (monogram).
+    logo: z.string().optional(),
+    monogram: z.string().optional(),
+    theme: z.enum(["default", "scribe"]).default("default"),
     order: z.number().default(100),
     featured: z.boolean().default(false),
     draft: z.boolean().default(false),

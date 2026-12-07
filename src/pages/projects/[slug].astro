@@ -2,6 +2,7 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import { getCollection } from "astro:content";
 import { withBase } from "../../lib";
+import { DISPLAY_NAME } from "../../config";
 
 export async function getStaticPaths() {
   const projects = await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV);
@@ -10,32 +11,38 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await project.render();
-const { title, summary, category, status, role, tags, results, image, imageAlt, demoUrl, sourceUrl } = project.data;
+const { title, summary, category, status, role, tags, group, logo, theme, demoUrl, sourceUrl } = project.data;
+const groupLabel = group === "enterprise" ? "Enterprise Engineering" : "Innovation Projects";
+const scribe = theme === "scribe";
 ---
 
-<BaseLayout title={`${title} | Sai Nikhil Kolasani`} description={summary} sideBarActiveItemID="projects" ogType="article">
-  <article class="wrap py-12 sm:py-16">
-    <a href={withBase("/projects/")} class="text-sm font-semibold">← All projects</a>
-    <header class="mt-6 max-w-3xl">
-      <p class="eyebrow">{category}{status ? ` · ${status}` : ""}</p>
-      <h1 class="text-4xl sm:text-5xl font-bold">{title}</h1>
-      <p class="mt-4 font-serif text-xl text-ink/90">{summary}</p>
-      <div class="mt-5 flex flex-wrap gap-2">{tags.map((t) => <span class="chip">{t}</span>)}</div>
-      {(demoUrl || sourceUrl) && (
-        <div class="mt-6 flex flex-wrap gap-3">
-          {demoUrl && <a class="btn" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
-          {sourceUrl && <a class="btn btn-ghost" href={sourceUrl} target="_blank" rel="noopener">Source code</a>}
+<BaseLayout title={`${title} | ${DISPLAY_NAME}`} description={summary} sideBarActiveItemID="projects" ogType="article">
+  <header class="bg-navy text-white">
+    <div class="wrap py-12 sm:py-16">
+      <a href={withBase("/projects/")} class="text-sm font-semibold !text-[#93B4FF]">← All work</a>
+      <div class="mt-6 grid items-center gap-8 md:grid-cols-[1fr_auto]">
+        <div class="max-w-3xl">
+          <p class:list={["eyebrow-light", scribe && "!text-gold"]}>{groupLabel} · {category}{status ? ` · ${status}` : ""}</p>
+          <h1 class="!text-white text-4xl font-bold sm:text-5xl">{title}</h1>
+          <p class="mt-4 font-serif text-xl text-slate-200">{summary}</p>
+          {role && (
+            <p class:list={["mt-5 border-l-2 pl-4 text-slate-200", scribe ? "border-gold" : "border-[#60A5FA]"]}>
+              <span class:list={["block text-xs font-semibold uppercase tracking-[0.12em]", scribe ? "text-gold" : "text-[#93B4FF]"]}>My contribution</span>{role}
+            </p>
+          )}
+          <div class="mt-5 flex flex-wrap gap-2">{tags.map((t) => <span class="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-slate-200">{t}</span>)}</div>
+          {(demoUrl || sourceUrl) && (
+            <div class="mt-6 flex flex-wrap gap-3">
+              {demoUrl && <a class="btn" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
+              {sourceUrl && <a class:list={["btn-light", scribe && "!border-gold !text-gold hover:!bg-gold/10"]} href={sourceUrl} target="_blank" rel="noopener">View source</a>}
+            </div>
+          )}
         </div>
-      )}
-    </header>
-    {image && <div class="mt-10 overflow-x-auto rounded-lg" tabindex="0" role="group" aria-label="Scrollable image"><img class="shot min-w-[680px] sm:min-w-0" src={withBase(image)} alt={imageAlt ?? `${title} screenshot`} width="1200" height={image.endsWith(".svg") ? "560" : "750"} /></div>}
-    <dl class="mt-10 grid gap-6 border-y border-rule py-6 sm:grid-cols-2">
-      {role && <div><dt class="eyebrow !mb-1">My role</dt><dd>{role}</dd></div>}
-      {results.length > 0 && (
-        <div><dt class="eyebrow !mb-1">Verified results</dt>
-          <dd><ul class="space-y-1">{results.map((r) => <li class="flex gap-2"><span class="text-accent" aria-hidden="true">✓</span><span>{r}</span></li>)}</ul></dd></div>
-      )}
-    </dl>
-    <div class="prose-case mt-10 max-w-3xl"><Content /></div>
+        {logo && <img src={withBase(logo)} alt={`${title} logo`} width="241" height="183" class="h-auto w-44 rounded-lg border border-gold/60 sm:w-52" />}
+      </div>
+    </div>
+  </header>
+  <article class="wrap py-12 sm:py-16">
+    <div class="prose-case max-w-3xl"><Content /></div>
   </article>
 </BaseLayout>

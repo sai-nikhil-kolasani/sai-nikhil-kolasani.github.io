@@ -1,10 +1,10 @@
 ---
 import { withBase } from "../lib";
-import { HEADER_PHOTO, OWNER_NAME } from "../config";
+import { HEADER_PHOTO, DISPLAY_NAME } from "../config";
 const { active } = Astro.props;
 const items = [
   { id: "home", label: "Home", href: withBase("/") },
-  { id: "projects", label: "Projects", href: withBase("/projects/") },
+  { id: "projects", label: "Work", href: withBase("/projects/") },
   { id: "about", label: "About", href: withBase("/about/") },
   { id: "contact", label: "Contact", href: withBase("/contact/") },
 ];
@@ -16,7 +16,7 @@ const items = [
       {HEADER_PHOTO
         ? <img src={withBase(HEADER_PHOTO)} alt="" width="40" height="40" class="h-10 w-10 rounded-full border border-rule object-cover" />
         : <span class="grid h-8 w-8 place-items-center rounded bg-ink font-sans text-xs font-bold text-white" aria-hidden="true">SK</span>}
-      <span class="text-base sm:text-lg">{OWNER_NAME}</span>
+      <span class="text-[0.95rem] leading-tight sm:text-lg">{DISPLAY_NAME}</span>
     </a>
     <ul class="hidden sm:flex gap-7 text-sm font-medium">
       {items.map((i) => (

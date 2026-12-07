@@ -1,27 +1,31 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { PORTRAIT, SKILLS } from "../config";
+import { ABOUT_PHOTO, ABOUT_INTRO, DISPLAY_NAME, POSITIONING, SKILL_GROUPS } from "../config";
 import { withBase } from "../lib";
 ---
 
 <BaseLayout
-  title="About | Sai Nikhil Kolasani"
-  description="Sai Nikhil Kolasani is an AI and DevOps engineer in Austin, Texas, building automation for GitHub migrations, CI/CD and developer workflows."
+  title={`About | ${DISPLAY_NAME}`}
+  description="Mr. Sai Nikhil Kolasani is a DevOps and platform engineer with 5+ years across cloud infrastructure, enterprise software delivery and production operations."
   sideBarActiveItemID="about"
 >
   <div class="wrap py-14 sm:py-20">
     <p class="eyebrow">About</p>
-    <h1 class="text-4xl sm:text-5xl font-bold">I automate the boring, risky parts.</h1>
-    <div class:list={["mt-8 grid gap-10", PORTRAIT && "md:grid-cols-[1fr_16rem]"]}>
-      <div class="max-w-2xl">
-        <p class="font-serif text-xl">
-          I’m an AI and DevOps engineer based in Austin, Texas. I build automation for GitHub migrations, CI/CD, and
-          developer workflows. My personal projects focus on reproducible developer environments and local-first AI tools.
-        </p>
-        <h2 class="mt-12 mb-4 text-2xl font-bold">Skills</h2>
-        <ul class="flex flex-wrap gap-2">{SKILLS.map((s) => <li class="chip">{s}</li>)}</ul>
-      </div>
-      {PORTRAIT && <img class="w-44 md:w-full max-w-[16rem] rounded-full shadow-sm" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="400" height="400" />}
+    <h1 class="text-4xl font-bold sm:text-5xl">{DISPLAY_NAME}</h1>
+    <p class="mt-3 text-lg font-semibold text-teal">{POSITIONING}</p>
+    <div class:list={["mt-10 grid items-start gap-10", ABOUT_PHOTO && "md:grid-cols-[1fr_16rem]"]}>
+      <p class="max-w-2xl font-serif text-xl leading-relaxed">{ABOUT_INTRO}</p>
+      {ABOUT_PHOTO && <img class="w-48 rounded-2xl border border-rule shadow-sm md:w-full md:max-w-[16rem]" src={withBase(ABOUT_PHOTO)} alt={`${DISPLAY_NAME} in a cap and light shirt`} width="360" height="360" />}
+    </div>
+
+    <h2 class="mb-6 mt-16 text-3xl font-bold">Skills</h2>
+    <div class="grid gap-5 md:grid-cols-2">
+      {SKILL_GROUPS.map((g) => (
+        <section class={`panel tone-top tone-${g.tone}`}>
+          <h3 class="text-lg font-bold">{g.name}</h3>
+          <ul class="mt-3 flex flex-wrap gap-2">{g.items.map((i) => <li class="chip">{i}</li>)}</ul>
+        </section>
+      ))}
     </div>
   </div>
 </BaseLayout>

@@ -1,62 +1,77 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import ProjectCard from "../components/ProjectCard.astro";
+import WorkGroups from "../components/WorkGroups.astro";
 import { getCollection } from "astro:content";
 import { withBase } from "../lib";
-import { SITE_TITLE, SITE_DESCRIPTION, PORTRAIT, EXPERIENCE, EDUCATION, SKILLS, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
+import { pending } from "../pending";
+import { SITE_TITLE, SITE_DESCRIPTION, DISPLAY_NAME, POSITIONING, HERO_BLURB, PORTRAIT, EXPERIENCE, EDUCATION, FOCUS_AREAS, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
 
-const featured = (await getCollection("projects", (p) => p.data.featured && !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
+const slugs = new Set((await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV)).map((p) => p.slug));
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
-  <section class="wrap pt-14 pb-16 sm:pt-24 sm:pb-24">
-    <div class:list={["grid gap-10 items-center", PORTRAIT && "md:grid-cols-[1fr_16rem]"]}>
-      <div>
-        <p class="eyebrow">AI Infrastructure &amp; DevOps Engineering</p>
-        <h1 class="text-4xl sm:text-6xl font-bold">Sai Nikhil Kolasani</h1>
-        <p class="mt-5 max-w-2xl font-serif text-xl sm:text-2xl text-ink/90">
-          I build automation for enterprise GitHub migrations and CI/CD, and develop reproducible environments for
-          local-first AI workloads.
-        </p>
-        <p class="mt-4 max-w-2xl text-mute">Based in Austin, TX. Below: how I work, and the workstation project that shows the architecture, trade-offs and validation behind it.</p>
+  <section class="relative overflow-hidden bg-navy text-white">
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_45%,rgba(45,212,191,0.14),transparent_55%)]" aria-hidden="true"></div>
+    <div class="wrap relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-10">
+      <div class="lg:col-span-7">
+        <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
+          {PORTRAIT && <img class="h-28 w-28 shrink-0 rounded-full border-2 border-white/25 object-cover sm:h-36 sm:w-36" src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" />}
+          <div>
+            <h1 class="!text-white text-4xl font-bold sm:text-5xl">{DISPLAY_NAME}</h1>
+            <p class="mt-3 text-base font-semibold text-[#9FE9DD] sm:text-lg">{POSITIONING}</p>
+          </div>
+        </div>
+        <p class="mt-8 max-w-2xl text-[1.05rem] text-slate-200">{HERO_BLURB}</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a class="btn" href="#work">View Selected Work</a>
-          {LINKEDIN_URL && <a class="btn btn-ghost" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
-          {GITHUB_URL && <a class="btn btn-ghost" href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
+          {LINKEDIN_URL && <a class="btn-light" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
+          {GITHUB_URL && <a class="btn-light" href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
         </div>
       </div>
-      {PORTRAIT && <img class="mx-auto w-44 md:w-full max-w-[16rem] rounded-full shadow-sm" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="400" height="400" />}
-    </div>
-  </section>
-
-  <section id="focus" class="bg-navy py-14 sm:py-16 text-white">
-    <div class="wrap">
-      <p class="eyebrow !text-[#93B4FF]">Focus areas</p>
-      <div class="grid gap-5 md:grid-cols-3">
-        {[
-          { t: "AI Infrastructure", c: "border-t-teal", d: "Reproducible AI environments, local inference, and the tooling that supports those workloads.", e: "Evidence: the workstation's AI profiles and its localhost-only Ollama check." },
-          { t: "Platform Engineering", c: "border-t-[#6EA0FF]", d: "GitHub migrations, CI/CD, and developer automation at enterprise scale.", e: "Evidence: Experience below, and the staged provisioning design in the workstation." },
-          { t: "Operational Readiness", c: "border-t-[#F2B04C]", d: "Deployment validation, troubleshooting, and handoffs.", e: "Evidence: validation checks for migrated repositories and their configuration, post-migration verification, and the workstation's validate command (PASS, FAIL, WARN, SKIP or NOT TESTED)." },
-        ].map((a) => (
-          <div class={`rounded-lg border border-white/15 border-t-4 ${a.c} bg-white/5 p-5`}>
-            <h2 class="!font-sans text-lg font-bold !text-white">{a.t}</h2>
-            <p class="mt-2 text-[0.95rem] text-slate-200">{a.d}</p>
-            <p class="mt-3 text-sm text-slate-300">{a.e}</p>
-          </div>
-        ))}
+      <div class="lg:col-span-5">
+        <img src={withBase("/images/hero-architecture.svg")} alt="" width="520" height="470" class="mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-none" />
       </div>
-      <p class="mt-6 text-sm"><a class="!text-[#93B4FF] font-semibold" href="#work">See the case study ↓</a></p>
     </div>
   </section>
 
-  <section id="work" class="section">
+  <section id="focus" class="py-14 sm:py-20">
+    <div class="wrap">
+      <p class="eyebrow">Focus areas</p>
+      <h2 class="h-section">Four areas, each with evidence</h2>
+      <div class="grid gap-5 md:grid-cols-2">
+        {FOCUS_AREAS.map((a) => {
+          const extra = pending.focus?.[a.id];
+          const linked = a.slug && slugs.has(a.slug);
+          return (
+            <div class={`panel tone-top tone-${a.tone} flex flex-col`}>
+              <p><span class="tone-tag">{a.tag}</span></p>
+              <h3 class="mt-3 text-xl font-bold">{a.title}</h3>
+              <p class="mt-2 text-[0.95rem] text-mute">{a.summary}</p>
+              <p class="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink">Evidence</p>
+              <ul class="mt-1 list-disc space-y-1 pl-5 text-[0.95rem]">{a.evidence.map((e) => <li>{e}</li>)}</ul>
+              {extra && (
+                <div class="mt-4 rounded-md border border-dashed border-amber bg-amber-50 p-3 text-[0.9rem]">
+                  <p class="text-xs font-semibold uppercase tracking-[0.12em] text-amber">Pending approval · local preview only</p>
+                  {extra.summary && <p class="mt-1">{extra.summary}</p>}
+                  {extra.evidence && <ul class="mt-1 list-disc space-y-1 pl-5">{extra.evidence.map((e) => <li>{e}</li>)}</ul>}
+                </div>
+              )}
+              <p class="mt-auto pt-4 text-sm font-semibold">
+                {linked ? <a href={withBase(`/projects/${a.slug}/`)}>{a.slugLabel} →</a> : <a href="#experience">See Experience →</a>}
+              </p>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <section id="work" class="section motif">
     <div class="wrap">
       <p class="eyebrow">Selected work</p>
       <h2 class="h-section">Architecture, trade-offs and validation</h2>
-      <div class="space-y-16">
-        {featured.map((p) => <ProjectCard slug={p.slug} featured={true} {...p.data} />)}
-      </div>
-      <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>All projects →</a></p>
+      <WorkGroups />
+      <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>All work →</a></p>
     </div>
   </section>
 
@@ -106,7 +121,6 @@ const featured = (await getCollection("projects", (p) => p.data.featured && !p.d
         <p class="text-mute">Questions about a project, or interested in working together?</p>
       </div>
       <div class="space-y-4">
-        <div class="flex flex-wrap gap-2">{SKILLS.map((s) => <span class="chip">{s}</span>)}</div>
         <ul class="space-y-2">
           {GITHUB_URL && <li><a href={GITHUB_URL} target="_blank" rel="noopener">GitHub →</a></li>}
           {LINKEDIN_URL && <li><a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn →</a></li>}

@@ -1,8 +1,16 @@
 export const OWNER_NAME = 'Sai Nikhil Kolasani';
-export const SITE_TITLE = 'Sai Nikhil Kolasani | AI Infrastructure & DevOps Engineer';
+export const DISPLAY_NAME = 'Mr. Sai Nikhil Kolasani';
+export const POSITIONING = 'DevOps & Platform Engineering | AI Infrastructure';
+export const SITE_TITLE = `${DISPLAY_NAME} | ${POSITIONING}`;
 export const SITE_DESCRIPTION =
-  'Portfolio of Sai Nikhil Kolasani, an AI infrastructure and DevOps engineer building GitHub migration automation, CI/CD and reproducible environments for local-first AI workloads.';
+  'Portfolio of Mr. Sai Nikhil Kolasani, a DevOps and platform engineer building enterprise GitHub migration automation, CI/CD, Kubernetes platforms and reproducible environments for AI workloads.';
 export const TRANSITION_API = true;
+
+export const HERO_BLURB =
+  'I design and build the delivery infrastructure that engineering teams use to ship and operate software. My work spans enterprise GitHub migrations, CI/CD, Kubernetes platforms, and cloud environments on AWS and Google Cloud. I also build reproducible environments for AI workloads and apply AI-assisted tooling to pipeline diagnostics.';
+
+export const ABOUT_INTRO =
+  'I’m a DevOps and platform engineer with 5+ years of experience across cloud infrastructure, enterprise software delivery, and production operations. At Disney Cruise Line, I worked on Kubernetes platform modernization and built separate Elasticsearch and Couchbase Capella environments. My current work focuses on enterprise GitHub migrations, reusable CI/CD automation, and validating what teams need after cutover. I also build reproducible environments for AI workloads and explore how AI-assisted diagnostics can improve pipeline troubleshooting.';
 
 // Anything set to null or [] is hidden everywhere until real content is supplied.
 export const GITHUB_URL: string | null = 'https://github.com/nikhil-kolasani';
@@ -10,9 +18,11 @@ export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/sai-nikh
 export const CONTACT_EMAIL: string | null = null;
 
 // Portrait is a reviewed web asset in public/images/.
-// Small square header photo (36–44px). Leave null to show the SK monogram.
+// Small square header photo (36–44px), cropped from the suit portrait. Leave null to show the SK monogram.
+// The cap photo (public/images/about-photo.jpg) is shown on the About page.
 export const HEADER_PHOTO: string | null = '/images/header-photo.jpg';
 export const PORTRAIT: string | null = '/images/portrait.jpeg';
+export const ABOUT_PHOTO: string | null = '/images/about-photo.jpg';
 
 export interface Role { title: string; org: string; period: string; location?: string; note?: string; bullets: string[] }
 export interface Study { degree: string; school: string; period: string }
@@ -52,4 +62,44 @@ export const EDUCATION: Study[] = [
   { degree: "Bachelor's degree, Engineering", school: 'Acharya Nagarjuna University', period: 'Aug 2014 – May 2018' },
 ];
 
-export const SKILLS = ['GitHub Actions', 'CI/CD automation', 'GitHub migrations', 'Node.js', 'PowerShell', 'Developer tooling'];
+export type Tone = 'blue' | 'teal' | 'amber';
+export interface SkillGroup { name: string; tone: Tone; items: string[] }
+
+// Tools most relevant to the case studies come first in each group.
+export const SKILL_GROUPS: SkillGroup[] = [
+  { name: 'Delivery & Migration', tone: 'blue', items: ['GitHub Enterprise', 'GitHub Actions', 'Jenkins', 'GitLab CI', 'Harness', 'CI/CD', 'GitOps', 'migration validation'] },
+  { name: 'Cloud & Platform', tone: 'blue', items: ['AWS', 'Google Cloud', 'Kubernetes', 'Rancher', 'RKE2', 'Docker', 'Helm', 'Terraform', 'Ansible'] },
+  { name: 'Reliability & Security', tone: 'amber', items: ['Elasticsearch/ELK', 'Couchbase Capella', 'Prometheus', 'Grafana', 'HashiCorp Vault', 'observability', 'security patching', 'air-gapped environments'] },
+  { name: 'Automation & AI', tone: 'teal', items: ['Python', 'PowerShell', 'Node.js', 'REST APIs', 'AI-assisted diagnostics', 'reproducible AI environments', 'local inference'] },
+];
+
+export interface FocusArea { id: string; title: string; tag: string; tone: Tone; summary: string; evidence: string[]; slug?: string; slugLabel?: string }
+
+// Public-safe wording only. Wording that still awaits approval lives in the git-excluded src/data/pending.ts
+// and is shown in `astro dev` only (see src/pending.ts).
+export const FOCUS_AREAS: FocusArea[] = [
+  {
+    id: 'migration', title: 'Enterprise Migration & Release Engineering', tag: 'Platform · CI/CD', tone: 'blue',
+    summary: 'GitHub Enterprise repository migrations across source environments, reusable GitHub Actions workflows, CI/CD modernization, and post-migration validation.',
+    evidence: ['Computer Enterprises, Inc.: build and maintain automation for enterprise GitHub migrations.', 'Build validation checks for migrated repositories and their configuration.', 'Support CI/CD migration and post-migration verification.'],
+    slug: 'github-migration-automation', slugLabel: 'Migration & validation case study',
+  },
+  {
+    id: 'cloud', title: 'Cloud & Kubernetes Platforms', tag: 'Platform · CI/CD', tone: 'blue',
+    summary: 'Kubernetes platform modernization and delivery environments on AWS and Google Cloud.',
+    evidence: ['Disney Cruise Line (System Engineer): Kubernetes platform modernization.'],
+    slug: 'disney-cruise-line-platform-modernization', slugLabel: 'Platform modernization case study',
+  },
+  {
+    id: 'reliability', title: 'Production Reliability & Platform Security', tag: 'Validation · Operations', tone: 'amber',
+    summary: 'Air-gapped Elasticsearch infrastructure, separate Couchbase Capella environments, support for 50+ engineers, and operating a 24/7 environment.',
+    evidence: ['Disney Cruise Line: built separate Elasticsearch and Couchbase Capella environments, including Elasticsearch in an air-gapped environment.', 'Disney Cruise Line: managed an environment that ran 24/7 and supported a development team of 50+ engineers.', 'Synchrony: centralized logging (ELK), real-time monitoring and security patching.'],
+    slug: 'synchrony-production-reliability', slugLabel: 'Production reliability case study',
+  },
+  {
+    id: 'ai', title: 'AI Infrastructure & DevOps Automation', tag: 'AI · Inference', tone: 'teal',
+    summary: 'Where platform engineering meets AI: reproducible AI environments, local inference, and AI-assisted diagnostics for pipeline troubleshooting.',
+    evidence: ['macOS DevOps Workstation: AI profiles that prepare a Python and local-inference runtime, with a localhost-only Ollama check, verified on one Apple Silicon Mac.', 'Exploring AI-assisted diagnostics for pipeline failure triage.'],
+    slug: 'macos-devops-workstation', slugLabel: 'macOS DevOps Workstation case study',
+  },
+];

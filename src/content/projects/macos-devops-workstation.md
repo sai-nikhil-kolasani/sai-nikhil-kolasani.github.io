@@ -2,6 +2,7 @@
 title: macOS DevOps Workstation
 summary: A reproducible, consent-first toolkit that turns a Mac into a developer, DevOps or local-AI workstation, with a preview before every change.
 category: DevOps
+group: innovation
 order: 1
 featured: true
 status: Verified on one Apple Silicon Mac
@@ -45,7 +46,11 @@ I designed and built the toolkit as a single `bootstrap.sh` entry point that run
 
 ## Architecture
 
-The diagram at the top of this page shows the components. Blue is platform, teal is AI and inference, amber is validation and operations, and every box carries a text label. It is redrawn from the repository's architecture documentation.
+<div class="diagram" tabindex="0" role="group" aria-label="Scrollable architecture diagram">
+  <img src="/images/workstation/architecture.svg" alt="Architecture diagram. bootstrap.sh dispatches to validation and operations scripts, platform provisioning stages, and the local AI runtime." width="1200" height="560" />
+</div>
+
+Blue is platform, teal is AI and inference, amber is validation and operations, and every box carries a text label. The diagram is redrawn from the repository's architecture documentation.
 
 
 `bootstrap.sh` dispatches to small single-purpose scripts. Stages run in dependency order: `clt → homebrew → shellenv → packages → python → extensions`. Shared safety primitives (consent, retry, redaction, backups, checkpoints) live in `lib/common.sh`, and profiles are the source of truth for what gets installed. Runtime output goes to a git-ignored `.state/` directory.

@@ -1,22 +1,20 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
-import ProjectCard from "../../components/ProjectCard.astro";
-import { getCollection } from "astro:content";
-
-const projects = (await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV)).sort((a, b) => a.data.order - b.data.order);
+import WorkGroups from "../../components/WorkGroups.astro";
+import { DISPLAY_NAME } from "../../config";
 ---
 
 <BaseLayout
-  title="Projects | Sai Nikhil Kolasani"
-  description="Projects by Sai Nikhil Kolasani, including a reproducible macOS DevOps workstation toolkit."
+  title={`Work | ${DISPLAY_NAME}`}
+  description="Enterprise engineering and innovation projects by Mr. Sai Nikhil Kolasani, including the reproducible macOS DevOps Workstation toolkit."
   sideBarActiveItemID="projects"
 >
-  <div class="wrap py-14 sm:py-20">
-    <p class="eyebrow">Projects</p>
-    <h1 class="text-4xl sm:text-5xl font-bold">Case studies</h1>
-    <p class="mt-4 max-w-2xl text-mute">What each project does, what I contributed, and what has been verified.</p>
-    <div class="mt-14 space-y-16">
-      {projects.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
+  <div class="motif">
+    <div class="wrap py-14 sm:py-20">
+      <p class="eyebrow">Work</p>
+      <h1 class="text-4xl font-bold sm:text-5xl">Case studies</h1>
+      <p class="mt-4 max-w-2xl text-mute">Each case study leads with the problem and my contribution, then shows the architecture, a key engineering decision, and how the result was validated.</p>
+      <div class="mt-14"><WorkGroups /></div>
     </div>
   </div>
 </BaseLayout>

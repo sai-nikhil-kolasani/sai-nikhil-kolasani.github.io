@@ -25,4 +25,28 @@
   .prose-case figcaption { @apply mt-2 text-sm text-mute; }
   .prose-case code { @apply rounded bg-[#EEF1F5] px-1.5 py-0.5 text-[0.9em]; }
   .prose-case pre code { @apply bg-transparent p-0 text-slate-200; }
+
+  .eyebrow-light { @apply font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#93B4FF] mb-3; }
+  .btn-light { @apply inline-flex items-center justify-center rounded-md border border-white/40 bg-transparent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-white/10; }
+  .panel { @apply rounded-lg border border-rule bg-white p-5 sm:p-6; }
+  .tone-blue { --tone: #1D4ED8; }
+  .tone-teal { --tone: #0F766E; }
+  .tone-amber { --tone: #B45309; }
+  .tone-top { border-top: 4px solid var(--tone); }
+  .tone-tag { @apply inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold; color: var(--tone); border-color: var(--tone); }
+  .motif { background-image: url('/images/motif.svg'); background-repeat: no-repeat; background-position: right top; background-size: min(30rem, 70%); }
+  .diagram { @apply overflow-x-auto rounded-lg border border-rule bg-white p-3; }
+  .diagram img { @apply block h-auto w-full min-w-[680px] sm:min-w-0 border-0 shadow-none; }
+  .prose-case .diagram img { @apply m-0 rounded-none border-0; }
+  .flow { @apply my-8 flex list-none flex-col gap-7 p-0; }
+  .flow > li { @apply relative flex-1 rounded-lg border border-rule bg-white p-4 text-[0.95rem] leading-snug; border-top: 4px solid var(--tone); }
+  .flow > li > strong { @apply block text-ink; }
+  .flow > li > span.detail { @apply mt-1 block text-mute; }
+  .flow > li > span.tag { @apply mb-2 inline-block rounded-full border px-2 py-0.5 text-[0.7rem] font-semibold uppercase tracking-wide; color: var(--tone); border-color: var(--tone); }
+  .flow > li:not(:last-child)::after { content: '↓'; @apply absolute left-1/2 -translate-x-1/2 text-lg text-mute; bottom: -1.65rem; }
+  @screen md {
+    .flow { @apply flex-row gap-8; }
+    .flow > li:not(:last-child)::after { content: '→'; bottom: auto; left: auto; right: -1.6rem; top: 50%; transform: translateY(-50%); }
+  }
+  .scribe-gold { color: #D9A82B; }
 }
