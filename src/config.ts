@@ -1,7 +1,7 @@
 export const OWNER_NAME = 'Sai Nikhil Kolasani';
-export const SITE_TITLE = 'Sai Nikhil Kolasani | AI & DevOps Engineer';
+export const SITE_TITLE = 'Sai Nikhil Kolasani | AI Infrastructure & DevOps Engineer';
 export const SITE_DESCRIPTION =
-  'Portfolio of Sai Nikhil Kolasani, an AI & DevOps engineer building GitHub migration automation, CI/CD, reproducible developer environments and local-first AI tools.';
+  'Portfolio of Sai Nikhil Kolasani, an AI infrastructure and DevOps engineer building GitHub migration automation, CI/CD and reproducible environments for local-first AI workloads.';
 export const TRANSITION_API = true;
 
 // Anything set to null or [] is hidden everywhere until real content is supplied.
@@ -10,6 +10,8 @@ export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/sai-nikh
 export const CONTACT_EMAIL: string | null = null;
 
 // Portrait is a reviewed web asset in public/images/.
+// Small square header photo (36–44px). Leave null to show the SK monogram until the photo is supplied.
+export const HEADER_PHOTO: string | null = null;
 export const PORTRAIT: string | null = '/images/portrait.jpeg';
 
 export interface Role { title: string; org: string; period: string; location?: string; note?: string; bullets: string[] }

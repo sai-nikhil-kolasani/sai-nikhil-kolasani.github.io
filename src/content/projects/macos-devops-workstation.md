@@ -6,8 +6,8 @@ order: 1
 featured: true
 status: Verified on one Apple Silicon Mac
 tags: [macOS, Bash, Homebrew, Bats, Ollama]
-image: /images/workstation/dry-run-card.png
-imageAlt: Terminal output of a dry run for the student profile, listing each stage and the tools that would be preserved.
+image: /images/workstation/architecture.svg
+imageAlt: Architecture diagram. bootstrap.sh dispatches to validation and operations scripts, platform provisioning stages, and the local AI runtime.
 role: "Designed and built the toolkit end to end: entry point, profiles, safety model, validation and docs."
 results:
   - Audit, apply, repeat apply and validate run on one Apple Silicon Mac.
@@ -45,14 +45,33 @@ I designed and built the toolkit as a single `bootstrap.sh` entry point that run
 
 ## Architecture
 
+The diagram at the top of this page shows the components. Blue is platform, teal is AI and inference, amber is validation and operations, and every box carries a text label. It is redrawn from the repository's architecture documentation.
+
+
 `bootstrap.sh` dispatches to small single-purpose scripts. Stages run in dependency order: `clt → homebrew → shellenv → packages → python → extensions`. Shared safety primitives (consent, retry, redaction, backups, checkpoints) live in `lib/common.sh`, and profiles are the source of truth for what gets installed. Runtime output goes to a git-ignored `.state/` directory.
 
-<figure>
-  <img src="/images/workstation/architecture.png" alt="Diagram: bootstrap.sh dispatches to audit.sh, provision.sh and validate.sh; provision uses lib/common.sh and the profile configuration; output goes to .state." width="1200" height="750" loading="lazy" />
-  <figcaption>Component overview, redrawn from the repository's architecture documentation.</figcaption>
-</figure>
+## Why it is designed this way
+
+| Decision | Reason | Trade-off |
+|---|---|---|
+| Plain Bash 3.2, one entry point | Runs on a stock Mac before anything is installed | Less expressive than a higher-level language; leans on ShellCheck and tests |
+| Profiles as Brewfiles and config | Changing what is installed never means changing code | Profiles are coarse; per-tool tuning stays manual |
+| Preview and consent first; non-interactive defaults to *no* | A setup tool should never surprise the owner of the machine | Unattended installs need explicit opt-in |
+| Preserve existing tools, never upgrade | Protects a working environment | Versions are not forced to match across machines |
+| Idempotent stages, checkpoints, `--resume` | A failed run can be repeated safely | Failures stop with guidance; nothing is rolled back |
+| AI profiles stop at runtime readiness | Keeps the toolkit small and auditable | No models, agents or frameworks are installed |
 
 **Safety design.** No `sudo` or root in the scripts, and Homebrew is never run as root. SIP, Gatekeeper, FileVault and the firewall are never changed. Secrets are never read or stored, and logs pass through redaction.
+
+**Local AI scope.** The `ai-developer` and `devops-ai` profiles add `uv` for isolated Python environments, Node.js, SQLite and the native Ollama app. The Ollama API is expected only on `127.0.0.1:11434`, and the toolkit never downloads a model.
+
+## How validation works
+
+- **Read-only first.** `--audit` and `--dry-run` inspect and preview without writing anything.
+- **Execute, don't just check.** `--validate` runs the installed tools (for example `ollama --version`, a throwaway `uv` virtual environment, `sqlite3 :memory: 'select 1'`) instead of testing that files exist.
+- **Honest statuses.** Each check reports `PASS`, `FAIL`, `WARN`, `SKIP` or `NOT TESTED`. A failed run never reports success.
+- **Local API check.** With `--start-ollama`, validation starts a temporary server bound to localhost, checks it, stops it again and pulls no model. If the server is already running it is left alone.
+- **Redacted reports.** Reports contain names and statuses, never values.
 
 ## Verified results
 

@@ -15,7 +15,7 @@
   .section { @apply py-14 sm:py-20 border-t border-rule; }
   .eyebrow { @apply font-sans text-xs font-semibold uppercase tracking-[0.14em] text-accent mb-3; }
   .h-section { @apply text-3xl sm:text-4xl font-bold mb-8; }
-  .btn { @apply inline-flex items-center justify-center rounded-md border border-accent bg-accent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-[#162d6c]; }
+  .btn { @apply inline-flex items-center justify-center rounded-md border border-accent bg-accent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-[#1E40AF]; }
   .btn-ghost { @apply bg-transparent text-accent hover:bg-accent hover:text-white; }
   .chip { @apply inline-block rounded-full border border-rule bg-white px-3 py-1 text-xs font-medium text-mute; }
   .shot { @apply block w-full rounded-lg border border-rule bg-white shadow-sm; }
@@ -23,6 +23,6 @@
   .prose-case h2 { @apply text-2xl sm:text-3xl mt-12 mb-4; }
   .prose-case figure { @apply my-8; }
   .prose-case figcaption { @apply mt-2 text-sm text-mute; }
-  .prose-case code { @apply rounded bg-[#efede6] px-1.5 py-0.5 text-[0.9em]; }
+  .prose-case code { @apply rounded bg-[#EEF1F5] px-1.5 py-0.5 text-[0.9em]; }
   .prose-case pre code { @apply bg-transparent p-0; }
 }

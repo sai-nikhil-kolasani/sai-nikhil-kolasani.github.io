@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" role="img" aria-labelledby="t d"><title id="t">macOS DevOps Workstation architecture</title><desc id="d">bootstrap.sh dispatches to validation and operations scripts, platform provisioning stages, and local AI runtime components.</desc><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect width="1200" height="560" fill="#FFFFFF"/>
+<rect x="430" y="16" width="340" height="58" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="600.0" y="42.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">bootstrap.sh</text>
+<text x="600.0" y="62.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">single entry point · Bash 3.2 · no root</text>
+<path d="M600 74 L200 118" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M600 74 L600 118" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<path d="M600 74 L1000 118" stroke="#475569" stroke-width="1.8" fill="none" marker-end="url(#a)"/>
+<rect x="20" y="120" width="360" height="424" rx="12" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="36" y="146" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#B45309">VALIDATION &amp; OPERATIONS</text>
+<rect x="420" y="120" width="360" height="424" rx="12" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="436" y="146" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#1D4ED8">PLATFORM · STAGED PROVISIONING</text>
+<rect x="820" y="120" width="360" height="424" rx="12" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5" stroke-dasharray="6 4"/>
+<text x="836" y="146" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" text-anchor="start" fill="#0F766E">AI &amp; LOCAL INFERENCE</text>
+<rect x="40" y="164" width="320" height="56" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
+<text x="200.0" y="189.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">audit.sh</text>
+<text x="200.0" y="209.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">read-only inventory of the Mac</text>
+<rect x="40" y="236" width="320" height="56" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
+<text x="200.0" y="261.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">--dry-run</text>
+<text x="200.0" y="281.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">previews every stage · writes nothing</text>
+<rect x="40" y="308" width="320" height="92" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
+<text x="200.0" y="347.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">validate.sh</text>
+<text x="200.0" y="367.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">executes the installed tools</text>
+<text x="200" y="388" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="700" text-anchor="middle" fill="#B45309">PASS · FAIL · WARN · SKIP · NOT TESTED</text>
+<rect x="40" y="412" width="320" height="64" rx="8" fill="#FFFFFF" stroke="#B45309" stroke-width="1.5"/>
+<text x="200.0" y="441.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">.state/ (git-ignored)</text>
+<text x="200.0" y="461.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">logs · reports · checkpoints · backups</text>
+<text x="200" y="510" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">Secrets redacted before logging</text>
+<rect x="440" y="164" width="320" height="52" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="600.0" y="187.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">provision.sh</text>
+<text x="600.0" y="207.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">plan, consent, then stages</text>
+<rect x="440" y="232" width="100" height="32" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="490" y="253" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" text-anchor="middle" fill="#172033">clt</text>
+<rect x="550" y="232" width="100" height="32" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="600" y="253" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" text-anchor="middle" fill="#172033">homebrew</text>
+<rect x="660" y="232" width="100" height="32" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="710" y="253" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" text-anchor="middle" fill="#172033">shellenv</text>
+<rect x="440" y="272" width="100" height="32" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="490" y="293" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" text-anchor="middle" fill="#172033">packages</text>
+<rect x="550" y="272" width="100" height="32" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="600" y="293" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" text-anchor="middle" fill="#172033">python</text>
+<rect x="660" y="272" width="100" height="32" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="710" y="293" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="13" font-weight="600" text-anchor="middle" fill="#172033">extensions</text>
+<text x="600" y="324" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">in order · idempotent · resumable</text>
+<rect x="440" y="340" width="320" height="76" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="600.0" y="375.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">lib/common.sh</text>
+<text x="600.0" y="395.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">consent · retry · redaction · backups · checkpoints</text>
+<rect x="440" y="432" width="320" height="76" rx="8" fill="#FFFFFF" stroke="#1D4ED8" stroke-width="1.5"/>
+<text x="600.0" y="467.0" font-family="ui-monospace,SFMono-Regular,Menlo,monospace" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">brewfiles/ + config/profiles/</text>
+<text x="600.0" y="487.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">5 declarative profiles</text>
+<rect x="840" y="164" width="320" height="60" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1000.0" y="191.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">ai-developer · devops-ai</text>
+<text x="1000.0" y="211.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">profiles that add the AI runtime</text>
+<rect x="840" y="240" width="320" height="52" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1000.0" y="263.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">uv · isolated Python envs</text>
+<text x="1000.0" y="283.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">no global packages</text>
+<rect x="840" y="308" width="320" height="52" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1000.0" y="331.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">Node.js · SQLite</text>
+<text x="1000.0" y="351.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">runtime readiness</text>
+<rect x="840" y="376" width="320" height="92" rx="8" fill="#FFFFFF" stroke="#0F766E" stroke-width="1.5"/>
+<text x="1000.0" y="419.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="15" font-weight="700" text-anchor="middle" fill="#172033">Ollama (native app)</text>
+<text x="1000.0" y="439.0" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">API on 127.0.0.1:11434 only</text>
+<text x="1000" y="452" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">no models pulled by the toolkit</text>
+<text x="1000" y="510" font-family="-apple-system,BlinkMacSystemFont,Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" font-weight="400" text-anchor="middle" fill="#475569">Scope: runtime readiness</text>
+</svg>

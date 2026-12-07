@@ -12,13 +12,13 @@ const featured = (await getCollection("projects", (p) => p.data.featured && !p.d
   <section class="wrap pt-14 pb-16 sm:pt-24 sm:pb-24">
     <div class:list={["grid gap-10 items-center", PORTRAIT && "md:grid-cols-[1fr_16rem]"]}>
       <div>
-        <p class="eyebrow">AI &amp; DevOps Engineer · Austin, TX</p>
+        <p class="eyebrow">AI Infrastructure &amp; DevOps Engineering</p>
         <h1 class="text-4xl sm:text-6xl font-bold">Sai Nikhil Kolasani</h1>
         <p class="mt-5 max-w-2xl font-serif text-xl sm:text-2xl text-ink/90">
-          I work on enterprise GitHub migrations and CI/CD automation, and build reproducible developer environments
-          and local-first AI tools.
+          I build automation for enterprise GitHub migrations and CI/CD, and develop reproducible environments for
+          local-first AI workloads.
         </p>
-        <p class="mt-4 max-w-2xl text-mute">Day to day I turn manual, error-prone delivery work into repeatable pipelines. On my own time I build tools that run on your machine, with the evidence to back them up.</p>
+        <p class="mt-4 max-w-2xl text-mute">Based in Austin, TX. Below: how I work, and the workstation project that shows the architecture, trade-offs and validation behind it.</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a class="btn" href="#work">View Selected Work</a>
           {LINKEDIN_URL && <a class="btn btn-ghost" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
@@ -29,10 +29,30 @@ const featured = (await getCollection("projects", (p) => p.data.featured && !p.d
     </div>
   </section>
 
+  <section id="focus" class="bg-navy py-14 sm:py-16 text-white">
+    <div class="wrap">
+      <p class="eyebrow !text-[#93B4FF]">Focus areas</p>
+      <div class="grid gap-5 md:grid-cols-3">
+        {[
+          { t: "AI Infrastructure", c: "border-t-teal", d: "Reproducible AI environments, local inference, and the tooling that supports those workloads.", e: "Evidence: the workstation's AI profiles and its localhost-only Ollama check." },
+          { t: "Platform Engineering", c: "border-t-[#6EA0FF]", d: "GitHub migrations, CI/CD, and developer automation at enterprise scale.", e: "Evidence: Experience below, and the staged provisioning design in the workstation." },
+          { t: "Operational Readiness", c: "border-t-[#F2B04C]", d: "Deployment validation, troubleshooting, handoffs, and support for on-call teams where my experience supports that claim.", e: "Evidence: the workstation's validate command, which executes tools and reports PASS, FAIL, WARN, SKIP or NOT TESTED." },
+        ].map((a) => (
+          <div class={`rounded-lg border border-white/15 border-t-4 ${a.c} bg-white/5 p-5`}>
+            <h2 class="!font-sans text-lg font-bold !text-white">{a.t}</h2>
+            <p class="mt-2 text-[0.95rem] text-slate-200">{a.d}</p>
+            <p class="mt-3 text-sm text-slate-300">{a.e}</p>
+          </div>
+        ))}
+      </div>
+      <p class="mt-6 text-sm"><a class="!text-[#93B4FF] font-semibold" href="#work">See the case study ↓</a></p>
+    </div>
+  </section>
+
   <section id="work" class="section">
     <div class="wrap">
       <p class="eyebrow">Selected work</p>
-      <h2 class="h-section">Projects with the evidence behind them</h2>
+      <h2 class="h-section">Architecture, trade-offs and validation</h2>
       <div class="space-y-16">
         {featured.map((p) => <ProjectCard slug={p.slug} featured={true} {...p.data} />)}
       </div>

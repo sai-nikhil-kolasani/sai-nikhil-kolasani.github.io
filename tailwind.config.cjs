@@ -3,7 +3,7 @@ module.exports = {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
   theme: {
     extend: {
-      colors: { ink: '#23262b', paper: '#fbfaf6', accent: '#1d3b8b', mute: '#5f6672', rule: '#e4e1d8' },
+      colors: { ink: '#172033', paper: '#F7F8FA', accent: '#1D4ED8', mute: '#475569', rule: '#E2E8F0', navy: '#14243B', teal: '#0F766E', amber: '#B45309' },
       fontFamily: {
         serif: ['Charter', 'Iowan Old Style', 'Georgia', 'Cambria', 'serif'],
         sans: ['-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Inter', 'Helvetica Neue', 'Arial', 'sans-serif'],
