@@ -16,7 +16,7 @@ const items = [
       {HEADER_PHOTO
         ? <img src={withBase(HEADER_PHOTO)} alt="" width="40" height="40" class="h-10 w-10 rounded-full border border-rule object-cover" />
         : <span class="grid h-8 w-8 place-items-center rounded bg-ink font-sans text-xs font-bold text-white" aria-hidden="true">SK</span>}
-      <span class="hidden min-[400px]:inline">{OWNER_NAME}</span>
+      <span class="text-base sm:text-lg">{OWNER_NAME}</span>
     </a>
     <ul class="hidden sm:flex gap-7 text-sm font-medium">
       {items.map((i) => (

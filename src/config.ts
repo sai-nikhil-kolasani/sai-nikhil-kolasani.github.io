@@ -25,20 +25,9 @@ export const EXPERIENCE: Role[] = [
     period: 'Mar 2026 – Present',
     location: 'Austin, TX',
     bullets: [
-      'Build automation for enterprise GitHub migrations, with reusable tooling.',
-      'Design and maintain CI/CD pipelines on GitHub Actions.',
-      'Own validation of migrated repositories and pipelines before cut-over.',
-    ],
-  },
-  {
-    // TODO(owner): the profile lists two titles for these identical dates; confirm which one to show.
-    title: 'Software Engineer / System Engineer',
-    org: 'The Walt Disney Company · Disney Cruise Line',
-    period: 'Feb 2025 – Mar 2026',
-    bullets: [
-      'Led the migration of legacy Rancher clusters to RKE2.',
-      'Built CI/CD pipelines across GitHub Actions, Jenkins, GitLab CI and Harness on AWS and GCP.',
-      'Implemented GitOps and Infrastructure as Code with Terraform.',
+      'Build and maintain automation for enterprise GitHub migrations.',
+      'Build validation checks for migrated repositories and their configuration.',
+      'Support CI/CD migration and post-migration verification.',
     ],
   },
   { title: 'DevOps Engineer', org: 'Scholar IT Solutions Inc.', period: 'Feb 2024 – Feb 2025', bullets: [] },
