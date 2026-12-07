@@ -10,8 +10,8 @@ export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/sai-nikh
 export const CONTACT_EMAIL: string | null = null;
 
 // Portrait is a reviewed web asset in public/images/.
-// Small square header photo (36–44px). Leave null to show the SK monogram until the photo is supplied.
-export const HEADER_PHOTO: string | null = null;
+// Small square header photo (36–44px). Leave null to show the SK monogram.
+export const HEADER_PHOTO: string | null = '/images/header-photo.jpg';
 export const PORTRAIT: string | null = '/images/portrait.jpeg';
 
 export interface Role { title: string; org: string; period: string; location?: string; note?: string; bullets: string[] }
