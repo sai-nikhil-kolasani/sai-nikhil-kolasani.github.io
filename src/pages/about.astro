@@ -21,7 +21,7 @@ import { withBase } from "../lib";
         <h2 class="mt-12 mb-4 text-2xl font-bold">Skills</h2>
         <ul class="flex flex-wrap gap-2">{SKILLS.map((s) => <li class="chip">{s}</li>)}</ul>
       </div>
-      {PORTRAIT && <img class="w-48 md:w-full rounded-2xl border border-rule object-cover aspect-[4/5]" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="640" height="800" />}
+      {PORTRAIT && <img class="w-44 md:w-full max-w-[16rem] rounded-full shadow-sm" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="400" height="400" />}
     </div>
   </div>
 </BaseLayout>

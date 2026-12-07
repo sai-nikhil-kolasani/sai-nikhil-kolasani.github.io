@@ -12,19 +12,20 @@ const featured = (await getCollection("projects", (p) => p.data.featured && !p.d
   <section class="wrap pt-14 pb-16 sm:pt-24 sm:pb-24">
     <div class:list={["grid gap-10 items-center", PORTRAIT && "md:grid-cols-[1fr_16rem]"]}>
       <div>
-        <p class="eyebrow">AI &amp; DevOps Engineer · Austin, Texas</p>
+        <p class="eyebrow">AI &amp; DevOps Engineer · Austin, TX</p>
         <h1 class="text-4xl sm:text-6xl font-bold">Sai Nikhil Kolasani</h1>
         <p class="mt-5 max-w-2xl font-serif text-xl sm:text-2xl text-ink/90">
-          I build automation for GitHub migrations, CI/CD and developer workflows, and tools that make a new machine
-          reproducible.
+          I work on enterprise GitHub migrations and CI/CD automation, and build reproducible developer environments
+          and local-first AI tools.
         </p>
-        <p class="mt-4 max-w-2xl text-mute">My personal projects focus on reproducible developer environments and local-first AI.</p>
+        <p class="mt-4 max-w-2xl text-mute">Day to day I turn manual, error-prone delivery work into repeatable pipelines. On my own time I build tools that run on your machine, with the evidence to back them up.</p>
         <div class="mt-8 flex flex-wrap gap-3">
-          <a class="btn" href="#work">See selected work</a>
-          <a class="btn btn-ghost" href="#contact">Get in touch</a>
+          <a class="btn" href="#work">View Selected Work</a>
+          {LINKEDIN_URL && <a class="btn btn-ghost" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
+          {GITHUB_URL && <a class="btn btn-ghost" href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
         </div>
       </div>
-      {PORTRAIT && <img class="mx-auto w-48 md:w-full rounded-2xl border border-rule object-cover aspect-[4/5]" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="640" height="800" />}
+      {PORTRAIT && <img class="mx-auto w-44 md:w-full max-w-[16rem] rounded-full shadow-sm" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="400" height="400" />}
     </div>
   </section>
 
@@ -47,10 +48,11 @@ const featured = (await getCollection("projects", (p) => p.data.featured && !p.d
         <ol class="space-y-10">
           {EXPERIENCE.map((r) => (
             <li class="grid gap-2 md:grid-cols-[12rem_1fr] md:gap-8">
-              <p class="text-sm text-mute">{r.period}</p>
+              <p class="text-sm text-mute">{r.period}{r.location && <><br />{r.location}</>}</p>
               <div>
-                <h3 class="text-xl font-bold">{r.title} · {r.org}</h3>
-                <ul class="mt-2 list-disc space-y-1 pl-5">{r.bullets.map((b) => <li>{b}</li>)}</ul>
+                <h3 class="text-xl font-bold">{r.title}</h3>
+                <p class="text-accent font-medium">{r.org}{r.note && <span class="text-mute font-normal"> · {r.note}</span>}</p>
+                {r.bullets.length > 0 && <ul class="mt-2 list-disc space-y-1 pl-5">{r.bullets.map((b) => <li>{b}</li>)}</ul>}
               </div>
             </li>
           ))}

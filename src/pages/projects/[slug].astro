@@ -4,7 +4,7 @@ import { getCollection } from "astro:content";
 import { withBase } from "../../lib";
 
 export async function getStaticPaths() {
-  const projects = await getCollection("projects", (p) => !p.data.draft);
+  const projects = await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV);
   return projects.map((project) => ({ params: { slug: project.slug }, props: { project } }));
 }
 
