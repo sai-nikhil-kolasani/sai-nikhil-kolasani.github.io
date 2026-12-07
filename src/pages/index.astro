@@ -3,25 +3,94 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 import ProjectCard from "../components/ProjectCard.astro";
 import { getCollection } from "astro:content";
 import { withBase } from "../lib";
-import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
+import { SITE_TITLE, SITE_DESCRIPTION, PORTRAIT, EXPERIENCE, EDUCATION, SKILLS, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
 
 const featured = (await getCollection("projects", (p) => p.data.featured && !p.data.draft)).sort((a, b) => a.data.order - b.data.order);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
-  <div class="pb-10 mt-5">
-    <h1 class="text-4xl sm:text-5xl font-bold">Sai Nikhil Kolasani</h1>
-    <p class="text-2xl sm:text-3xl py-3 font-bold">AI &amp; DevOps Engineer</p>
-    <p class="py-2 text-lg">
-      I build automation for GitHub migrations, CI/CD and developer workflows, plus reproducible developer
-      environments and local-first AI tools. Start with the project below.
-    </p>
-    <div class="mt-6 flex flex-wrap gap-3">
-      <a class="btn" href={withBase("/projects/")}>View my projects</a>
-      <a class="btn btn-outline" href={withBase("/contact/")}>Get in touch</a>
+  <section class="wrap pt-14 pb-16 sm:pt-24 sm:pb-24">
+    <div class:list={["grid gap-10 items-center", PORTRAIT && "md:grid-cols-[1fr_16rem]"]}>
+      <div>
+        <p class="eyebrow">AI &amp; DevOps Engineer · Austin, Texas</p>
+        <h1 class="text-4xl sm:text-6xl font-bold">Sai Nikhil Kolasani</h1>
+        <p class="mt-5 max-w-2xl font-serif text-xl sm:text-2xl text-ink/90">
+          I build automation for GitHub migrations, CI/CD and developer workflows, and tools that make a new machine
+          reproducible.
+        </p>
+        <p class="mt-4 max-w-2xl text-mute">My personal projects focus on reproducible developer environments and local-first AI.</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a class="btn" href="#work">See selected work</a>
+          <a class="btn btn-ghost" href="#contact">Get in touch</a>
+        </div>
+      </div>
+      {PORTRAIT && <img class="mx-auto w-48 md:w-full rounded-2xl border border-rule object-cover aspect-[4/5]" src={withBase(PORTRAIT)} alt="Portrait of Sai Nikhil Kolasani" width="640" height="800" />}
     </div>
-  </div>
+  </section>
 
-  <h2 class="text-3xl w-full font-bold mb-2">Featured projects</h2>
-  {featured.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
+  <section id="work" class="section">
+    <div class="wrap">
+      <p class="eyebrow">Selected work</p>
+      <h2 class="h-section">Projects with the evidence behind them</h2>
+      <div class="space-y-16">
+        {featured.map((p) => <ProjectCard slug={p.slug} featured={true} {...p.data} />)}
+      </div>
+      <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>All projects →</a></p>
+    </div>
+  </section>
+
+  {EXPERIENCE.length > 0 && (
+    <section id="experience" class="section">
+      <div class="wrap">
+        <p class="eyebrow">Experience</p>
+        <h2 class="h-section">Where I've worked</h2>
+        <ol class="space-y-10">
+          {EXPERIENCE.map((r) => (
+            <li class="grid gap-2 md:grid-cols-[12rem_1fr] md:gap-8">
+              <p class="text-sm text-mute">{r.period}</p>
+              <div>
+                <h3 class="text-xl font-bold">{r.title} · {r.org}</h3>
+                <ul class="mt-2 list-disc space-y-1 pl-5">{r.bullets.map((b) => <li>{b}</li>)}</ul>
+              </div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  {EDUCATION.length > 0 && (
+    <section id="education" class="section">
+      <div class="wrap">
+        <p class="eyebrow">Education</p>
+        <h2 class="h-section">Studies</h2>
+        <ol class="space-y-8">
+          {EDUCATION.map((e) => (
+            <li class="grid gap-2 md:grid-cols-[12rem_1fr] md:gap-8">
+              <p class="text-sm text-mute">{e.period}</p>
+              <div><h3 class="text-xl font-bold">{e.degree}</h3><p>{e.school}</p>{e.note && <p class="text-mute">{e.note}</p>}</div>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  )}
+
+  <section id="contact" class="section">
+    <div class="wrap grid gap-8 md:grid-cols-2">
+      <div>
+        <p class="eyebrow">Contact</p>
+        <h2 class="h-section !mb-4">Let's talk</h2>
+        <p class="text-mute">Questions about a project, or interested in working together?</p>
+      </div>
+      <div class="space-y-4">
+        <div class="flex flex-wrap gap-2">{SKILLS.map((s) => <span class="chip">{s}</span>)}</div>
+        <ul class="space-y-2">
+          {GITHUB_URL && <li><a href={GITHUB_URL} target="_blank" rel="noopener">GitHub →</a></li>}
+          {LINKEDIN_URL && <li><a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn →</a></li>}
+          {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
+        </ul>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

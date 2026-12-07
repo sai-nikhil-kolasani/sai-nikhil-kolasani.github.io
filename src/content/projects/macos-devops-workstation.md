@@ -1,41 +1,40 @@
 ---
 title: macOS DevOps Workstation
-summary: A safe, reproducible provisioning toolkit that sets up a developer, DevOps or local-AI environment on macOS, with previews, explicit approval and real validation.
+summary: A reproducible, consent-first toolkit that turns a Mac into a developer, DevOps or local-AI workstation, with a preview before every change.
 category: DevOps
 order: 1
 featured: true
 status: Verified on one Apple Silicon Mac
 tags: [macOS, Bash, Homebrew, Bats, Ollama]
+image: /images/workstation/dry-run-card.png
+imageAlt: Terminal output of a dry run for the student profile, listing each stage and the tools that would be preserved.
+role: "Designed and built the toolkit end to end: entry point, profiles, safety model, validation and docs."
+results:
+  - Audit, apply, repeat apply and validate run on one Apple Silicon Mac.
+  - Five profiles covered by mocked acceptance tests; existing tools are preserved, never upgraded.
+  - Dry run and audit are read-only; failed runs never report success.
 ---
 
-## What it is
+## The problem
 
-A workstation-only provisioning toolkit for macOS. You pick a profile, preview exactly what will happen, approve it, and get a consistent developer, DevOps or local-AI-runtime environment. It installs tools only: no application code, agents or dashboards, and it needs no paid subscription.
+Setting up a new Mac is slow and inconsistent, especially for students and first-time Mac users coming from Windows. Ad-hoc install scripts tend to be all-or-nothing: they overwrite working tools, touch settings without asking, and leave no record of what changed.
 
-## Who it is for
+The toolkit is for students, software developers, DevOps engineers and AI developers. It installs tools only: no application code, agents or dashboards, and no paid subscription is needed.
 
-- **Students and first-time Mac users**, including people coming from Windows.
-- **Software developers** who want Git, GitHub CLI, VS Code, Python (uv) and Node.js LTS ready.
-- **DevOps engineers** who also need PowerShell 7, ShellCheck and Bats.
-- **AI developers** who need a native local runtime (Ollama), without any models or frameworks being installed.
+## My contribution
 
-## Key features
+I designed and built the toolkit as a single `bootstrap.sh` entry point that runs on the stock macOS Bash 3.2.
 
-- One entry point, `bootstrap.sh`, that works with the stock macOS Bash 3.2.
-- Five profiles built from declarative Homebrew Brewfiles: `student`, `developer`, `devops`, `ai-developer`, `devops-ai`.
-- Existing working tools are detected and preserved, never upgraded or replaced.
-- Read-only `--audit` and `--dry-run`; every change needs explicit approval, and non-interactive runs default to *no*.
-- Idempotent stages with checkpoints, bounded retries and `--resume`; failed runs never report success.
-- Real smoke tests (`--validate`) that execute the installed tools. Results are `PASS`, `FAIL`, `WARN`, `SKIP` or `NOT TESTED`.
-- Redacted local logs and reports, plus backups before any file edit.
+- **Profiles as data.** Five profiles (`student`, `developer`, `devops`, `ai-developer`, `devops-ai`) are declarative Homebrew Brewfiles, so changing a profile never means changing code.
+- **Preview, then approve.** `--audit` and `--dry-run` are read-only. Every change needs explicit approval, and non-interactive runs default to *no*.
+- **Preserve what works.** Existing working tools are detected and left alone, never upgraded or replaced.
+- **Recoverable stages.** Idempotent stages with checkpoints, bounded retries and `--resume`.
+- **Real validation.** `--validate` executes the installed tools instead of only checking that they exist. Results are `PASS`, `FAIL`, `WARN`, `SKIP` or `NOT TESTED`.
 
-## Safety design
-
-- No `sudo` or root in the scripts; Homebrew is never run as root.
-- SIP, Gatekeeper, FileVault and the firewall are never changed.
-- Secrets are never read or stored, and logs pass through redaction.
-
-## Typical flow
+<figure>
+  <img src="/images/workstation/help.png" alt="Terminal output of ./bootstrap.sh --help listing actions, profiles and options." width="1200" height="750" loading="lazy" />
+  <figcaption>The command surface, captured from <code>./bootstrap.sh --help</code>.</figcaption>
+</figure>
 
 ```bash
 ./bootstrap.sh --audit                       # read-only
@@ -44,16 +43,28 @@ A workstation-only provisioning toolkit for macOS. You pick a profile, preview e
 ./bootstrap.sh --validate                    # real smoke tests
 ```
 
-## Testing and verification status
+## Architecture
 
-The repository separates what is *intended*, *simulated* and *verified*:
+`bootstrap.sh` dispatches to small single-purpose scripts. Stages run in dependency order: `clt → homebrew → shellenv → packages → python → extensions`. Shared safety primitives (consent, retry, redaction, backups, checkpoints) live in `lib/common.sh`, and profiles are the source of truth for what gets installed. Runtime output goes to a git-ignored `.state/` directory.
+
+<figure>
+  <img src="/images/workstation/architecture.png" alt="Diagram: bootstrap.sh dispatches to audit.sh, provision.sh and validate.sh; provision uses lib/common.sh and the profile configuration; output goes to .state." width="1200" height="750" loading="lazy" />
+  <figcaption>Component overview, redrawn from the repository's architecture documentation.</figcaption>
+</figure>
+
+**Safety design.** No `sudo` or root in the scripts, and Homebrew is never run as root. SIP, Gatekeeper, FileVault and the firewall are never changed. Secrets are never read or stored, and logs pass through redaction.
+
+## Verified results
+
+I keep *intended*, *simulated* and *verified* separate, and publish the verification status rather than implying broader support.
 
 | Area | Status |
 |---|---|
-| Apple Silicon, one recent macOS release (audit, apply, repeat apply, validate) | Verified on one maintainer workstation |
-| Intel Macs, other macOS versions, clean factory-fresh Mac | Not verified |
+| Apple Silicon, one recent macOS release: audit, apply, repeat apply, validate | **Verified** on one maintainer workstation |
+| All five profiles, failures, retries, resume, disk space | Simulated with mocked Bats suites |
+| Intel Macs, other macOS versions, a factory-fresh Mac | Not verified |
 | External SSH connectivity | Not tested |
 
-Automated tests use Bats: static checks (ShellCheck, Bash 3.2 compatibility), and mocked engine, safety and acceptance suites covering all five profiles, failures, retries and resume. A CI workflow is defined but has not yet been triggered.
+Automated checks include static analysis (ShellCheck, Bash 3.2 compatibility) and Bats suites for the engine, safety rules and acceptance flows. A CI workflow is defined but has not yet been triggered.
 
-*Source: the project's own README and `docs/compatibility.md`.*
+*Sources: the project's README and `docs/compatibility.md`. Screenshots are real command output rendered as images.*

@@ -8,11 +8,14 @@ import { GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
   description="Contact Sai Nikhil Kolasani about AI and DevOps engineering work."
   sideBarActiveItemID="contact"
 >
-  <h1 class="text-3xl font-bold mb-4">Contact</h1>
-  <p class="mb-4">Have a question about a project or want to collaborate? Reach me here.</p>
-  <ul class="space-y-3 text-lg">
-    {GITHUB_URL && <li><strong>GitHub:</strong> <a class="link" href={GITHUB_URL} target="_blank" rel="noopener">{GITHUB_URL.replace("https://", "")}</a></li>}
-    {LINKEDIN_URL && <li><strong>LinkedIn:</strong> <a class="link" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn profile</a></li>}
-    {CONTACT_EMAIL && <li><strong>Email:</strong> <a class="link" href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
-  </ul>
+  <div class="wrap py-14 sm:py-20">
+    <p class="eyebrow">Contact</p>
+    <h1 class="text-4xl sm:text-5xl font-bold">Get in touch</h1>
+    <p class="mt-4 max-w-2xl text-mute">Have a question about a project or want to collaborate? Reach me here.</p>
+    <ul class="mt-8 space-y-3 text-lg">
+      {GITHUB_URL && <li><strong>GitHub:</strong> <a href={GITHUB_URL} target="_blank" rel="noopener">{GITHUB_URL.replace("https://", "")}</a></li>}
+      {LINKEDIN_URL && <li><strong>LinkedIn:</strong> <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn profile</a></li>}
+      {CONTACT_EMAIL && <li><strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
+    </ul>
+  </div>
 </BaseLayout>

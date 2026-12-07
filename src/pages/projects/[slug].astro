@@ -10,21 +10,32 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await project.render();
-const { title, summary, category, status, demoUrl, sourceUrl } = project.data;
+const { title, summary, category, status, role, tags, results, image, imageAlt, demoUrl, sourceUrl } = project.data;
 ---
 
 <BaseLayout title={`${title} | Sai Nikhil Kolasani`} description={summary} sideBarActiveItemID="projects" ogType="article">
-  <a href={withBase("/projects/")} class="text-sm font-semibold">← All projects</a>
-  <h1 class="text-4xl font-bold mt-3">{title}</h1>
-  <div class="flex flex-wrap gap-2 my-3">
-    <span class="badge badge-secondary">{category}</span>
-    {status && <span class="badge badge-outline">{status}</span>}
-  </div>
-  <div class="flex flex-wrap gap-3 mb-6">
-    {demoUrl && <a class="btn btn-sm" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
-    {sourceUrl && <a class="btn btn-sm btn-outline" href={sourceUrl} target="_blank" rel="noopener">Source code</a>}
-  </div>
-  <article class="prose max-w-none prose-img:rounded-lg prose-pre:overflow-x-auto prose-table:block prose-table:overflow-x-auto">
-    <Content />
+  <article class="wrap py-12 sm:py-16">
+    <a href={withBase("/projects/")} class="text-sm font-semibold">← All projects</a>
+    <header class="mt-6 max-w-3xl">
+      <p class="eyebrow">{category}{status ? ` · ${status}` : ""}</p>
+      <h1 class="text-4xl sm:text-5xl font-bold">{title}</h1>
+      <p class="mt-4 font-serif text-xl text-ink/90">{summary}</p>
+      <div class="mt-5 flex flex-wrap gap-2">{tags.map((t) => <span class="chip">{t}</span>)}</div>
+      {(demoUrl || sourceUrl) && (
+        <div class="mt-6 flex flex-wrap gap-3">
+          {demoUrl && <a class="btn" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
+          {sourceUrl && <a class="btn btn-ghost" href={sourceUrl} target="_blank" rel="noopener">Source code</a>}
+        </div>
+      )}
+    </header>
+    {image && <img class="shot mt-10" src={withBase(image)} alt={imageAlt ?? `${title} screenshot`} width="1200" height="750" />}
+    <dl class="mt-10 grid gap-6 border-y border-rule py-6 sm:grid-cols-2">
+      {role && <div><dt class="eyebrow !mb-1">My role</dt><dd>{role}</dd></div>}
+      {results.length > 0 && (
+        <div><dt class="eyebrow !mb-1">Verified results</dt>
+          <dd><ul class="space-y-1">{results.map((r) => <li class="flex gap-2"><span class="text-accent" aria-hidden="true">✓</span><span>{r}</span></li>)}</ul></dd></div>
+      )}
+    </dl>
+    <div class="prose-case mt-10 max-w-3xl"><Content /></div>
   </article>
 </BaseLayout>

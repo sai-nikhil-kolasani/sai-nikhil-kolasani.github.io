@@ -11,7 +11,12 @@ const projects = (await getCollection("projects", (p) => !p.data.draft)).sort((a
   description="Projects by Sai Nikhil Kolasani, including a reproducible macOS DevOps workstation toolkit."
   sideBarActiveItemID="projects"
 >
-  <h1 class="text-3xl w-full font-bold mb-2">Projects</h1>
-  <p class="mb-4">Projects with what each does and what has been verified.</p>
-  {projects.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
+  <div class="wrap py-14 sm:py-20">
+    <p class="eyebrow">Projects</p>
+    <h1 class="text-4xl sm:text-5xl font-bold">Case studies</h1>
+    <p class="mt-4 max-w-2xl text-mute">What each project does, what I contributed, and what has been verified.</p>
+    <div class="mt-14 space-y-16">
+      {projects.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
+    </div>
+  </div>
 </BaseLayout>

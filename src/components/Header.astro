@@ -1,17 +1,32 @@
 ---
 import { withBase } from "../lib";
+const { active } = Astro.props;
+const items = [
+  { id: "home", label: "Home", href: withBase("/") },
+  { id: "projects", label: "Projects", href: withBase("/projects/") },
+  { id: "about", label: "About", href: withBase("/about/") },
+  { id: "contact", label: "Contact", href: withBase("/contact/") },
+];
 ---
 
-<div class="sticky lg:hidden top-0 z-30 flex h-16 w-full justify-center bg-opacity-90 backdrop-blur transition-all duration-100 bg-base-100 text-base-content shadow-sm">
-  <div class="navbar">
-    <div class="navbar-start">
-      <label for="my-drawer" class="btn btn-square btn-ghost" aria-label="Open menu">
-        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" class="inline-block w-5 h-5 stroke-current"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path></svg>
-      </label>
-    </div>
-    <div class="navbar-center">
-      <a class="btn btn-ghost normal-case text-lg" href={withBase("/")}>Sai Nikhil Kolasani</a>
-    </div>
-    <div class="navbar-end"></div>
-  </div>
-</div>
+<header class="sticky top-0 z-30 border-b border-rule bg-paper/90 backdrop-blur">
+  <nav class="wrap flex h-16 items-center justify-between" aria-label="Main">
+    <a href={withBase("/")} class="flex items-center gap-3 font-serif text-lg font-bold text-ink no-underline">
+      <span class="grid h-8 w-8 place-items-center rounded bg-ink font-sans text-xs font-bold text-white" aria-hidden="true">SK</span>
+      <span class="hidden min-[400px]:inline">Sai Nikhil Kolasani</span>
+    </a>
+    <ul class="hidden sm:flex gap-7 text-sm font-medium">
+      {items.map((i) => (
+        <li><a href={i.href} class:list={["no-underline pb-1 border-b-2", active === i.id ? "text-ink border-accent" : "text-mute border-transparent hover:text-ink"]} aria-current={active === i.id ? "page" : undefined}>{i.label}</a></li>
+      ))}
+    </ul>
+    <details class="sm:hidden relative">
+      <summary class="cursor-pointer list-none rounded-md border border-rule bg-white px-3 py-1.5 text-sm font-semibold" aria-label="Menu">Menu</summary>
+      <ul class="absolute right-0 mt-2 w-44 rounded-lg border border-rule bg-white p-2 shadow-lg">
+        {items.map((i) => (
+          <li><a href={i.href} class:list={["block rounded px-3 py-2.5 text-sm no-underline", active === i.id ? "bg-paper font-semibold text-ink" : "text-ink"]} aria-current={active === i.id ? "page" : undefined}>{i.label}</a></li>
+        ))}
+      </ul>
+    </details>
+  </nav>
+</header>

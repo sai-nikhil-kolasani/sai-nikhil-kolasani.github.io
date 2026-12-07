@@ -1,11 +1,13 @@
 ---
-import { OWNER_NAME } from "../config";
-const today = new Date();
+import { OWNER_NAME, GITHUB_URL, LINKEDIN_URL } from "../config";
 ---
 
-<footer class="footer footer-center block mb-5 pt-10">
-  <div class="pb-2">&copy; {today.getFullYear()} {OWNER_NAME}</div>
-  <div class="inline opacity-75">
-    Built with <a href="https://github.com/manuelernestog/astrofy" target="_blank" rel="noopener" class="font-bold">Astrofy</a> (MIT)
+<footer class="border-t border-rule py-10 text-sm text-mute">
+  <div class="wrap flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <p>&copy; {new Date().getFullYear()} {OWNER_NAME}. Built with <a href="https://github.com/manuelernestog/astrofy" target="_blank" rel="noopener">Astrofy</a> (MIT) and Astro.</p>
+    <p class="flex gap-5">
+      {GITHUB_URL && <a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
+      {LINKEDIN_URL && <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
+    </p>
   </div>
 </footer>
