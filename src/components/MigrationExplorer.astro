@@ -5,8 +5,8 @@ interface Row { area: string; status: Status; detail: string; next?: string }
 const AREAS = ["Git history", "Large files", "Repository availability", "CI/CD validation"];
 
 // Each scenario supplies [pre-flight check, post-migration result, next action] for the four checks.
-const completed = (id: string, label: string, from: string, t: [string, string, string][]) => ({
-  id, label, from, status: "Completed" as const,
+const completed = (id: string, label: string, from: string, t: [string, string, string][], status: "Completed" | "Completed pilot" = "Completed") => ({
+  id, label, from, status: status,
   views: [
     {
       id: "preflight", label: "Pre-flight",
@@ -37,7 +37,7 @@ const scenarios = [
     ["Identify GitLab LFS files that must move with the history.", "All expected LFS files are available on the destination.", "List the expected LFS files."],
     ["Note the expected default branch for the destination.", "The destination repository opens and contains the expected default branch.", "Record the default branch."],
     ["Map the GitLab CI pipeline to a GitHub Actions workflow.", "The simulated GitHub Actions run that replaces the GitLab CI pipeline passed.", "Prepare the validation run."],
-  ]),
+  ], "Completed pilot"),
   completed("bitbucket", "Bitbucket Cloud → GitHub Enterprise EMU (EMU0)", "Bitbucket Cloud", [
     ["Record the Bitbucket Cloud branches and tags as the baseline.", "Expected branches and tags match the pre-migration baseline.", "Save the baseline for comparison after the move."],
     ["Identify Bitbucket Cloud LFS files that must move with the history.", "All expected LFS files are available on the destination.", "List the expected LFS files."],
