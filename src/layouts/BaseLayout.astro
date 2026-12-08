@@ -12,6 +12,7 @@ const { image, title = SITE_TITLE, description = SITE_DESCRIPTION, sideBarActive
 <html lang="en">
   <head>
     <BaseHead title={title} description={description} image={image} ogType={ogType} />
+    <slot name="head" />
     {TRANSITION_API && <ViewTransitions />}
   </head>
   <body>
