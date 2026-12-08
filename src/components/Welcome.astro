@@ -53,7 +53,7 @@ import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
     </div>
 
     <figure class="hero-portrait">
-      {ABOUT_PHOTO && <img src={withBase(ABOUT_PHOTO)} alt={`Portrait of ${DISPLAY_NAME}`} width="360" height="360" fetchpriority="high" />}
+      {ABOUT_PHOTO && <img src={withBase(ABOUT_PHOTO)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" fetchpriority="high" />}
       <figcaption class="sr-only">Portrait of {DISPLAY_NAME}</figcaption>
     </figure>
   </div>
@@ -67,7 +67,7 @@ import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
   @media (min-width: 860px) { .hero-grid { grid-template-columns: 1.3fr .7fr; padding-top: 4.5rem; padding-bottom: 4.5rem; } }
   .hero-portrait { margin: 0; order: -1; }
   @media (min-width: 860px) { .hero-portrait { order: 2; } }
-  .hero-portrait img { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 1.5rem; border: 2px solid rgba(184,170,255,.55); box-shadow: 0 0 0 6px rgba(184,170,255,.12), 0 20px 60px rgba(0,0,0,.5); animation: hero-reveal 1.1s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-portrait img { width: 9rem; height: 9rem; object-fit: cover; border-radius: 50%; border: 2px solid rgba(184,170,255,.55); box-shadow: 0 0 0 6px rgba(184,170,255,.12), 0 20px 60px rgba(0,0,0,.5); animation: hero-reveal 1.1s cubic-bezier(.2,.7,.2,1) both; }
   @media (min-width: 860px) { .hero-portrait img { width: 100%; height: auto; max-width: 17rem; margin-left: auto; display: block; } }
   .hero-title { margin: 0; color: #F5F1E8; display: flex; flex-direction: column; gap: .35rem; }
   .hero-meet { font-size: clamp(2.8rem, 9vw, 5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1; background: linear-gradient(90deg, #F5F1E8, #B8AAFF 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -82,7 +82,7 @@ import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
   .welcome, .guide { margin-top: 1.25rem; border: 1px solid #2a3957; background: rgba(24,34,53,.85); border-radius: .9rem; padding: 1rem 1.1rem; max-width: 36rem; }
   .welcome[hidden], .guide[hidden] { display: none; }
   .welcome-row { display: flex; gap: .9rem; align-items: flex-start; }
-  .welcome-photo { width: 4.5rem; height: 4.5rem; border-radius: .9rem; object-fit: cover; border: 1px solid #36466a; flex: none; }
+  .welcome-photo { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; border: 1px solid #36466a; flex: none; }
   .welcome-main { min-width: 0; flex: 1; }
   .welcome-tag { margin: 0 0 .25rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: #76E2C2; }
   .welcome-cap { margin: 0 0 .75rem; font-size: 1.1rem; min-height: 3.4em; line-height: 1.5; color: #F5F1E8; }
@@ -96,7 +96,7 @@ import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
   .guide-title { color: #F5F1E8 !important; font-size: 1.4rem; margin: .2rem 0 .4rem; }
   .guide p { color: #E4E1D8; }
   .guide-bar { margin-top: .75rem; }
-  @keyframes hero-reveal { from { opacity: 0; transform: scale(.92); filter: blur(14px); clip-path: inset(0 0 100% 0 round 1.5rem); } to { opacity: 1; transform: none; filter: none; clip-path: inset(0 round 1.5rem); } }
+  @keyframes hero-reveal { from { opacity: 0; transform: scale(.92); filter: blur(14px); clip-path: inset(0 0 100% 0 round 50%); } to { opacity: 1; transform: none; filter: none; clip-path: inset(-80px round 50%); } }
   @media (prefers-reduced-motion: reduce) { .hero-portrait img { animation: none; } }
 </style>
 
@@ -158,7 +158,7 @@ import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
       go.href = c.href; go.textContent = `Open ${c.label}`;
       $<HTMLButtonElement>("[data-guide-back]").disabled = i === 0;
       $<HTMLButtonElement>("[data-guide-next]").disabled = i === data.chapters.length - 1;
-      document.dispatchEvent(new CustomEvent("moon:goto", { detail: i }));
+      document.dispatchEvent(new CustomEvent("earth:goto", { detail: i }));
       stopAudio(); source = ""; sync();
       // a click on Play or Listen opts the visitor in to narration for the tour
       if (autoNarrate) start(c.audio);

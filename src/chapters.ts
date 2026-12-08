@@ -12,8 +12,8 @@ export const CHAPTERS: Chapter[] = [
   },
   {
     id: "experience", label: "Experience", href: withBase("/projects/#experience"), tint: [0.46, 0.89, 0.76],
-    preview: "My roles and studies, in one timeline.",
-    points: ["Computer Enterprises, Inc.", "Disney Cruise Line", "Education timeline"],
+    preview: "From India to the United States: my roles and studies in one timeline.",
+    points: ["India → United States journey", "Computer Enterprises, Inc.", "Education timeline"],
     guide: narration.chapters.experience, audio: withBase("/audio/experience.m4a"),
   },
   {
@@ -25,7 +25,7 @@ export const CHAPTERS: Chapter[] = [
   {
     id: "contact", label: "Contact", href: withBase("/contact/"), tint: [1.0, 0.78, 0.6],
     preview: "The best way to reach me about a project or role.",
-    points: ["Contact page for inquiries", "LinkedIn", "GitHub"],
+    points: ["Contact page", "Phone", "LinkedIn", "GitHub"],
     guide: narration.chapters.contact, audio: withBase("/audio/contact.m4a"),
   },
 ];

@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Welcome from "../components/Welcome.astro";
-import MoonStage from "../components/MoonStage.astro";
+import EarthStage from "../components/EarthStage.astro";
 import WorkTeaser from "../components/WorkTeaser.astro";
 import { withBase } from "../lib";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
@@ -9,7 +9,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
   <Welcome />
-  <MoonStage />
+  <EarthStage />
 
   <section class="section" aria-labelledby="chapters-h">
     <div class="wrap">

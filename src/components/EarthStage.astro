@@ -1,0 +1,216 @@
+---
+import { CHAPTERS } from "../chapters";
+import { withBase } from "../lib";
+const fallback = Object.fromEntries(CHAPTERS.map((c) => [c.id, withBase(`/globe/${c.id}.svg`)]));
+const alts: Record<string, string> = {
+  about: "Earth with India marked, lit from the left with a shadow side on the right.",
+  experience: "Earth with the United States marked, lit from the left with a shadow side on the right.",
+  work: "Earth over the Atlantic with glowing network points and routes between regions.",
+  contact: "Earth over Europe and Africa with glowing network points and routes between regions.",
+};
+---
+
+<section id="earth" class="earth-stage" aria-labelledby="earth-h" data-earth data-land={withBase("/data/land-110m.json")}>
+  <div class="wrap earth-grid">
+    <div class="earth-copy">
+      <p class="eyebrow-light">Explore</p>
+      <h2 id="earth-h" class="earth-h">Turn the globe to choose a chapter</h2>
+      <p class="earth-sub">Drag the globe, move the control, tap a label, or use the arrow keys. India and the United States are marked.</p>
+      <div class="earth-card" aria-live="polite" data-earth-card>
+        <p class="earth-card-eyebrow" data-earth-eyebrow></p>
+        <h3 class="earth-card-title" data-earth-title></h3>
+        <p data-earth-text></p>
+        <ul class="earth-card-points" data-earth-points></ul>
+        <a class="btn earth-open" data-earth-open href="#">Open chapter</a>
+      </div>
+    </div>
+    <div class="earth-col">
+      <div class="earth-view" data-earth-view tabindex="0" role="group" aria-label="Interactive Earth. Drag to rotate, or use the arrow keys.">
+        <img class="earth-fallback" data-earth-img src={fallback.about} alt={alts.about} width="640" height="640" fetchpriority="high" />
+        <div class="earth-host" data-earth-host></div>
+      </div>
+      <p class="earth-note">Illustrative network points and routes.</p>
+      <div class="earth-track" data-earth-track>
+        <div class="earth-rail" aria-hidden="true"></div>
+        <div class="earth-thumb" role="slider" tabindex="0" aria-label="Chapter" aria-orientation="horizontal"
+          aria-valuemin="0" aria-valuemax={CHAPTERS.length - 1} aria-valuenow="0" aria-valuetext={CHAPTERS[0].label} data-earth-thumb></div>
+      </div>
+      <div class="earth-labels" role="group" aria-label="Chapters">
+        {CHAPTERS.map((c, i) => <button type="button" data-earth-stop={i}>{c.label}</button>)}
+      </div>
+    </div>
+  </div>
+  <script type="application/json" id="earth-data" set:html={JSON.stringify({ chapters: CHAPTERS, fallback, alts })} />
+</section>
+
+<style is:global>
+  .earth-stage { background: radial-gradient(ellipse at 70% 30%, #182235 0%, #0C1018 70%); color: #F5F1E8; padding: 3.5rem 0 4rem; position: relative; overflow: hidden; }
+  .earth-grid { display: grid; gap: 1.5rem; align-items: center; position: relative; }
+  .earth-h { color: #F5F1E8 !important; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; margin-bottom: .6rem; }
+  .earth-sub { color: #C9CCD6; margin-bottom: 1.25rem; }
+  .earth-card { border: 1px solid #2a3957; background: rgba(24,34,53,.8); border-radius: .9rem; padding: 1.1rem 1.2rem; }
+  .earth-card-eyebrow { color: var(--earth-tint, #B8AAFF); font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; margin: 0 0 .25rem; }
+  .earth-card-title { color: #F5F1E8 !important; font-size: 1.4rem; margin: 0 0 .35rem; }
+  .earth-card p { margin: 0 0 .6rem; color: #E4E1D8; }
+  .earth-card-points { list-style: none; padding: 0; margin: 0 0 .9rem; display: flex; flex-wrap: wrap; gap: .4rem; }
+  .earth-card-points li { border: 1px solid #36466a; border-radius: 999px; padding: .15rem .65rem; font-size: .82rem; color: #D5D8E3; }
+  .earth-open { background: #76E2C2; border-color: #76E2C2; color: #0C1018 !important; min-height: 44px; }
+  .earth-open:hover { background: #B8AAFF; border-color: #B8AAFF; }
+  .earth-col { width: 100%; max-width: 32rem; margin: 0 auto; order: -1; }
+  @media (min-width: 900px) { .earth-grid { grid-template-columns: 1fr 1.1fr; gap: 3rem; } .earth-col { order: 2; max-width: 34rem; } }
+  .earth-view { position: relative; aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 1rem; }
+  .earth-view:active { cursor: grabbing; }
+  .earth-view:focus-visible { outline: 2px solid #76E2C2; outline-offset: 4px; }
+  .earth-fallback, .earth-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .earth-fallback { object-fit: contain; pointer-events: none; user-select: none; -webkit-user-drag: none; transition: opacity .4s; }
+  .earth-view.has-gl .earth-fallback { opacity: 0; }
+  .earth-note { margin: .1rem 0 0; text-align: center; font-size: .75rem; color: #AEB4C4; }
+  .earth-track { position: relative; height: 44px; margin: .5rem 14px 0; touch-action: none; cursor: pointer; }
+  .earth-rail { position: absolute; left: 0; right: 0; top: 21px; height: 2px; background: #36466a; border-radius: 2px; }
+  .earth-thumb { position: absolute; top: 6px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #B8AAFF; border: 3px solid #F5F1E8; box-shadow: 0 0 0 4px rgba(184,170,255,.25); cursor: grab; }
+  .earth-thumb:active { cursor: grabbing; }
+  .earth-thumb:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  .earth-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; margin-top: .25rem; }
+  .earth-labels button { min-height: 44px; background: transparent; border: 0; border-radius: .4rem; color: #C9CCD6; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .earth-labels button[aria-current="true"] { color: #76E2C2; }
+  .earth-labels button:focus-visible { outline: 2px solid #B8AAFF; }
+  @media (max-width: 420px) { .earth-labels button { font-size: .8rem; } }
+</style>
+
+<script>
+  import { CHAPTER_VIEWS, INDIA, USA, NODES, ROUTES, lerpLon } from "../geo";
+  type Ch = { id: string; label: string; href: string; tint: [number, number, number]; preview: string; points: string[] };
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const hex = (t: number[]) => "#" + t.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
+
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-earth]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const data = JSON.parse(document.getElementById("earth-data")!.textContent!) as { chapters: Ch[]; fallback: Record<string, string>; alts: Record<string, string> };
+    const chapters = data.chapters;
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const view = $("[data-earth-view]"), host = $("[data-earth-host]"), img = $<HTMLImageElement>("[data-earth-img]");
+    const track = $("[data-earth-track]"), thumb = $("[data-earth-thumb]");
+    const stops = [...root.querySelectorAll<HTMLButtonElement>("[data-earth-stop]")];
+    const max = chapters.length - 1;
+    let t = 0, shown = -1, globe: import("../scripts/globe").Globe | null = null;
+    let manual: { lon: number; lat: number } | null = null;
+
+    const viewFor = (v: number) => {
+      const a = CHAPTER_VIEWS[Math.floor(v)], b = CHAPTER_VIEWS[Math.min(Math.ceil(v), max)], f = v - Math.floor(v);
+      return { lon: lerpLon(a.lon, b.lon, f), lat: a.lat + (b.lat - a.lat) * f, zoom: a.zoom + (b.zoom - a.zoom) * f };
+    };
+
+    const apply = () => {
+      const i = Math.round(t);
+      if (globe) { globe.setView(manual ? { ...manual, zoom: viewFor(t).zoom } : viewFor(t)); globe.render(); }
+      thumb.style.left = (t / max) * 100 + "%";
+      const tint = chapters[i].tint;
+      root.style.setProperty("--earth-tint", hex(tint));
+      if (i !== shown) {
+        shown = i;
+        const c = chapters[i];
+        $("[data-earth-eyebrow]").textContent = `Chapter ${i + 1} of ${chapters.length}`;
+        $("[data-earth-title]").textContent = c.label;
+        $("[data-earth-text]").textContent = c.preview;
+        $("[data-earth-points]").innerHTML = c.points.map((p) => `<li>${p}</li>`).join("");
+        const open = $<HTMLAnchorElement>("[data-earth-open]");
+        open.href = c.href;
+        open.setAttribute("aria-label", `Open chapter: ${c.label}`);
+        thumb.setAttribute("aria-valuenow", String(i));
+        thumb.setAttribute("aria-valuetext", c.label);
+        stops.forEach((s, k) => (k === i ? s.setAttribute("aria-current", "true") : s.removeAttribute("aria-current")));
+        img.src = data.fallback[c.id]; img.alt = data.alts[c.id];
+      }
+    };
+    const set = (v: number) => { t = Math.max(0, Math.min(max, v)); manual = null; apply(); };
+    const tween = (to: number, ms: number) => {
+      const from = t;
+      if (reduced() || from === to) return set(to);
+      const t0 = performance.now();
+      const step = (now: number) => { const k = Math.min((now - t0) / ms, 1); set(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    };
+
+    // chapter control
+    let drag = false;
+    const fromX = (x: number) => { const r = track.getBoundingClientRect(); set(((x - r.left) / r.width) * max); };
+    track.addEventListener("pointerdown", (e) => { drag = true; track.setPointerCapture(e.pointerId); fromX(e.clientX); });
+    track.addEventListener("pointermove", (e) => { if (drag) fromX(e.clientX); });
+    const end = () => { if (drag) { drag = false; tween(Math.round(t), 220); } };
+    track.addEventListener("pointerup", end); track.addEventListener("pointercancel", end);
+    thumb.addEventListener("keydown", (e) => {
+      const i = Math.round(t);
+      const map: Record<string, number> = { ArrowRight: i + 1, ArrowUp: i + 1, ArrowLeft: i - 1, ArrowDown: i - 1, Home: 0, End: max, PageUp: i + 1, PageDown: i - 1 };
+      if (e.key in map) { e.preventDefault(); tween(Math.max(0, Math.min(max, map[e.key])), 300); }
+    });
+    stops.forEach((s, i) => s.addEventListener("click", () => tween(i, 450)));
+    document.addEventListener("earth:goto", ((e: CustomEvent<number>) => tween(e.detail, 450)) as EventListener);
+
+    // direct rotation: dragging the globe turns it under the pointer
+    let g0: { x: number; y: number; lon: number; lat: number; type: string } | null = null;
+    view.addEventListener("pointerdown", (e) => {
+      if (!globe) return;
+      g0 = { x: e.clientX, y: e.clientY, lon: globe.view.lon, lat: globe.view.lat, type: e.pointerType };
+      view.setPointerCapture(e.pointerId);
+    });
+    view.addEventListener("pointermove", (e) => {
+      if (!g0 || !globe) return;
+      const k = 57.3 / globe.radius;
+      manual = {
+        lon: g0.lon - (e.clientX - g0.x) * k,
+        lat: g0.type === "touch" ? g0.lat : Math.max(-80, Math.min(80, g0.lat + (e.clientY - g0.y) * k)),
+      };
+      apply();
+    });
+    const up = () => { g0 = null; };
+    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("keydown", (e) => {
+      if (!globe) return;
+      const d: Record<string, [number, number]> = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
+      if (!(e.key in d)) return;
+      e.preventDefault();
+      const cur = manual ?? globe.view;
+      manual = { lon: cur.lon + d[e.key][0], lat: Math.max(-80, Math.min(80, cur.lat + d[e.key][1])) };
+      apply();
+    });
+
+    apply();
+
+    const forceFallback = new URLSearchParams(location.search).get("earth") === "static" || reduced() || matchMedia("(prefers-reduced-data: reduce)").matches;
+    if (forceFallback) return;
+    const io = new IntersectionObserver((es) => {
+      if (!es.some((x) => x.isIntersecting)) return;
+      io.disconnect();
+      Promise.all([import("../scripts/globe"), import("../scripts/overlay")]).then(async ([G, O]) => {
+        globe = await G.createGlobe(host, viewFor(t), root.dataset.land!);
+        if (!globe) return;
+        globe.onDraw((ctx, g) => {
+          const focus = Math.round(t);
+          ctx.lineWidth = 1.2; ctx.lineCap = "round";
+          ctx.strokeStyle = `rgba(118,226,194,${focus >= 2 ? 0.55 : 0.3})`;
+          for (const [i, j] of ROUTES) O.strokeArc(ctx, g, NODES[i], NODES[j], 0, 1, 0.07);
+          NODES.forEach((n, k) => {
+            if (k < 2) return;
+            const q = g.project(n.lat, n.lon);
+            if (q.visible && q.z > 0.05) G.dot(ctx, q.x, q.y, 2.2, "rgba(118,226,194,1)", 4.5);
+          });
+          [INDIA, USA].forEach((m, k) => {
+            const q = g.project(m.lat, m.lon);
+            if (!q.visible || q.z < 0.1) return;
+            const hi = focus === k, accent = k ? "#B8AAFF" : "#76E2C2", a = Math.min(1, (q.z - 0.05) * 4);
+            ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = accent; ctx.lineWidth = hi ? 2 : 1.4;
+            ctx.beginPath(); ctx.arc(q.x, q.y, hi ? 13 : 9, 0, 7); ctx.stroke(); ctx.restore();
+            G.dot(ctx, q.x, q.y, hi ? 5 : 4, k ? "rgba(184,170,255,1)" : "rgba(118,226,194,1)", hi ? 5 : 3.5);
+            G.pill(ctx, m.name, q.x + (q.x > g.w * 0.62 ? -16 : 16), q.y - 18, a, accent, q.x > g.w * 0.62 ? "left" : "right");
+          });
+        });
+        view.classList.add("has-gl");
+        apply();
+      }).catch(() => {});
+    }, { rootMargin: "300px" });
+    io.observe(root);
+  }
+  document.addEventListener("astro:page-load", init);
+</script>

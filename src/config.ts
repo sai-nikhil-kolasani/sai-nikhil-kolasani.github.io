@@ -19,7 +19,7 @@ export const GITHUB_URL: string | null = 'https://github.com/sai-nikhil-kolasani
 export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/sai-nikhil-9966151a9/';
 export const CONTACT_EMAIL: string | null = null;
 
-// Header photo (36–44px) is a square crop of the suit portrait; the cap photo sits beside the home intro and About.
+// Header avatar (36–44px) is the cap photo; the original suit portrait is the large portrait on Home, the AI narration panel and About.
 export const HEADER_PHOTO: string | null = '/images/header-photo.jpg';
 export const ABOUT_PHOTO: string | null = '/images/about-photo.jpg';
 
