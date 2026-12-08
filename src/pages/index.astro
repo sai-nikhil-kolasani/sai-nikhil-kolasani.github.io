@@ -45,8 +45,8 @@ const personal = [
         <Area id="migration" tone="blue" tag="Platform · CI/CD" title="Enterprise Migration & Workflow Automation" lead="Moving repositories and delivery tooling onto GitHub Enterprise and GitHub Actions with a repeatable process, then proving the result.">
           <div slot="diagram" class="space-y-5 rounded-lg border border-rule bg-paper p-4 sm:p-5">
             {[
-              { lane: "Repository sources", from: ["Bitbucket", "GitLab", "Other source-control platforms"], to: "GitHub Enterprise" },
-              { lane: "Delivery tooling", from: ["Jenkins", "Harness"], to: "GitHub Actions", note: "Assessed, integrated or modernized where applicable" },
+              { lane: "Repository sources", from: ["GitHub-to-GitHub (EMU) migrations", "Bitbucket Cloud migrations", "GitLab.com migration pilot"], to: "GitHub Enterprise" },
+              { lane: "Delivery tooling", from: ["Jenkins", "Harness", "GitLab CI"], to: "GitHub Actions", note: "Assessed, integrated or modernized where applicable" },
             ].map((l) => (
               <div>
                 <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">{l.lane}</p>
@@ -73,19 +73,18 @@ const personal = [
           <div>
             <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">What I do at CEI</h4>
             <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Build and maintain automation for enterprise GitHub migrations.</li>
-              <li>Build configuration checks for migrated repositories.</li>
+              <li>Build reusable migration and validation tooling for enterprise GitHub migrations.</li>
               <li>Support CI/CD migration and post-migration verification.</li>
             </ul>
           </div>
           <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Worked with, and what is shown</h4>
-            <p class="mt-2 text-[0.95rem]">Platforms I have worked with: GitLab CI, Jenkins and Harness at Disney Cruise Line, and Bitbucket and Jenkins earlier at Valdel.</p>
-            <p class="mt-2 text-[0.95rem] text-mute">The lanes show the reusable pattern. They do not claim that every source and target pairing was migrated.</p>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Scope</h4>
+            <p class="mt-2 text-[0.95rem]">Repository lane: GitHub-to-GitHub (EMU) and Bitbucket Cloud migrations, plus a pilot of GitLab.com migration. Delivery lane: Jenkins, Harness and GitLab CI workflows, assessed, integrated or modernized around GitHub Actions where applicable.</p>
+            <p class="mt-2 text-[0.95rem] text-mute">The GitLab.com path was a pilot, not a full migration program.</p>
           </div>
         </Area>
 
-        <Area id="hybrid" tone="blue" tag="Platform · CI/CD" title="Hybrid Platforms & CI/CD" lead="Disney Cruise Line: delivery work across on-prem and cloud environments, from pipelines to Kubernetes targets.">
+        <Area id="hybrid" tone="blue" tag="Platform · CI/CD" title="Hybrid Platforms & CI/CD" lead="System Engineer · Disney Cruise Line: delivery work across on-prem and cloud environments, from pipelines to Kubernetes targets.">
           <ol slot="diagram" class="flow not-prose !my-2" aria-label="Hybrid delivery flow">
             <li style="--tone:#1D4ED8"><span class="tag">CI/CD</span><strong>Pipelines</strong><span class="detail">GitHub Actions, Jenkins, GitLab CI and Harness</span></li>
             <li style="--tone:#1D4ED8"><span class="tag">Provisioning · deploy</span><strong>GitOps, Terraform and Helm</strong><span class="detail">Environments and releases declared in code</span></li>
@@ -94,7 +93,8 @@ const personal = [
           <div>
             <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">What I worked on</h4>
             <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Worked on the Rancher-to-RKE2 migration.</li>
+              <li>Contributed to the Rancher-to-RKE2 migration.</li>
+              <li>Worked on on-prem delivery with Helm, Jenkins and Harness.</li>
               <li>Contributed to CI/CD pipelines across GitHub Actions, Jenkins, GitLab CI and Harness on AWS and Google Cloud.</li>
               <li>Worked with GitOps and infrastructure as code using Terraform.</li>
             </ul>
@@ -125,16 +125,16 @@ const personal = [
 
         <Area id="ai" tone="teal" tag="AI · Inference" title="AI Infrastructure & Automation" lead="Applying AI-assisted automation to engineering workflows at CEI, and building local-first AI environments on my own time.">
           <ol slot="diagram" class="flow not-prose !my-2" aria-label="How AI connects to delivery workflows">
-            <li style="--tone:#1D4ED8"><span class="tag">Platform · CI/CD</span><strong>Pipeline runs and logs</strong><span class="detail">Reusable workflows produce the failures to diagnose</span></li>
-            <li style="--tone:#0F766E"><span class="tag">AI · Inference</span><strong>AI-assisted log analysis</strong><span class="detail">Failure triage for faster diagnosis</span></li>
+            <li style="--tone:#1D4ED8"><span class="tag">Platform · CI/CD</span><strong>Pipeline runs and logs</strong><span class="detail">Reusable GitHub Actions workflows</span></li>
+            <li style="--tone:#0F766E"><span class="tag">AI · Inference</span><strong>AI-assisted pipeline diagnostics</strong><span class="detail">Failure triage and log analysis</span></li>
             <li style="--tone:#B45309"><span class="tag">Validation · Operations</span><strong>Validation checks</strong><span class="detail">Teams confirm results before relying on them</span></li>
           </ol>
           <div>
             <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Current work at CEI</h4>
             <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Applying AI-assisted automation to engineering workflows.</li>
-              <li>Introduced AI-assisted log analysis and failure triage into a client CI/CD pipeline.</li>
-              <li>Standardized reusable workflow templates across teams.</li>
+              <li>Apply AI-assisted automation to engineering workflows.</li>
+              <li>Work on AI-assisted pipeline diagnostics.</li>
+              <li>Work on reusable GitHub Actions workflows.</li>
             </ul>
           </div>
           <div>

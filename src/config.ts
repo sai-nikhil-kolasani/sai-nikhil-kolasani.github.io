@@ -10,8 +10,8 @@ export const HERO_BLURB =
   'I modernize enterprise software delivery across GitHub migrations, hybrid CI/CD platforms, and production operations. In my current role, I apply AI-assisted automation to engineering workflows and build repeatable environments for AI workloads.';
 
 export const ABOUT_INTRO = [
-  'At Computer Enterprises, Inc., I build automation for enterprise GitHub migrations and apply AI-assisted tooling to engineering workflows, including pipeline failure diagnostics. In personal projects I build reproducible environments for AI workloads: the macOS DevOps Workstation and Ayyan Scribe, a Windows app that transcribes meetings locally.',
-  'That work builds on 5+ years in enterprise delivery and operations. At Disney Cruise Line I worked on hybrid CI/CD and Kubernetes platform modernization and built separate Elasticsearch and Couchbase Capella environments. At Synchrony I worked on centralized logging, monitoring and security patching. I care most about what teams need to verify after a change goes live.',
+  'At Computer Enterprises, Inc., I build automation for enterprise GitHub migrations and work on AI-assisted pipeline diagnostics and reusable GitHub Actions workflows. In personal projects I build reproducible environments for AI workloads: the macOS DevOps Workstation and Ayyan Scribe, a Windows app that transcribes meetings locally.',
+  'That work builds on 5+ years in enterprise delivery and operations. At Disney Cruise Line I contributed to the Rancher-to-RKE2 migration, worked on on-prem delivery with Helm, Jenkins and Harness, and built separate Elasticsearch and Couchbase Capella environments. At Synchrony I worked on centralized logging, monitoring and security patching. After a move, my migration checks verify that a migrated repository’s configuration is in place and that its CI/CD still runs.',
 ];
 
 // Anything set to null or [] is hidden everywhere until real content is supplied.
@@ -76,12 +76,12 @@ export interface EnterpriseWork { slug: string; title: string; category: string;
 export const ENTERPRISE_WORK: EnterpriseWork[] = [
   {
     slug: 'github-migration-automation', title: 'Enterprise GitHub Migration & Validation', category: 'Migration · Validation',
-    summary: 'Reusable automation for moving repositories into GitHub Enterprise, with checks on repository configuration and verification of CI/CD after the move.',
-    tags: ['GitHub Enterprise', 'GitHub Actions', 'Validation'],
+    summary: 'Reusable migration and validation tooling for GitHub-to-GitHub (EMU) and Bitbucket Cloud migrations and a GitLab.com pilot, with support for CI/CD and post-migration verification.',
+    tags: ['GitHub EMU', 'Bitbucket Cloud', 'Validation'],
   },
   {
     slug: 'disney-cruise-line-platform-modernization', title: 'Disney Cruise Line Platform Modernization', category: 'Hybrid platforms · CI/CD',
-    summary: 'Hybrid on-prem and cloud delivery: worked on the Rancher-to-RKE2 migration and CI/CD across GitHub Actions, Jenkins, GitLab CI and Harness, with GitOps and Terraform.',
+    summary: 'Hybrid on-prem and cloud delivery: contributed to the Rancher-to-RKE2 migration and worked on on-prem delivery with Helm, Jenkins and Harness, with GitOps and Terraform.',
     tags: ['RKE2', 'Kubernetes', 'Helm', 'Terraform'],
   },
   {

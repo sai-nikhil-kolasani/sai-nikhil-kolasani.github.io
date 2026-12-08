@@ -71,6 +71,7 @@ I set out to automate that post-meeting work on the user's own Windows PC. My co
 
 <figure>
   <div class="diagram"><img src="/images/ayyan/demo-dashboard.png" alt="Ayyan Scribe overview dashboard with fictional demo data: meeting counts, decisions with timestamp links, recent meetings and a capture-status warning." width="1900" height="1020" /></div>
+<p class="not-prose -mt-4 mb-4 text-xs text-mute sm:hidden">Swipe sideways to see the full image.</p>
   <figcaption><strong>Demo data.</strong> Every meeting name, decision and time is invented. Look at the decisions panel, where each item carries a timestamp link back to its transcript line, and at the highlighted incomplete-capture warning above it.</figcaption>
 </figure>
 

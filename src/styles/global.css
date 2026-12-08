@@ -34,7 +34,8 @@
   .tone-amber { --tone: #B45309; }
   .tone-top { border-top: 4px solid var(--tone); }
   .tone-tag { @apply inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold; color: var(--tone); border-color: var(--tone); }
-  .motif { background-image: url('/images/motif.svg'); background-repeat: no-repeat; background-position: right top; background-size: min(30rem, 70%); }
+  .motif { background-repeat: no-repeat; background-position: right top; }
+  @media (min-width: 640px) { .motif { background-image: url('/images/motif.svg'); background-size: min(30rem, 70%); } }
   .diagram { @apply overflow-x-auto rounded-lg border border-rule bg-white p-3; }
   .diagram img { @apply block h-auto w-full min-w-[680px] sm:min-w-0 border-0 shadow-none; }
   .prose-case .diagram img { @apply m-0 rounded-none border-0; }

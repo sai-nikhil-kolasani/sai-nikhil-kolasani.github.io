@@ -50,6 +50,8 @@ I designed and built the toolkit as a single `bootstrap.sh` entry point that run
   <img src="/images/workstation/architecture.svg" alt="Architecture diagram. bootstrap.sh dispatches to validation and operations scripts, platform provisioning stages, and the local AI runtime." width="1200" height="560" />
 </div>
 
+<p class="not-prose -mt-4 mb-4 text-xs text-mute sm:hidden">Swipe sideways to see the full diagram.</p>
+
 Blue is platform, teal is AI and inference, amber is validation and operations, and every box carries a text label. The diagram is redrawn from the repository's architecture documentation.
 
 
