@@ -1,100 +1,180 @@
 ---
-type Status = "PASS" | "WARN" | "FAIL" | "NOT CHECKED";
+type Status = "PASS" | "NOT CHECKED" | "PLANNED";
 interface Row { area: string; status: Status; detail: string; next?: string }
 
-const intro = [
-  { h: "What I faced", p: "Moving repositories from Bitbucket Cloud to GitHub Enterprise meant preserving Git history and checking what teams needed after the move. Repository settings, integrations, and CI/CD each needed their own verification before handoff." },
-  { h: "What I built", p: "I built reusable tooling to plan migrations, transfer branches and tags, and check the destination against a pre-migration baseline. The checks surfaced gaps in Git history, repository settings, app access, and CI/CD readiness for follow-up." },
-  { h: "What I achieved", p: "I made validation and handoff repeatable across migration batches. Repository owners could see what passed, what blocked handoff, and which checks still needed an owner or a follow-up action." },
+const AREAS = ["Git history", "Large files", "Repository availability", "CI/CD validation"];
+
+// Each scenario supplies [pre-flight check, post-migration result, next action] for the four checks.
+const completed = (id: string, label: string, from: string, t: [string, string, string][]) => ({
+  id, label, from, status: "Completed" as const,
+  views: [
+    {
+      id: "preflight", label: "Pre-flight",
+      summary: `What to check before the move, on the ${from} source.`,
+      verdict: "4 checks planned. Capture the baseline before migrating.",
+      detailLabel: "What to check",
+      rows: t.map((x, i): Row => ({ area: AREAS[i], status: "NOT CHECKED", detail: x[0], next: x[2] })),
+    },
+    {
+      id: "post", label: "Post-migration",
+      summary: "What passed on the GitHub Enterprise EMU (EMU0) destination, compared with the baseline.",
+      verdict: "Ready for handoff · 4 of 4 checks passed.",
+      detailLabel: "Result",
+      rows: t.map((x, i): Row => ({ area: AREAS[i], status: "PASS", detail: x[1] })),
+    },
+  ],
+});
+
+const scenarios = [
+  completed("github", "GitHub → GitHub Enterprise EMU (EMU0)", "GitHub", [
+    ["Record the branches and tags to carry over as the baseline.", "Expected branches and tags match the pre-migration baseline.", "Save the baseline for comparison after the move."],
+    ["Identify which files are stored with Git LFS.", "All expected LFS files are available on the destination.", "List the expected LFS files."],
+    ["Note the expected default branch for the destination.", "The destination repository opens and contains the expected default branch.", "Record the default branch."],
+    ["List the GitHub Actions workflows that must still run.", "The simulated GitHub Actions validation run passed.", "Prepare the validation run."],
+  ]),
+  completed("gitlab", "GitLab → GitHub Enterprise EMU (EMU0)", "GitLab", [
+    ["Record the GitLab branches and tags as the baseline.", "Expected branches and tags match the pre-migration baseline.", "Save the baseline for comparison after the move."],
+    ["Identify GitLab LFS files that must move with the history.", "All expected LFS files are available on the destination.", "List the expected LFS files."],
+    ["Note the expected default branch for the destination.", "The destination repository opens and contains the expected default branch.", "Record the default branch."],
+    ["Map the GitLab CI pipeline to a GitHub Actions workflow.", "The simulated GitHub Actions run that replaces the GitLab CI pipeline passed.", "Prepare the validation run."],
+  ]),
+  completed("bitbucket", "Bitbucket Cloud → GitHub Enterprise EMU (EMU0)", "Bitbucket Cloud", [
+    ["Record the Bitbucket Cloud branches and tags as the baseline.", "Expected branches and tags match the pre-migration baseline.", "Save the baseline for comparison after the move."],
+    ["Identify Bitbucket Cloud LFS files that must move with the history.", "All expected LFS files are available on the destination.", "List the expected LFS files."],
+    ["Note the expected default branch for the destination.", "The destination repository opens and contains the expected default branch.", "Record the default branch."],
+    ["Map the Bitbucket Pipelines build to a GitHub Actions workflow.", "The simulated GitHub Actions run that replaces the Bitbucket Pipelines build passed.", "Prepare the validation run."],
+  ]),
+  {
+    id: "ado", label: "Azure DevOps (ADO) → GitHub Enterprise EMU (EMU0)", from: "Azure DevOps", status: "Planned" as const,
+    views: [] as any[],
+  },
 ];
 
-const stages: { id: string; label: string; summary: string; verdict: string; detailLabel: string; rows: Row[] }[] = [
-  {
-    id: "preflight",
-    label: "Pre-flight",
-    summary: "What to check before the move, on the Bitbucket Cloud source.",
-    verdict: "4 checks planned. Capture the baseline before migrating.",
-    detailLabel: "What to check",
-    rows: [
-      { area: "Git history", status: "NOT CHECKED", detail: "Record the expected branches and tags as the pre-migration baseline.", next: "Save the baseline for comparison after the move." },
-      { area: "Large files", status: "NOT CHECKED", detail: "Identify which files are stored with Git LFS.", next: "List the expected LFS files." },
-      { area: "Repository availability", status: "NOT CHECKED", detail: "Note the expected default branch for the destination repository.", next: "Record the default branch." },
-      { area: "CI/CD validation", status: "NOT CHECKED", detail: "Define the validation run the destination must pass.", next: "Prepare the validation run." },
-    ],
-  },
-  {
-    id: "post",
-    label: "Post-migration",
-    summary: "What passed on the GitHub Enterprise destination, compared with the baseline.",
-    verdict: "Ready for handoff · 4 of 4 checks passed.",
-    detailLabel: "Result",
-    rows: [
-      { area: "Git history", status: "PASS", detail: "Expected branches and tags match the pre-migration baseline." },
-      { area: "Large files", status: "PASS", detail: "All expected LFS files are available on the destination." },
-      { area: "Repository availability", status: "PASS", detail: "The destination repository opens and contains the expected default branch." },
-      { area: "CI/CD validation", status: "PASS", detail: "The simulated validation run passed." },
-    ],
-  },
+const planning = [
+  { h: "Inventory", p: "Catalog the Azure DevOps Git repositories, their branches and tags, LFS usage, and the pipelines that build them." },
+  { h: "Migration scope", p: "Git history and branches and tags move to GitHub Enterprise EMU (EMU0). Pipelines are assessed for GitHub Actions follow-up." },
+  { h: "Acceptance checks", p: "Git history, Large files, Repository availability and CI/CD validation must pass before handoff." },
 ];
 
 const badge: Record<Status, string> = {
   PASS: "border-teal text-teal",
-  WARN: "border-amber text-amber",
-  FAIL: "border-red-700 text-red-700",
   "NOT CHECKED": "border-slate-500 text-slate-600",
+  PLANNED: "border-accent text-accent",
 };
-const icon: Record<Status, string> = { PASS: "✓", WARN: "!", FAIL: "✕", "NOT CHECKED": "–" };
+const icon: Record<Status, string> = { PASS: "✓", "NOT CHECKED": "–", PLANNED: "◷" };
+const tabCls = "rounded-md border border-rule bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-accent aria-selected:border-accent aria-selected:bg-accent aria-selected:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent";
+const simulated = "rounded-full border border-amber px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber";
 ---
 
 <section class="mt-14" aria-labelledby="mve-h" data-tabs>
-  <h2 id="mve-h" class="text-2xl font-bold">Migration Validation Explorer</h2>
-  <div class="mt-4 grid gap-3 md:grid-cols-3">
-    {intro.map((b) => (
-      <div class="rounded-lg border border-rule bg-white p-4">
-        <h3 class="text-sm font-bold uppercase tracking-[0.1em] text-accent">{b.h}</h3>
-        <p class="mt-2 text-sm text-ink">{b.p}</p>
+  <p class="eyebrow">Engineering</p>
+  <h2 id="mve-h" class="text-2xl font-bold">Enterprise Engineering Showcase</h2>
+  <p class="mt-2 max-w-2xl text-mute">A quick look at the migration validation, delivery automation and data platform work I do.</p>
+
+  <div class="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.75fr)_minmax(0,1fr)]">
+    <div class="rounded-xl border border-rule bg-white p-3 shadow-sm sm:p-5">
+      <h3 class="text-lg font-bold text-ink">Migration Validation Explorer</h3>
+      <p class="mt-2 text-sm text-ink">I build reusable tooling for enterprise repository migrations. The work covers planning, Git history transfer, post-migration validation, and a repeatable handoff to repository owners.</p>
+
+      <p id="mve-scn" class="mt-5 text-xs font-semibold uppercase tracking-[0.1em] text-mute">Choose a migration path</p>
+      <div role="tablist" aria-labelledby="mve-scn" class="mt-2 grid gap-2 sm:grid-cols-2">
+        {scenarios.map((s, i) => (
+          <button type="button" role="tab" id={`mve-scn-${s.id}`} aria-controls={`mve-scn-panel-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}
+            class="rounded-md border border-rule bg-paper px-3 py-2 text-left text-sm font-semibold text-ink hover:border-accent aria-selected:border-accent aria-selected:bg-accent aria-selected:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">
+            {s.label}<span class="mt-0.5 block text-xs font-normal opacity-90">{s.status}</span>
+          </button>
+        ))}
       </div>
-    ))}
-  </div>
-  <h3 class="mt-8 text-lg font-bold text-ink">Explore a simulated migration report</h3>
-  <div class="mt-3 rounded-xl border border-rule bg-white p-3 shadow-sm sm:p-5">
-    <div role="tablist" aria-label="Report stage" class="flex flex-wrap gap-2">
-      {stages.map((s, i) => (
-        <button type="button" role="tab" id={`mve-tab-${s.id}`} aria-controls={`mve-panel-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}
-          class="rounded-md border border-rule bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-accent aria-selected:border-accent aria-selected:bg-accent aria-selected:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{s.label}</button>
+
+      {scenarios.map((s, si) => (
+        <div role="tabpanel" id={`mve-scn-panel-${s.id}`} aria-labelledby={`mve-scn-${s.id}`} hidden={si !== 0} class="mt-5 border-t border-rule pt-4">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class={simulated}>Simulated data</span>
+            <p class="text-sm text-mute"><strong class="text-ink">{s.from}</strong> → <strong class="text-ink">GitHub Enterprise EMU (EMU0)</strong> · {s.status}. Fictional example; runs in your browser with no external calls.</p>
+          </div>
+
+          {s.id === "ado" ? (
+            <div class="mt-4">
+              <h4 class="text-base font-bold text-ink">Planning view</h4>
+              <p class="mt-2 rounded-md border border-rule bg-paper px-3 py-2 text-sm font-semibold text-ink">Planned · not yet migrated. No results to report.</p>
+              <ul class="mt-3 space-y-3">
+                {planning.map((r) => (
+                  <li class="rounded-lg border border-rule bg-paper p-3">
+                    <div class="flex flex-wrap items-center gap-2">
+                      <span class={`inline-flex items-center gap-1 rounded-full border-2 bg-white px-2.5 py-0.5 text-xs font-bold ${badge.PLANNED}`}><span aria-hidden="true">{icon.PLANNED}</span>PLANNED</span>
+                      <h5 class="text-base font-bold text-ink">{r.h}</h5>
+                    </div>
+                    <p class="mt-2 text-sm text-ink">{r.p}</p>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ) : (
+            <>
+              <h4 class="mt-4 text-base font-bold text-ink">Explore a simulated migration report</h4>
+              <div role="tablist" aria-label={`${s.from} report stage`} class="mt-2 flex flex-wrap gap-2">
+                {s.views.map((v, i) => (
+                  <button type="button" role="tab" id={`mve-tab-${s.id}-${v.id}`} aria-controls={`mve-panel-${s.id}-${v.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1} class={tabCls}>{v.label}</button>
+                ))}
+              </div>
+              {s.views.map((v, i) => (
+                <div role="tabpanel" id={`mve-panel-${s.id}-${v.id}`} aria-labelledby={`mve-tab-${s.id}-${v.id}`} hidden={i !== 0} class="mt-3">
+                  <p class="text-sm text-ink">{v.summary}</p>
+                  <p class="mt-2 rounded-md border border-rule bg-paper px-3 py-2 text-sm font-semibold text-ink">{v.verdict}</p>
+                  <ul class="mt-3 space-y-3">
+                    {v.rows.map((r: Row) => (
+                      <li class="rounded-lg border border-rule bg-paper p-3">
+                        <div class="flex flex-wrap items-center gap-2">
+                          <span class={`inline-flex items-center gap-1 rounded-full border-2 bg-white px-2.5 py-0.5 text-xs font-bold ${badge[r.status]}`}><span aria-hidden="true">{icon[r.status]}</span>{r.status}</span>
+                          <h5 class="text-base font-bold text-ink">{r.area}</h5>
+                        </div>
+                        <dl class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[7.5rem_1fr]">
+                          <dt class="font-semibold text-mute">{v.detailLabel}</dt><dd class="text-ink">{r.detail}</dd>
+                          {r.next && <><dt class="font-semibold text-mute">Next action</dt><dd class="text-ink">{r.next}</dd></>}
+                        </dl>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </>
+          )}
+        </div>
       ))}
     </div>
-    {stages.map((s, i) => (
-      <div role="tabpanel" id={`mve-panel-${s.id}`} aria-labelledby={`mve-tab-${s.id}`} hidden={i !== 0} class="mt-4">
-        <div class="flex flex-wrap items-center gap-2">
-          <span class="rounded-full border border-amber px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber">Simulated data</span>
-          <p class="text-sm text-mute"><strong class="text-ink">Bitbucket Cloud</strong> → <strong class="text-ink">GitHub Enterprise</strong>. Fictional example; runs in your browser with no external calls.</p>
+
+    <div class="space-y-6">
+      <article class="rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-5" aria-labelledby="da-h">
+        <p class="text-xs font-semibold uppercase tracking-[0.1em] text-accent">Jenkins · Harness</p>
+        <h3 id="da-h" class="mt-1 text-lg font-bold text-ink">Delivery Automation</h3>
+        <p class="mt-2 text-sm text-ink">I worked on on-prem delivery with Helm, Jenkins and Harness, and contributed to CI/CD pipelines across GitHub Actions, GitLab CI and Harness on AWS and Google Cloud.</p>
+        <ol class="mt-4 space-y-1.5 text-sm" aria-label="Where the tools fit in delivery">
+          <li class="rounded-md border border-rule bg-paper px-3 py-1.5 font-semibold text-ink">Source code</li>
+          <li class="text-center text-mute" aria-hidden="true">↓</li>
+          <li class="rounded-md border-2 border-accent bg-white px-3 py-1.5 font-semibold text-accent">CI/CD: Jenkins · Harness</li>
+          <li class="text-center text-mute" aria-hidden="true">↓</li>
+          <li class="grid grid-cols-2 gap-1.5 text-center"><span class="rounded-md border border-rule bg-paper px-2 py-1.5 font-semibold text-ink">On-prem (Helm)</span><span class="rounded-md border border-rule bg-paper px-2 py-1.5 font-semibold text-ink">AWS · Google Cloud</span></li>
+        </ol>
+        <p class="mt-3 text-xs text-mute">Disney Cruise Line. Delivery tooling is assessed, integrated or modernized around GitHub Actions where applicable.</p>
+      </article>
+
+      <article class="rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-5" aria-labelledby="dp-h">
+        <p class="text-xs font-semibold uppercase tracking-[0.1em] text-amber">Elasticsearch · Couchbase Capella</p>
+        <h3 id="dp-h" class="mt-1 text-lg font-bold text-ink">Data Platforms</h3>
+        <p class="mt-2 text-sm text-ink">I built separate Elasticsearch and Couchbase Capella infrastructure, with Elasticsearch in an air-gapped environment.</p>
+        <div class="mt-4 grid grid-cols-2 gap-2 text-sm">
+          <div class="rounded-md border-2 border-amber bg-white p-2.5"><p class="font-semibold text-amber">Elasticsearch</p><p class="mt-0.5 text-xs text-ink">Built · air-gapped environment</p></div>
+          <div class="rounded-md border-2 border-amber bg-white p-2.5"><p class="font-semibold text-amber">Couchbase Capella</p><p class="mt-0.5 text-xs text-ink">Built · separate infrastructure</p></div>
         </div>
-        <p class="mt-3 text-sm text-ink">{s.summary}</p>
-        <p class="mt-2 rounded-md border border-rule bg-paper px-3 py-2 text-sm font-semibold text-ink">{s.verdict}</p>
-        <ul class="mt-3 space-y-3">
-          {s.rows.map((r) => (
-            <li class="rounded-lg border border-rule bg-paper p-3">
-              <div class="flex flex-wrap items-center gap-2">
-                <span class={`inline-flex items-center gap-1 rounded-full border-2 bg-white px-2.5 py-0.5 text-xs font-bold ${badge[r.status]}`}><span aria-hidden="true">{icon[r.status]}</span>{r.status}</span>
-                <h4 class="text-base font-bold text-ink">{r.area}</h4>
-              </div>
-              <dl class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[7.5rem_1fr]">
-                <dt class="font-semibold text-mute">{s.detailLabel}</dt><dd class="text-ink">{r.detail}</dd>
-                <dt class="font-semibold text-mute">Status</dt><dd class="font-semibold text-ink">{r.status}</dd>
-                {r.next && <><dt class="font-semibold text-mute">Next action</dt><dd class="text-ink">{r.next}</dd></>}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      </div>
-    ))}
+        <p class="mt-3 text-xs text-mute">Disney Cruise Line: I managed an environment that ran 24/7 and supported a development team of 50+ engineers.</p>
+      </article>
+    </div>
   </div>
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
-    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+  document.querySelectorAll<HTMLElement>('[role="tablist"]').forEach((list) => {
+    const tabs = Array.from(list.querySelectorAll<HTMLButtonElement>(':scope > [role="tab"]'));
     const select = (t: HTMLButtonElement, focus = false) => {
       tabs.forEach((x) => {
         const on = x === t;
@@ -109,7 +189,7 @@ const icon: Record<Status, string> = { PASS: "✓", WARN: "!", FAIL: "✕", "NOT
       t.addEventListener("click", () => select(t));
       t.addEventListener("keydown", (e) => {
         const k = (e as KeyboardEvent).key;
-        const n = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null;
+        const n = k === "ArrowRight" || k === "ArrowDown" ? i + 1 : k === "ArrowLeft" || k === "ArrowUp" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null;
         if (n === null) return;
         e.preventDefault();
         select(tabs[(n + tabs.length) % tabs.length], true);
