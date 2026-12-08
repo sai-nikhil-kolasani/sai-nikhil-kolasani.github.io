@@ -1,6 +1,6 @@
 ---
 type Status = "PASS" | "WARN" | "FAIL" | "NOT CHECKED";
-interface Row { area: string; status: Status; evidence: string[]; next: string }
+interface Row { area: string; status: Status; evidence: string[]; next?: string; changed?: string }
 
 const intro = [
   { h: "What I faced", p: "Moving repositories from Bitbucket Cloud to GitHub Enterprise meant preserving Git history and checking what teams needed after the move. Repository settings, integrations, and CI/CD each needed their own verification before handoff." },
@@ -25,14 +25,14 @@ const stages: { id: string; label: string; summary: string; verdict: string; row
   {
     id: "post",
     label: "Post-migration",
-    summary: "Compared against the GitHub Enterprise target and the saved baseline.",
-    verdict: "Handoff blocked: 1 FAIL (LFS object missing on target).",
+    summary: "Final verification on the GitHub Enterprise target, after remediation, compared with the saved baseline.",
+    verdict: "Ready for handoff · 5 of 5 checks passed.",
     rows: [
-      { area: "Branches and tags", status: "PASS", evidence: ["3 of 3 branches and 2 of 2 tags found on target", "All commit IDs match the baseline (main 3f9a1c2, v1.4.1 52ab7f0, ...)"], next: "No action. Attach the comparison to the handoff." },
-      { area: "LFS", status: "FAIL", evidence: ["Baseline: 2 objects. Target: 1 object", "Missing on target: assets/data.bin oid 7d2a90f1"], next: "Re-push the missing LFS object and re-run this check. Handoff stays blocked until it passes." },
-      { area: "Branch rules", status: "WARN", evidence: ["Baseline main: 2 approvals", "Target ruleset on main: 1 approval"], next: "Align the target ruleset with the owner's intended policy." },
-      { area: "App access", status: "PASS", evidence: ["Target installation list shows ci-notifier on acme-platform/payments-api", "Scope: this repository only, read-only"], next: "No action. Evidence is from the target." },
-      { area: "CI/CD follow-up", status: "NOT CHECKED", evidence: ["No workflow run recorded on the target yet", "DEPLOY_TOKEN and REGISTRY_URL not yet confirmed on the target"], next: "Provision required secrets on the target" },
+      { area: "Branches and tags", status: "PASS", changed: "Nothing needed remediation.", evidence: ["3 of 3 branches and 2 of 2 tags found on target", "Names and commit IDs match the baseline (main 3f9a1c2, release/1.4 8be07d4, feature/ledger-export a07c5e1, v1.4.0 c41d9e6, v1.4.1 52ab7f0)"] },
+      { area: "LFS", status: "PASS", changed: "Re-transferred the missing object assets/data.bin. The earlier check found 1 of 2 objects on the target.", evidence: ["Target now has 2 of 2 expected objects", "assets/model.bin oid 9c1e44b2 matches", "assets/data.bin oid 7d2a90f1 matches"] },
+      { area: "Repository settings", status: "PASS", changed: "Raised the target ruleset on main from 1 approval to 2.", evidence: ["Target ruleset on main requires 2 approvals", "Matches the source requirement of 2 approvals"] },
+      { area: "App access", status: "PASS", changed: "Nothing needed remediation.", evidence: ["Target installation list confirms ci-notifier has access to acme-platform/payments-api", "Scope: this repository only, read-only"] },
+      { area: "CI/CD", status: "PASS", changed: "Provisioned DEPLOY_TOKEN and REGISTRY_URL on the target.", evidence: ["Both required secrets are present on the target (names only)", "Sample GitHub Actions validation run succeeded on the target"] },
     ],
   },
 ];
@@ -80,10 +80,11 @@ const icon: Record<Status, string> = { PASS: "✓", WARN: "!", FAIL: "✕", "NOT
                 <h4 class="text-base font-bold text-ink">{r.area}</h4>
               </div>
               <dl class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[7.5rem_1fr]">
+                {r.changed && <><dt class="font-semibold text-mute">What changed</dt><dd class="text-ink">{r.changed}</dd></>}
                 <dt class="font-semibold text-mute">Evidence</dt>
                 <dd class="text-ink"><ul class="space-y-0.5">{r.evidence.map((e) => <li class="break-words">{e}</li>)}</ul></dd>
                 <dt class="font-semibold text-mute">Status</dt><dd class="font-semibold text-ink">{r.status}</dd>
-                <dt class="font-semibold text-mute">Next action</dt><dd class="text-ink">{r.next}</dd>
+                {r.next && <><dt class="font-semibold text-mute">Next action</dt><dd class="text-ink">{r.next}</dd></>}
               </dl>
             </li>
           ))}
