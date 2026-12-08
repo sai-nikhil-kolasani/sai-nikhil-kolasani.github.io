@@ -17,17 +17,17 @@ import { DISPLAY_NAME, EXPERIENCE, EDUCATION } from "../../config";
       <h1 class="text-4xl font-bold sm:text-5xl">Experience and projects</h1>
       <p class="mt-4 max-w-2xl text-mute">Where I have worked and studied, and the personal projects I build to keep learning.</p>
 
-      <section class="mt-14" aria-labelledby="exp-h">
+      <section id="experience" class="mt-14" aria-labelledby="exp-h">
         <h2 id="exp-h" class="mb-6 text-2xl font-bold">Experience</h2>
         <Timeline items={EXPERIENCE} label="Experience timeline" />
       </section>
 
-      <section class="mt-14" aria-labelledby="edu-h">
+      <section id="education" class="mt-14" aria-labelledby="edu-h">
         <h2 id="edu-h" class="mb-6 text-2xl font-bold">Education</h2>
         <Timeline items={EDUCATION} label="Education timeline" />
       </section>
 
-      <MigrationExplorer />
+      <div id="showcase"><MigrationExplorer /></div>
 
       <section class="mt-16 border-t border-rule pt-14"><WorkGroups /></section>
     </div>

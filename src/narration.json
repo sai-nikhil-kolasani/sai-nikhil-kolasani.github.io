@@ -1,0 +1,10 @@
+{
+  "voice": "Daniel",
+  "welcome": "Welcome to Sai Nikhil Kolasani's portfolio. Explore his work in AI infrastructure, DevOps, and platform engineering, or choose a section and I'll guide you through it.",
+  "chapters": {
+    "about": "About has Sai Nikhil's full bio, his skills by area, and an Achievements section with his GitHub Actions credential.",
+    "experience": "Experience is the full timeline of his roles and education, at the top of the Work page.",
+    "work": "Work holds the Enterprise Engineering Showcase with simulated migration reports, plus Ayyan Scribe and the macOS DevOps Workstation.",
+    "contact": "Contact is the place for inquiries, with links to LinkedIn and GitHub."
+  }
+}

@@ -1,0 +1,188 @@
+---
+import { withBase } from "../lib";
+import { CHAPTERS, WELCOME_TEXT, WELCOME_AUDIO } from "../chapters";
+import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
+---
+
+<section class="hero" aria-labelledby="hero-h">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <h1 id="hero-h" class="hero-title">
+        <span class="hero-meet">Meet SNK</span>
+        <span class="hero-name">{DISPLAY_NAME}</span>
+      </h1>
+      <p class="hero-role">{POSITIONING}</p>
+      <div class="hero-actions">
+        <button type="button" class="btn hero-play" data-play>Play welcome</button>
+        <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide me</button>
+        <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
+      </div>
+
+      <div class="welcome" data-welcome hidden>
+        <div class="welcome-row">
+          {ABOUT_PHOTO && <img class="welcome-photo" src={withBase(ABOUT_PHOTO)} alt="" width="72" height="72" />}
+          <div class="welcome-main">
+            <p class="welcome-tag">AI narration</p>
+            <p class="welcome-cap" data-caption role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="welcome-bar">
+          <button type="button" class="wbtn" data-pause>Pause</button>
+          <button type="button" class="wbtn" data-replay>Replay</button>
+          <button type="button" class="wbtn" data-cc aria-pressed="true">Captions</button>
+          <button type="button" class="wbtn" data-sound aria-pressed="true">Sound</button>
+          <button type="button" class="wbtn" data-skip>Skip</button>
+        </div>
+        <p class="welcome-note">AI narration: a synthetic male voice, not my own recording.</p>
+      </div>
+
+      <section id="guide" class="guide" data-guide hidden aria-label="Guided tour">
+        <p class="guide-step" data-guide-step></p>
+        <p class="welcome-tag">AI narration · same voice as the welcome</p>
+        <h2 class="guide-title" data-guide-title></h2>
+        <p data-guide-text></p>
+        <div class="guide-bar">
+          <a class="btn guide-go" data-guide-go href="#">Open</a>
+          <button type="button" class="wbtn" data-listen aria-label="Listen to this chapter, AI narration">Listen</button>
+          <button type="button" class="wbtn" data-guide-back>Back</button>
+          <button type="button" class="wbtn" data-guide-next>Next</button>
+          <button type="button" class="wbtn" data-guide-close>Close</button>
+        </div>
+      </section>
+    </div>
+
+    <figure class="hero-portrait">
+      {ABOUT_PHOTO && <img src={withBase(ABOUT_PHOTO)} alt={`Portrait of ${DISPLAY_NAME}`} width="360" height="360" fetchpriority="high" />}
+      <figcaption class="sr-only">Portrait of {DISPLAY_NAME}</figcaption>
+    </figure>
+  </div>
+  <script type="application/json" id="welcome-data" set:html={JSON.stringify({ text: WELCOME_TEXT, audio: WELCOME_AUDIO, chapters: CHAPTERS.map((c) => ({ label: c.label, href: c.href, guide: c.guide, audio: c.audio })) })} />
+</section>
+
+<style is:global>
+  .hero { position: relative; overflow: hidden; background: #0C1018; color: #F5F1E8; }
+  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 85% 20%, rgba(184,170,255,.22), transparent 55%), radial-gradient(ellipse at 5% 100%, rgba(118,226,194,.14), transparent 50%); }
+  .hero-grid { position: relative; display: grid; gap: 2rem; padding-top: 3rem; padding-bottom: 3rem; align-items: center; }
+  @media (min-width: 860px) { .hero-grid { grid-template-columns: 1.3fr .7fr; padding-top: 4.5rem; padding-bottom: 4.5rem; } }
+  .hero-portrait { margin: 0; order: -1; }
+  @media (min-width: 860px) { .hero-portrait { order: 2; } }
+  .hero-portrait img { width: 7.5rem; height: 7.5rem; object-fit: cover; border-radius: 1.5rem; border: 2px solid rgba(184,170,255,.55); box-shadow: 0 0 0 6px rgba(184,170,255,.12), 0 20px 60px rgba(0,0,0,.5); animation: hero-reveal 1.1s cubic-bezier(.2,.7,.2,1) both; }
+  @media (min-width: 860px) { .hero-portrait img { width: 100%; height: auto; max-width: 17rem; margin-left: auto; display: block; } }
+  .hero-title { margin: 0; color: #F5F1E8; display: flex; flex-direction: column; gap: .35rem; }
+  .hero-meet { font-size: clamp(2.8rem, 9vw, 5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1; background: linear-gradient(90deg, #F5F1E8, #B8AAFF 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-name { font-size: clamp(1.3rem, 3.5vw, 1.9rem); font-weight: 600; color: #F5F1E8; }
+  .hero-role { margin: .9rem 0 0; font-size: 1.1rem; font-weight: 600; color: #76E2C2; }
+  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+  .hero .btn { background: #76E2C2; border-color: #76E2C2; color: #0C1018; min-height: 44px; cursor: pointer; }
+  .hero .btn:hover { background: #B8AAFF; border-color: #B8AAFF; }
+  .hero .btn-light { min-height: 44px; cursor: pointer; border-color: #B8AAFF; color: #F5F1E8; }
+  .hero-ach { color: #B8AAFF; font-size: .9rem; display: inline-flex; min-height: 44px; align-items: center; }
+  .hero :focus-visible, .moon-stage :focus-visible { outline-color: #76E2C2; }
+  .welcome, .guide { margin-top: 1.25rem; border: 1px solid #2a3957; background: rgba(24,34,53,.85); border-radius: .9rem; padding: 1rem 1.1rem; max-width: 36rem; }
+  .welcome[hidden], .guide[hidden] { display: none; }
+  .welcome-row { display: flex; gap: .9rem; align-items: flex-start; }
+  .welcome-photo { width: 4.5rem; height: 4.5rem; border-radius: .9rem; object-fit: cover; border: 1px solid #36466a; flex: none; }
+  .welcome-main { min-width: 0; flex: 1; }
+  .welcome-tag { margin: 0 0 .25rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: #76E2C2; }
+  .welcome-cap { margin: 0 0 .75rem; font-size: 1.1rem; min-height: 3.4em; line-height: 1.5; color: #F5F1E8; }
+  .welcome-cap.off { visibility: hidden; }
+  .welcome-bar, .guide-bar { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .wbtn { min-height: 44px; min-width: 44px; padding: 0 .9rem; border: 1px solid #36466a; border-radius: .45rem; background: #182235; color: #F5F1E8; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
+  .wbtn:hover { border-color: #B8AAFF; }
+  .wbtn[aria-pressed="false"] { opacity: .65; text-decoration: line-through; }
+  .welcome-note { margin: .6rem 0 0; font-size: .78rem; color: #AEB4C4; }
+  .guide-step { margin: 0; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: #B8AAFF; }
+  .guide-title { color: #F5F1E8 !important; font-size: 1.4rem; margin: .2rem 0 .4rem; }
+  .guide p { color: #E4E1D8; }
+  .guide-bar { margin-top: .75rem; }
+  @keyframes hero-reveal { from { opacity: 0; transform: scale(.92); filter: blur(14px); clip-path: inset(0 0 100% 0 round 1.5rem); } to { opacity: 1; transform: none; filter: none; clip-path: inset(0 round 1.5rem); } }
+  @media (prefers-reduced-motion: reduce) { .hero-portrait img { animation: none; } }
+</style>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>(".hero");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const data = JSON.parse(document.getElementById("welcome-data")!.textContent!) as { text: string; audio: string; chapters: { label: string; href: string; guide: string; audio: string }[] };
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const panel = $("[data-welcome]"), cap = $("[data-caption]"), playBtn = $<HTMLButtonElement>("[data-play]");
+    const pauseBtn = $<HTMLButtonElement>("[data-pause]"), ccBtn = $<HTMLButtonElement>("[data-cc]"), soundBtn = $<HTMLButtonElement>("[data-sound]");
+    const listen = $<HTMLButtonElement>("[data-listen]");
+
+    // One audio element and one voice for the welcome and every chapter. Nothing loads or plays before a click.
+    let audio: HTMLAudioElement | null = null;
+    let muted = false, ended = true, source = "";
+    const start = (src: string) => {
+      audio ??= new Audio();
+      audio.muted = muted;
+      audio.onended = () => { ended = true; sync(); };
+      audio.onpause = sync; audio.onplay = sync;
+      if (source !== src) { source = src; audio.src = src; }
+      audio.currentTime = 0; ended = false;
+      return audio.play().catch(() => { ended = true; sync(); });
+    };
+    const stopAudio = () => { audio?.pause(); if (audio) audio.currentTime = 0; ended = true; };
+    const playing = () => !!audio && !audio.paused && !ended;
+    const sync = () => {
+      const w = source === data.audio;
+      const p = playing();
+      pauseBtn.textContent = w && !ended && !p ? "Resume" : "Pause";
+      pauseBtn.disabled = !w || ended;
+      listen.textContent = p && !w ? "Pause" : !ended && !w ? "Resume" : ended && source !== data.audio && source ? "Replay" : "Listen";
+    };
+    const toggle = () => { if (!audio || ended) return false; audio.paused ? audio.play() : audio.pause(); return true; };
+
+    const play = () => {
+      panel.hidden = false; cap.textContent = data.text;
+      playBtn.textContent = "Replay welcome";
+      start(data.audio);
+    };
+    playBtn.addEventListener("click", play);
+    pauseBtn.addEventListener("click", () => { if (source === data.audio) toggle(); });
+    $("[data-replay]").addEventListener("click", play);
+    $("[data-skip]").addEventListener("click", () => { stopAudio(); cap.textContent = "Choose a section, or press Guide me."; });
+    ccBtn.addEventListener("click", () => { const on = ccBtn.getAttribute("aria-pressed") !== "true"; ccBtn.setAttribute("aria-pressed", String(on)); cap.classList.toggle("off", !on); });
+    soundBtn.addEventListener("click", () => { muted = !muted; soundBtn.setAttribute("aria-pressed", String(!muted)); if (audio) audio.muted = muted; });
+
+    // guide
+    const guide = $("[data-guide]"), openBtn = $<HTMLButtonElement>("[data-guide-open]");
+    let g = 0, autoNarrate = false;
+    const show = (i: number) => {
+      g = i; const c = data.chapters[i];
+      $("[data-guide-step]").textContent = `Chapter ${i + 1} of ${data.chapters.length}`;
+      $("[data-guide-title]").textContent = c.label;
+      $("[data-guide-text]").textContent = c.guide;
+      const go = $<HTMLAnchorElement>("[data-guide-go]");
+      go.href = c.href; go.textContent = `Open ${c.label}`;
+      $<HTMLButtonElement>("[data-guide-back]").disabled = i === 0;
+      $<HTMLButtonElement>("[data-guide-next]").disabled = i === data.chapters.length - 1;
+      document.dispatchEvent(new CustomEvent("moon:goto", { detail: i }));
+      stopAudio(); source = ""; sync();
+      // a click on Play or Listen opts the visitor in to narration for the tour
+      if (autoNarrate) start(c.audio);
+    };
+    listen.addEventListener("click", () => {
+      autoNarrate = true;
+      const c = data.chapters[g];
+      if (source === c.audio && audio && !ended) toggle(); else start(c.audio);
+    });
+    playBtn.addEventListener("click", () => { autoNarrate = true; });
+    const close = () => { stopAudio(); source = ""; sync(); guide.hidden = true; openBtn.setAttribute("aria-expanded", "false"); openBtn.textContent = "Guide me"; openBtn.focus(); };
+    openBtn.addEventListener("click", () => {
+      guide.hidden = false; openBtn.setAttribute("aria-expanded", "true"); openBtn.textContent = "Restart guide";
+      if (source === data.audio) { stopAudio(); cap.textContent = "Choose a section, or press Guide me."; }
+      show(0);
+      const t = $<HTMLElement>("[data-guide-title]"); t.setAttribute("tabindex", "-1"); t.focus();
+    });
+    $("[data-guide-back]").addEventListener("click", () => show(Math.max(0, g - 1)));
+    $("[data-guide-next]").addEventListener("click", () => show(Math.min(data.chapters.length - 1, g + 1)));
+    $("[data-guide-close]").addEventListener("click", close);
+    guide.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape") close(); });
+
+    window.addEventListener("pagehide", stopAudio);
+    document.addEventListener("astro:before-swap", stopAudio, { once: true });
+  }
+  document.addEventListener("astro:page-load", init);
+</script>

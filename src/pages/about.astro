@@ -2,6 +2,7 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { ABOUT_PHOTO, ABOUT_INTRO, DISPLAY_NAME, GITHUB_URL, LINKEDIN_URL, OWNER_NAME, POSITIONING, SKILL_GROUPS } from "../config";
 import { withBase } from "../lib";
+const CREDENTIAL_URL = "https://learn.microsoft.com/en-us/users/sainikhilkolasani-4548/credentials/1767b1a8391cd34f";
 
 const siteUrl = new URL(Astro.site!).origin + "/";
 const profileLd = {
@@ -51,5 +52,21 @@ const profileLd = {
         </section>
       ))}
     </div>
+
+    <section id="achievements" class="mt-16" aria-labelledby="ach-h">
+      <h2 id="ach-h" class="mb-6 text-3xl font-bold">Achievements</h2>
+      <article class="panel tone-top tone-blue flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Credential</p>
+          <h3 class="text-xl font-bold">GitHub Actions</h3>
+          <p class="text-mute">Issued by Microsoft</p>
+          <dl class="mt-2 grid grid-cols-[auto_1fr] gap-x-4 text-[0.95rem]">
+            <dt class="text-mute">Earned</dt><dd><time datetime="2026-03-02">March 2, 2026</time></dd>
+            <dt class="text-mute">Valid through</dt><dd><time datetime="2028-03-02">March 2, 2028</time></dd>
+          </dl>
+        </div>
+        <a class="btn shrink-0" href={CREDENTIAL_URL} target="_blank" rel="noopener" aria-label="Verify credential for GitHub Actions on Microsoft Learn (opens in a new tab)">Verify credential</a>
+      </article>
+    </section>
   </div>
 </BaseLayout>

@@ -35,9 +35,9 @@ results:
 ## What I built
 
 <ol class="flow not-prose" aria-label="Ayyan Scribe local transcription workflow">
-  <li style="--tone:#1D4ED8"><span class="tag">Input</span><strong>Audio input</strong><span class="detail">Capture after the user confirms, or an imported audio file</span></li>
+  <li style="--tone:#5B46D9"><span class="tag">Input</span><strong>Audio input</strong><span class="detail">Capture after the user confirms, or an imported audio file</span></li>
   <li style="--tone:#0F766E"><span class="tag">AI · inference</span><strong>Local Whisper transcription</strong><span class="detail">whisper.cpp on the CPU, on the user's PC</span></li>
-  <li style="--tone:#1D4ED8"><span class="tag">Storage</span><strong>Timestamped transcript</strong><span class="detail">One UTF-8 .txt per meeting</span></li>
+  <li style="--tone:#5B46D9"><span class="tag">Storage</span><strong>Timestamped transcript</strong><span class="detail">One UTF-8 .txt per meeting</span></li>
   <li style="--tone:#B45309"><span class="tag">Review</span><strong>Search, summaries and tasks</strong><span class="detail">Rule-based, each linked to a transcript line</span></li>
 </ol>
 
