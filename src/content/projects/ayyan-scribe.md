@@ -83,4 +83,6 @@ I set out to automate that post-meeting work on the user's own Windows PC. My co
 | **Still needs validation** | Speaker grouping: participant audio is one mixed stream, so speaker labels come from approximate acoustic grouping and can be wrong |
 | **Still needs validation** | Telugu accuracy: marked *Experimental*; the README reports poor results on its benchmark clips |
 
+The [public source for Ayyan Scribe](https://github.com/nikhil-kolasani/TeamsLocalTranscriber) is on my personal GitHub.
+
 *Sources: the repository README (`main`, commit 00573eb) and its source and test files.*

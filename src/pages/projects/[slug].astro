@@ -34,7 +34,7 @@ const scribe = theme === "scribe";
           {(demoUrl || sourceUrl) && (
             <div class="mt-6 flex flex-wrap gap-3">
               {demoUrl && <a class="btn" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
-              {sourceUrl && <a class:list={["btn-light", scribe && "!border-gold !text-gold hover:!bg-gold/10"]} href={sourceUrl} target="_blank" rel="noopener">View source</a>}
+              {sourceUrl && <a class:list={["btn-light", scribe && "!border-gold !text-gold hover:!bg-gold/10"]} href={sourceUrl} target="_blank" rel="noopener" aria-label={scribe ? "View source: public source for Ayyan Scribe" : undefined} title={scribe ? "Public source for Ayyan Scribe" : undefined}>View source</a>}
             </div>
           )}
         </div>
