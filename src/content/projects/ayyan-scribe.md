@@ -15,7 +15,7 @@ imageAlt: Ayyan Scribe overview dashboard with fictional demo data, showing deci
 imageCaption: "Demo data: every meeting, decision and time is invented. Look at the decisions panel, where each item links to its timestamped transcript line, and at the incomplete-capture warning above it."
 tags: [Windows, C#, WPF, .NET 8, Whisper.net, Local-first]
 role: "Built a Windows application that transcribes meeting audio locally and exports timestamped transcripts for review."
-sourceUrl: https://github.com/nikhil-kolasani/TeamsLocalTranscriber
+sourceUrl: https://github.com/sai-nikhil-kolasani/TeamsLocalTranscriber
 results:
   - "Transcribes on the CPU with Whisper.net. The README states that nothing is sent to a cloud service and no audio is written to disk."
   - "Exports one UTF-8 text file per meeting with chronological [HH:mm:ss] timestamps."
@@ -55,6 +55,6 @@ results:
 - **Covered by unit tests:** file naming, chronological merging of the two audio tracks, and branding assets. The tests target Windows, so I did not run them on my Mac and quote no test count.
 - **Still needs validation:** live Teams capture, speaker grouping (approximate), and Telugu accuracy (experimental).
 
-The [public source for Ayyan Scribe](https://github.com/nikhil-kolasani/TeamsLocalTranscriber) is on my personal GitHub.
+The [public source for Ayyan Scribe](https://github.com/sai-nikhil-kolasani/TeamsLocalTranscriber) is on my personal GitHub.
 
 *Sources: the repository README (`main`, commit 00573eb) and its source and test files.*

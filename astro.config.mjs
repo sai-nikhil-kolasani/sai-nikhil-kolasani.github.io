@@ -20,9 +20,9 @@ const localPreview = {
   },
 };
 
-// GitHub Pages user site: https://nikhil-kolasani.github.io/ (repo: nikhil-kolasani.github.io, no base path)
+// GitHub Pages user site: https://sai-nikhil-kolasani.github.io/ (repo: sai-nikhil-kolasani.github.io, no base path)
 export default defineConfig({
-  site: 'https://nikhil-kolasani.github.io',
+  site: 'https://sai-nikhil-kolasani.github.io',
   trailingSlash: 'always',
   integrations: [mdx(), sitemap(), tailwind()],
   vite: { plugins: [localPreview] }

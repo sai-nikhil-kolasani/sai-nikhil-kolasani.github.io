@@ -15,7 +15,7 @@ export const ABOUT_INTRO = [
 ];
 
 // Anything set to null or [] is hidden everywhere until real content is supplied.
-export const GITHUB_URL: string | null = 'https://github.com/nikhil-kolasani';
+export const GITHUB_URL: string | null = 'https://github.com/sai-nikhil-kolasani';
 export const LINKEDIN_URL: string | null = 'https://www.linkedin.com/in/sai-nikhil-9966151a9/';
 export const CONTACT_EMAIL: string | null = null;
 

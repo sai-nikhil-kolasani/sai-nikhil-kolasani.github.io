@@ -27,6 +27,6 @@ Edit `src/config.ts`. `LINKEDIN_URL` and `CONTACT_EMAIL` are `null`, so their co
 
 ## Deploy (GitHub Pages user site)
 
-1. Create a repository named `nikhil-kolasani.github.io` under the `nikhil-kolasani` account and push this folder to `main`.
+1. Create a repository named `sai-nikhil-kolasani.github.io` under the `sai-nikhil-kolasani` account and push this folder to `main`.
 2. In **Settings → Pages**, set **Source** to **GitHub Actions**.
-3. `.github/workflows/deploy.yml` builds and publishes to `https://nikhil-kolasani.github.io/`.
+3. `.github/workflows/deploy.yml` builds and publishes to `https://sai-nikhil-kolasani.github.io/`.

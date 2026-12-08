@@ -11,7 +11,7 @@ image: /images/workstation/architecture.svg
 imageAlt: Architecture diagram. bootstrap.sh dispatches to validation and operations scripts, platform provisioning stages, and the local AI runtime.
 imageCaption: "Architecture: blue is platform, teal is AI and inference, amber is validation and operations. Redrawn from the repository's architecture documentation."
 role: "Designed and built the toolkit end to end: entry point, profiles, safety model, validation and docs."
-sourceUrl: https://github.com/nikhil-kolasani/macos-devops-workstation
+sourceUrl: https://github.com/sai-nikhil-kolasani/macos-devops-workstation
 results:
   - Audit, apply, repeat apply and validate run on one Apple Silicon Mac.
   - Five profiles covered by mocked acceptance tests; existing tools are preserved, never upgraded.
