@@ -2,12 +2,13 @@
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import WorkGroups from "../../components/WorkGroups.astro";
 import Timeline from "../../components/Timeline.astro";
+import MigrationExplorer from "../../components/MigrationExplorer.astro";
 import { DISPLAY_NAME, EXPERIENCE, EDUCATION } from "../../config";
 ---
 
 <BaseLayout
   title={`Work | ${DISPLAY_NAME}`}
-  description="Career timeline, education and innovation projects by Mr. Sai Nikhil Kolasani, including the macOS DevOps Workstation and Ayyan Scribe."
+  description="Career timeline, education and innovation projects by Sai Nikhil Kolasani, including the macOS DevOps Workstation and Ayyan Scribe."
   sideBarActiveItemID="projects"
 >
   <div class="motif">
@@ -25,6 +26,8 @@ import { DISPLAY_NAME, EXPERIENCE, EDUCATION } from "../../config";
         <h2 id="edu-h" class="mb-6 text-2xl font-bold">Education</h2>
         <Timeline items={EDUCATION} label="Education timeline" />
       </section>
+
+      <MigrationExplorer />
 
       <section class="mt-16 border-t border-rule pt-14"><WorkGroups /></section>
     </div>

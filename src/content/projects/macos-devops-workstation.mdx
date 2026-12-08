@@ -17,6 +17,7 @@ results:
   - Five profiles covered by mocked acceptance tests; existing tools are preserved, never upgraded.
   - Dry run and audit are read-only; failed runs never report success.
 ---
+import TerminalPreview from '../../components/TerminalPreview.astro';
 
 ## The problem
 
@@ -46,6 +47,8 @@ I designed and built the toolkit as a single `bootstrap.sh` entry point that run
 ```
 
 ## How I verified it
+
+<TerminalPreview />
 
 - **Real validation:** `--validate` runs the installed tools (for example `ollama --version` and `sqlite3 :memory: 'select 1'`) instead of checking that files exist.
 - **Honest statuses:** each check reports `PASS`, `FAIL`, `WARN`, `SKIP` or `NOT TESTED`, and a failed run never reports success.

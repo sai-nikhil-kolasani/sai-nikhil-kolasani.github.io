@@ -1,0 +1,120 @@
+---
+type Status = "PASS" | "WARN" | "FAIL" | "NOT CHECKED";
+interface Row { area: string; status: Status; evidence: string[]; next: string }
+
+const intro = [
+  { h: "What I faced", p: "Moving repositories from Bitbucket Cloud to GitHub Enterprise meant preserving Git history and checking what teams needed after the move. Repository settings, integrations, and CI/CD each needed their own verification before handoff." },
+  { h: "What I built", p: "I built reusable tooling to plan migrations, transfer branches and tags, and check the destination against a pre-migration baseline. The checks surfaced gaps in Git history, repository settings, app access, and CI/CD readiness for follow-up." },
+  { h: "What I achieved", p: "I made validation and handoff repeatable across migration batches. Repository owners could see what passed, what blocked handoff, and which checks still needed an owner or a follow-up action." },
+];
+
+const stages: { id: string; label: string; summary: string; verdict: string; rows: Row[] }[] = [
+  {
+    id: "preflight",
+    label: "Pre-flight",
+    summary: "Source-only baseline captured from Bitbucket Cloud before any data moves. This sample includes no target check.",
+    verdict: "Baseline recorded. Four items need follow-up before cutover.",
+    rows: [
+      { area: "Branches and tags", status: "PASS", evidence: ["3 branches: main 3f9a1c2, release/1.4 8be07d4, feature/ledger-export a07c5e1", "2 tags: v1.4.0 c41d9e6, v1.4.1 52ab7f0"], next: "Save this ref list as the baseline manifest for the post-migration comparison." },
+      { area: "LFS", status: "WARN", evidence: ["2 LFS objects tracked under assets/", "assets/model.bin oid 9c1e44b2", "assets/data.bin oid 7d2a90f1"], next: "Confirm LFS is enabled on the target and keep these object IDs for comparison." },
+      { area: "Branch rules", status: "WARN", evidence: ["main: 2 approvals required, direct pushes blocked"], next: "Recreate the rule as a target ruleset. It is not migrated automatically." },
+      { area: "App access", status: "NOT CHECKED", evidence: ["No integration inventory is included in this sample"], next: "Inventory connected apps and owners, then decide what to reinstall on the target." },
+      { area: "CI/CD follow-up", status: "WARN", evidence: ["bitbucket-pipelines.yml has 1 deploy step", "Uses repository variables DEPLOY_TOKEN and REGISTRY_URL (names only)"], next: "Provision required secrets on the target" },
+    ],
+  },
+  {
+    id: "post",
+    label: "Post-migration",
+    summary: "Compared against the GitHub Enterprise target and the saved baseline.",
+    verdict: "Handoff blocked: 1 FAIL (LFS object missing on target).",
+    rows: [
+      { area: "Branches and tags", status: "PASS", evidence: ["3 of 3 branches and 2 of 2 tags found on target", "All commit IDs match the baseline (main 3f9a1c2, v1.4.1 52ab7f0, ...)"], next: "No action. Attach the comparison to the handoff." },
+      { area: "LFS", status: "FAIL", evidence: ["Baseline: 2 objects. Target: 1 object", "Missing on target: assets/data.bin oid 7d2a90f1"], next: "Re-push the missing LFS object and re-run this check. Handoff stays blocked until it passes." },
+      { area: "Branch rules", status: "WARN", evidence: ["Baseline main: 2 approvals", "Target ruleset on main: 1 approval"], next: "Align the target ruleset with the owner's intended policy." },
+      { area: "App access", status: "PASS", evidence: ["Target installation list shows ci-notifier on acme-platform/payments-api", "Scope: this repository only, read-only"], next: "No action. Evidence is from the target." },
+      { area: "CI/CD follow-up", status: "NOT CHECKED", evidence: ["No workflow run recorded on the target yet", "DEPLOY_TOKEN and REGISTRY_URL not yet confirmed on the target"], next: "Provision required secrets on the target" },
+    ],
+  },
+];
+
+const badge: Record<Status, string> = {
+  PASS: "border-teal text-teal",
+  WARN: "border-amber text-amber",
+  FAIL: "border-red-700 text-red-700",
+  "NOT CHECKED": "border-slate-500 text-slate-600",
+};
+const icon: Record<Status, string> = { PASS: "✓", WARN: "!", FAIL: "✕", "NOT CHECKED": "–" };
+---
+
+<section class="mt-14" aria-labelledby="mve-h" data-tabs>
+  <h2 id="mve-h" class="text-2xl font-bold">Migration Validation Explorer</h2>
+  <div class="mt-4 grid gap-3 md:grid-cols-3">
+    {intro.map((b) => (
+      <div class="rounded-lg border border-rule bg-white p-4">
+        <h3 class="text-sm font-bold uppercase tracking-[0.1em] text-accent">{b.h}</h3>
+        <p class="mt-2 text-sm text-ink">{b.p}</p>
+      </div>
+    ))}
+  </div>
+  <h3 class="mt-8 text-lg font-bold text-ink">Explore a simulated migration report</h3>
+  <div class="mt-3 rounded-xl border border-rule bg-white p-3 shadow-sm sm:p-5">
+    <div role="tablist" aria-label="Report stage" class="flex flex-wrap gap-2">
+      {stages.map((s, i) => (
+        <button type="button" role="tab" id={`mve-tab-${s.id}`} aria-controls={`mve-panel-${s.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}
+          class="rounded-md border border-rule bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-accent aria-selected:border-accent aria-selected:bg-accent aria-selected:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{s.label}</button>
+      ))}
+    </div>
+    {stages.map((s, i) => (
+      <div role="tabpanel" id={`mve-panel-${s.id}`} aria-labelledby={`mve-tab-${s.id}`} hidden={i !== 0} class="mt-4">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="rounded-full border border-amber px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wide text-amber">Simulated data</span>
+          <p class="text-sm text-mute"><strong class="text-ink">acme-eng/payments-api</strong> (Bitbucket Cloud) → <strong class="text-ink">acme-platform/payments-api</strong> (GitHub Enterprise). Fictional; runs in your browser with no credentials or API calls.</p>
+        </div>
+        <p class="mt-3 text-sm text-ink">{s.summary}</p>
+        <p class="mt-2 rounded-md border border-rule bg-paper px-3 py-2 text-sm font-semibold text-ink">{s.verdict}</p>
+        <ul class="mt-3 space-y-3">
+          {s.rows.map((r) => (
+            <li class="rounded-lg border border-rule bg-paper p-3">
+              <div class="flex flex-wrap items-center gap-2">
+                <span class={`inline-flex items-center gap-1 rounded-full border-2 bg-white px-2.5 py-0.5 text-xs font-bold ${badge[r.status]}`}><span aria-hidden="true">{icon[r.status]}</span>{r.status}</span>
+                <h4 class="text-base font-bold text-ink">{r.area}</h4>
+              </div>
+              <dl class="mt-2 grid gap-x-4 gap-y-1 text-sm sm:grid-cols-[7.5rem_1fr]">
+                <dt class="font-semibold text-mute">Evidence</dt>
+                <dd class="text-ink"><ul class="space-y-0.5">{r.evidence.map((e) => <li class="break-words">{e}</li>)}</ul></dd>
+                <dt class="font-semibold text-mute">Status</dt><dd class="font-semibold text-ink">{r.status}</dd>
+                <dt class="font-semibold text-mute">Next action</dt><dd class="text-ink">{r.next}</dd>
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute("aria-selected", String(on));
+        x.tabIndex = on ? 0 : -1;
+        const p = document.getElementById(x.getAttribute("aria-controls")!);
+        if (p) p.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const k = (e as KeyboardEvent).key;
+        const n = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault();
+        select(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+</script>

@@ -1,0 +1,115 @@
+---
+// Trimmed excerpts from real runs of the documented commands on one Apple Silicon Mac.
+// Usernames, home paths, chip/OS/memory details, tool versions and account data are removed.
+const views = [
+  {
+    id: "audit",
+    label: "Audit",
+    command: "./bootstrap.sh --audit",
+    verifies: "Read-only inventory of what is already installed. It writes one local snapshot and changes nothing.",
+    lines: [
+      "macOS workstation audit (read-only)",
+      "",
+      "[system]",
+      "  INSTALLED  architecture      arm64  (Apple Silicon (primary target))",
+      "  INSTALLED  sensitive-env-vars none  (names only; values never read)",
+      "",
+      "[core]",
+      "  INSTALLED  Xcode CLT",
+      "  INSTALLED  Homebrew",
+      "  INSTALLED  Git",
+      "  INSTALLED  sqlite3",
+      "  ...",
+      "[extension]",
+      "  MISSING    github.copilot-chat",
+      "  ...",
+      "  Snapshot: .state/reports/audit.json",
+    ],
+  },
+  {
+    id: "dry-run",
+    label: "Dry run",
+    command: "./bootstrap.sh --profile student --dry-run",
+    verifies: "Previews the plan for the student profile. Existing tools are preserved, and nothing is installed or written.",
+    lines: [
+      "== Plan: profile 'student' — Learning-focused essentials",
+      "    mode: DRY RUN (nothing will be changed)",
+      "    clt        : present (preserved)",
+      "    homebrew   : present (preserved, no upgrade)",
+      "    packages   : nothing to install",
+      "    not done   : no upgrades, no model downloads,",
+      "                 no settings/Git/SSH changes",
+      "    ...",
+      "== Summary",
+      "    profile  : student",
+      "    packages : 0 would be installed",
+      "  [ OK ] Dry run complete. Nothing was changed.",
+    ],
+  },
+  {
+    id: "validate",
+    label: "Validate",
+    command: "./bootstrap.sh --validate",
+    verifies: "Runs the installed tools instead of checking that files exist. External resources are reported NOT TESTED, not assumed to work.",
+    lines: [
+      "== Validating profile 'devops-ai' (real tool execution)",
+      "  PASS       git — git version ...",
+      "  PASS       sqlite file db — create/insert/select",
+      "  PASS       uv isolated venv — created and executed in temp dir",
+      "  PASS       node exec — 42",
+      "  PASS       native arm64: node",
+      "  PASS       git local repo ops — init/add/commit/log in a temp repo",
+      "  SKIP       ollama local API — server not running;",
+      "             rerun with --start-ollama for a temporary localhost check",
+      "  ...",
+      "  NOT TESTED external SSH connectivity — no authorized test server",
+      "  [ OK ] All required validation checks passed",
+    ],
+  },
+];
+---
+
+<section class="not-prose my-8 rounded-xl border border-rule bg-white p-3 shadow-sm sm:p-5" aria-labelledby="tp-h" data-tabs>
+  <h3 id="tp-h" class="font-serif text-lg font-bold text-ink">Terminal preview</h3>
+  <p class="mt-1 text-sm text-mute">Trimmed excerpts from runs on one Apple Silicon Mac. Personal paths, usernames, machine details and account data are removed; <code>...</code> marks omitted lines.</p>
+  <div role="tablist" aria-label="Terminal preview views" class="mt-4 flex flex-wrap gap-2">
+    {views.map((v, i) => (
+      <button type="button" role="tab" id={`tp-tab-${v.id}`} aria-controls={`tp-panel-${v.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}
+        class="rounded-md border border-rule bg-paper px-3 py-1.5 text-sm font-semibold text-ink hover:border-accent aria-selected:border-accent aria-selected:bg-accent aria-selected:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{v.label}</button>
+    ))}
+  </div>
+  {views.map((v, i) => (
+    <div role="tabpanel" id={`tp-panel-${v.id}`} aria-labelledby={`tp-tab-${v.id}`} hidden={i !== 0} class="mt-4">
+      <p class="text-sm font-semibold text-ink">Command: <code class="break-all">{v.command}</code></p>
+      <p class="mt-1 text-sm text-mute"><strong class="text-ink">Verifies:</strong> {v.verifies}</p>
+      <pre tabindex="0" aria-label={`${v.label} output excerpt`} class="mt-3 max-h-96 overflow-auto whitespace-pre-wrap break-words rounded-lg bg-navy p-3 text-[0.78rem] leading-relaxed text-slate-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent sm:p-4 sm:text-[0.82rem]"><code class="!bg-transparent !p-0 !text-slate-200">{v.lines.join("\n")}</code></pre>
+    </div>
+  ))}
+  <p class="mt-3 text-xs text-mute">Verified on one Apple Silicon Mac only. Intel Macs, other macOS versions and a factory-fresh Mac are not verified.</p>
+</section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const select = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const on = x === t;
+        x.setAttribute("aria-selected", String(on));
+        x.tabIndex = on ? 0 : -1;
+        const p = document.getElementById(x.getAttribute("aria-controls")!);
+        if (p) p.hidden = !on;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(t));
+      t.addEventListener("keydown", (e) => {
+        const k = (e as KeyboardEvent).key;
+        const n = k === "ArrowRight" ? i + 1 : k === "ArrowLeft" ? i - 1 : k === "Home" ? 0 : k === "End" ? tabs.length - 1 : null;
+        if (n === null) return;
+        e.preventDefault();
+        select(tabs[(n + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+</script>

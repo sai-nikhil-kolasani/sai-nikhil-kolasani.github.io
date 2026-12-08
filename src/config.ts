@@ -1,9 +1,9 @@
 export const OWNER_NAME = 'Sai Nikhil Kolasani';
-export const DISPLAY_NAME = 'Mr. Sai Nikhil Kolasani';
+export const DISPLAY_NAME = 'Sai Nikhil Kolasani';
 export const POSITIONING = 'AI Infrastructure, DevOps & Platform Engineering';
 export const SITE_TITLE = `${DISPLAY_NAME} | ${POSITIONING}`;
 export const SITE_DESCRIPTION =
-  'Portfolio of Mr. Sai Nikhil Kolasani: enterprise GitHub migrations, hybrid CI/CD platforms, production reliability, and reproducible environments for AI workloads.';
+  'Portfolio of Sai Nikhil Kolasani: enterprise GitHub migrations, hybrid CI/CD platforms, production reliability, and reproducible environments for AI workloads.';
 export const TRANSITION_API = true;
 
 export const HERO_BLURB =
