@@ -1,16 +1,19 @@
 ---
 import { pending } from "../pending";
-interface Props { id: string; tone: "blue" | "teal" | "amber"; tag: string; title: string; lead: string }
-const { id, tone, tag, title, lead } = Astro.props;
+interface Props { id: string; tone: "blue" | "teal" | "amber"; tag: string; title: string; visualLeft?: boolean }
+const { id, tone, tag, title, visualLeft = false } = Astro.props;
 const extra = pending.focus?.[id];
 ---
 
-<article id={id} class={`panel tone-top tone-${tone} !p-6 sm:!p-8`}>
-  <p><span class="tone-tag">{tag}</span></p>
-  <h3 class="mt-3 text-2xl font-bold sm:text-3xl">{title}</h3>
-  <p class="mt-3 max-w-3xl text-mute">{lead}</p>
-  {Astro.slots.has("diagram") && <div class="mt-6"><slot name="diagram" /></div>}
-  <div class="mt-6 grid gap-6 md:grid-cols-2"><slot /></div>
+<article id={id} class="area border-t border-rule py-10 first:border-t-0 sm:py-14">
+  <div class="grid items-center gap-8 lg:grid-cols-2 lg:gap-14">
+    <div class:list={["min-w-0", visualLeft && "lg:order-2"]}>
+      <p><span class={`tone-tag tone-${tone}`}>{tag}</span></p>
+      <h3 class="mt-3 text-2xl font-bold sm:text-3xl">{title}</h3>
+      <div class="mt-4 space-y-3 text-[1.02rem] text-ink"><slot /></div>
+    </div>
+    <div class:list={["min-w-0", visualLeft && "lg:order-1"]}><slot name="visual" /></div>
+  </div>
   {extra && (
     <div class="mt-6 rounded-md border border-dashed border-amber bg-amber-50 p-4 text-[0.9rem]">
       <p class="text-xs font-semibold uppercase tracking-[0.12em] text-amber">Pending approval · local preview only</p>

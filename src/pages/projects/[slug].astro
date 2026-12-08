@@ -11,38 +11,39 @@ export async function getStaticPaths() {
 
 const { project } = Astro.props;
 const { Content } = await project.render();
-const { title, summary, category, status, role, tags, group, logo, theme, demoUrl, sourceUrl } = project.data;
+const { title, summary, category, status, group, logo, theme, demoUrl, sourceUrl, image, imageAlt, imageCaption } = project.data;
 const groupLabel = group === "enterprise" ? "Enterprise Engineering" : "Innovation Projects";
 const scribe = theme === "scribe";
 ---
 
 <BaseLayout title={`${title} | ${DISPLAY_NAME}`} description={summary} sideBarActiveItemID="projects" ogType="article">
   <header class="bg-navy text-white">
-    <div class="wrap py-12 sm:py-16">
+    <div class="wrap py-10 sm:py-14">
       <a href={withBase("/projects/")} class="text-sm font-semibold !text-[#93B4FF]">← All work</a>
       <div class="mt-6 grid items-center gap-8 md:grid-cols-[1fr_auto]">
         <div class="max-w-3xl">
           <p class:list={["eyebrow-light", scribe && "!text-gold"]}>{groupLabel} · {category}{status ? ` · ${status}` : ""}</p>
           <h1 class="!text-white text-4xl font-bold sm:text-5xl">{title}</h1>
           <p class="mt-4 font-serif text-xl text-slate-200">{summary}</p>
-          {role && (
-            <p class:list={["mt-5 border-l-2 pl-4 text-slate-200", scribe ? "border-gold" : "border-[#60A5FA]"]}>
-              <span class:list={["block text-xs font-semibold uppercase tracking-[0.12em]", scribe ? "text-gold" : "text-[#93B4FF]"]}>My contribution</span>{role}
-            </p>
-          )}
-          <div class="mt-5 flex flex-wrap gap-2">{tags.map((t) => <span class="rounded-full border border-white/25 px-3 py-1 text-xs font-medium text-slate-200">{t}</span>)}</div>
           {(demoUrl || sourceUrl) && (
             <div class="mt-6 flex flex-wrap gap-3">
               {demoUrl && <a class="btn" href={demoUrl} target="_blank" rel="noopener">Live demo</a>}
-              {sourceUrl && <a class:list={["btn-light", scribe && "!border-gold !text-gold hover:!bg-gold/10"]} href={sourceUrl} target="_blank" rel="noopener" aria-label={scribe ? "View source: public source for Ayyan Scribe" : undefined} title={scribe ? "Public source for Ayyan Scribe" : undefined}>View source</a>}
+              {sourceUrl && <a class:list={["btn-light", scribe && "!border-gold !text-gold hover:!bg-gold/10"]} href={sourceUrl} target="_blank" rel="noopener">View source</a>}
             </div>
           )}
         </div>
-        {logo && <img src={withBase(logo)} alt={`${title} logo`} width="241" height="183" class="h-auto w-44 rounded-lg border border-gold/60 sm:w-52" />}
+        {logo && <img src={withBase(logo)} alt={`${title} logo`} width="241" height="183" class="h-auto w-36 rounded-lg border border-gold/60 sm:w-48" />}
       </div>
     </div>
   </header>
-  <article class="wrap py-12 sm:py-16">
+  <article class="wrap py-10 sm:py-14">
+    {image && (
+      <figure class="mb-10">
+        <div class="diagram"><img src={withBase(image)} alt={imageAlt ?? `${title} screenshot`} width="1200" height="640" loading="eager" /></div>
+        <p class="mt-2 text-xs text-mute sm:hidden">Swipe sideways to see the full image.</p>
+        {imageCaption && <figcaption class="mt-2 text-sm text-mute">{imageCaption}</figcaption>}
+      </figure>
+    )}
     <div class="prose-case max-w-3xl"><Content /></div>
   </article>
 </BaseLayout>

@@ -1,20 +1,32 @@
 ---
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import WorkGroups from "../../components/WorkGroups.astro";
-import { DISPLAY_NAME } from "../../config";
+import Timeline from "../../components/Timeline.astro";
+import { DISPLAY_NAME, EXPERIENCE, EDUCATION } from "../../config";
 ---
 
 <BaseLayout
   title={`Work | ${DISPLAY_NAME}`}
-  description="Enterprise engineering and innovation projects by Mr. Sai Nikhil Kolasani, including the reproducible macOS DevOps Workstation toolkit."
+  description="Career timeline, education and innovation projects by Mr. Sai Nikhil Kolasani, including the macOS DevOps Workstation and Ayyan Scribe."
   sideBarActiveItemID="projects"
 >
   <div class="motif">
     <div class="wrap py-14 sm:py-20">
       <p class="eyebrow">Work</p>
-      <h1 class="text-4xl font-bold sm:text-5xl">Case studies</h1>
-      <p class="mt-4 max-w-2xl text-mute">Each case study leads with the problem and my contribution, then shows the architecture, a key engineering decision, and how the result was validated.</p>
-      <div class="mt-14"><WorkGroups /></div>
+      <h1 class="text-4xl font-bold sm:text-5xl">Experience and projects</h1>
+      <p class="mt-4 max-w-2xl text-mute">Where I have worked and studied, and the personal projects I build to keep learning.</p>
+
+      <section class="mt-14" aria-labelledby="exp-h">
+        <h2 id="exp-h" class="mb-6 text-2xl font-bold">Experience</h2>
+        <Timeline items={EXPERIENCE} label="Experience timeline" />
+      </section>
+
+      <section class="mt-14" aria-labelledby="edu-h">
+        <h2 id="edu-h" class="mb-6 text-2xl font-bold">Education</h2>
+        <Timeline items={EDUCATION} label="Education timeline" />
+      </section>
+
+      <section class="mt-16 border-t border-rule pt-14"><WorkGroups /></section>
     </div>
   </div>
 </BaseLayout>

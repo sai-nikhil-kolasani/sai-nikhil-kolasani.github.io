@@ -21,6 +21,7 @@ const projects = defineCollection({
     tags: z.array(z.string()).default([]),
     image: z.string().optional(),
     imageAlt: z.string().optional(),
+    imageCaption: z.string().optional(),
     role: z.string().optional(),
     results: z.array(z.string()).default([]),
     demoUrl: z.string().url().optional(),

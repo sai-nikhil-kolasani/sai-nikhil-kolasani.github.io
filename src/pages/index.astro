@@ -2,17 +2,17 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkGroups from "../components/WorkGroups.astro";
 import Area from "../components/Area.astro";
+import AreaVisual from "../components/AreaVisual.astro";
 import HeroArchitecture from "../components/HeroArchitecture.astro";
 import Timeline from "../components/Timeline.astro";
-import { getCollection } from "astro:content";
 import { withBase } from "../lib";
 import { SITE_TITLE, SITE_DESCRIPTION, DISPLAY_NAME, POSITIONING, HERO_BLURB, ABOUT_PHOTO, EXPERIENCE, EDUCATION, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
 
-const slugs = new Set((await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV)).map((p) => p.slug));
-const personal = [
-  { slug: "macos-devops-workstation", name: "macOS DevOps Workstation", note: "Reproducible Mac setup with a local-inference runtime, verified on one Apple Silicon Mac.", img: "/images/workstation/architecture.svg" },
-  { slug: "ayyan-scribe", name: "Ayyan Scribe", note: "Windows app that transcribes meeting audio locally and exports timestamped transcripts.", img: "/images/ayyan/as-monogram.png" },
-].filter((x) => slugs.has(x.slug));
+const lanes = [
+  { lane: "Repository sources", from: ["GitHub-to-GitHub (EMU) migrations", "Bitbucket Cloud migrations", "GitLab.com migration pilot"], to: "GitHub Enterprise" },
+  { lane: "Delivery tooling", from: ["Jenkins", "Harness", "GitLab CI"], to: "GitHub Actions", note: "Assessed, integrated or modernized where applicable" },
+];
+const steps = ["Inventory", "Plan", "Migrate", "Validate", "Handoff"];
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
@@ -39,126 +39,65 @@ const personal = [
   <section id="focus" class="py-14 sm:py-20">
     <div class="wrap">
       <p class="eyebrow">Engineering work</p>
-      <h2 class="h-section">Four areas, each tied to specific work</h2>
-      <div class="space-y-8">
+      <h2 class="h-section !mb-4">Engineering in practice</h2>
 
-        <Area id="migration" tone="blue" tag="Platform · CI/CD" title="Enterprise Migration & Workflow Automation" lead="Moving repositories and delivery tooling onto GitHub Enterprise and GitHub Actions with a repeatable process, then proving the result.">
-          <div slot="diagram" class="space-y-5 rounded-lg border border-rule bg-paper p-4 sm:p-5">
-            {[
-              { lane: "Repository sources", from: ["GitHub-to-GitHub (EMU) migrations", "Bitbucket Cloud migrations", "GitLab.com migration pilot"], to: "GitHub Enterprise" },
-              { lane: "Delivery tooling", from: ["Jenkins", "Harness", "GitLab CI"], to: "GitHub Actions", note: "Assessed, integrated or modernized where applicable" },
-            ].map((l) => (
-              <div>
-                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">{l.lane}</p>
-                <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
-                  <ul class="flex flex-1 flex-wrap gap-2">{l.from.map((f) => <li class="rounded-md border border-rule bg-white px-3 py-1.5 text-sm">{f}</li>)}</ul>
-                  <span class="text-mute" aria-hidden="true"><span class="sm:hidden">↓</span><span class="hidden sm:inline">→</span></span>
-                  <div class="rounded-md border-2 border-accent bg-white px-3 py-1.5 text-sm font-semibold text-accent">{l.to}</div>
-                </div>
-                {l.note && <p class="mt-1.5 text-xs text-mute">{l.note}</p>}
-              </div>
-            ))}
+      <Area id="migration" tone="blue" tag="Platform · CI/CD" title="Enterprise Migration & Workflow Automation" visualLeft>
+        <p>At CEI I build reusable migration and validation tooling for enterprise GitHub migrations, and support CI/CD migration and post-migration verification.</p>
+        <p>GitHub-to-GitHub (EMU) and Bitbucket Cloud are migration paths I worked on. GitLab.com is labeled a pilot.</p>
+        <p class="text-mute">Delivery tooling (Jenkins, Harness, GitLab CI) is assessed, integrated or modernized around GitHub Actions where applicable.</p>
+        <div slot="visual" class="space-y-5 rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-6">
+          {lanes.map((l) => (
             <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Reusable process</p>
-              <ol class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
-                {["Inventory", "Plan", "Migrate", "Validate", "Handoff"].map((s, i) => (
-                  <>
-                    {i > 0 && <li aria-hidden="true" class="text-mute">→</li>}
-                    <li class={`rounded-md border-2 bg-white px-3 py-1.5 font-semibold ${s === "Validate" ? "border-amber text-amber" : "border-accent text-accent"}`}>{i + 1}. {s}{s === "Validate" ? " (validation)" : ""}</li>
-                  </>
-                ))}
-              </ol>
+              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">{l.lane}</p>
+              <div class="mt-2 flex flex-col gap-2">
+                <ul class="flex flex-wrap gap-2">{l.from.map((f) => <li class="rounded-md border border-rule bg-paper px-3 py-1.5 text-sm">{f}</li>)}</ul>
+                <span class="fx-arrow self-start pl-2 text-mute" aria-hidden="true">↓</span>
+                <div class="self-start rounded-md border-2 border-accent bg-white px-3 py-1.5 text-sm font-semibold text-accent">{l.to}</div>
+              </div>
+              {l.note && <p class="mt-1.5 text-xs text-mute">{l.note}</p>}
             </div>
-          </div>
+          ))}
           <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">What I do at CEI</h4>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Build reusable migration and validation tooling for enterprise GitHub migrations.</li>
-              <li>Support CI/CD migration and post-migration verification.</li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Scope</h4>
-            <p class="mt-2 text-[0.95rem]">Repository lane: GitHub-to-GitHub (EMU) and Bitbucket Cloud are migration paths I worked on, plus a pilot of GitLab.com migration. Delivery lane: Jenkins, Harness and GitLab CI workflows, assessed, integrated or modernized around GitHub Actions where applicable.</p>
-            <p class="mt-2 text-[0.95rem] text-mute">GitLab.com is labeled a pilot.</p>
-          </div>
-        </Area>
-
-        <Area id="hybrid" tone="blue" tag="Platform · CI/CD" title="Hybrid Platforms & CI/CD" lead="System Engineer · Disney Cruise Line: delivery work across on-prem and cloud environments, from pipelines to Kubernetes targets.">
-          <ol slot="diagram" class="flow not-prose !my-2" aria-label="Hybrid delivery flow">
-            <li style="--tone:#1D4ED8"><span class="tag">CI/CD</span><strong>Pipelines</strong><span class="detail">GitHub Actions, Jenkins, GitLab CI and Harness</span></li>
-            <li style="--tone:#1D4ED8"><span class="tag">Provisioning · deploy</span><strong>GitOps, Terraform and Helm</strong><span class="detail">Environments and releases declared in code</span></li>
-            <li style="--tone:#1D4ED8"><span class="tag">Targets</span><strong>Kubernetes on-prem and in cloud</strong><span class="detail">Rancher and RKE2 on-prem; AWS and Google Cloud</span></li>
-          </ol>
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">What I worked on</h4>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Contributed to the Rancher-to-RKE2 migration.</li>
-              <li>Worked on on-prem delivery with Helm, Jenkins and Harness.</li>
-              <li>Contributed to CI/CD pipelines across GitHub Actions, Jenkins, GitLab CI and Harness on AWS and Google Cloud.</li>
-              <li>Worked with GitOps and infrastructure as code using Terraform.</li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">How the tooling fits</h4>
-            <p class="mt-2 text-[0.95rem]">Pipelines build and release; Helm packages Kubernetes deployments; GitOps and Terraform keep environments reproducible across on-prem and cloud targets.</p>
-          </div>
-        </Area>
-
-        <Area id="reliability" tone="amber" tag="Validation · Operations" title="Production Reliability" lead="Running environments that stay up, and checking that a change landed correctly.">
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Disney Cruise Line</h4>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Managed an environment that ran 24/7.</li>
-              <li>Supported a development team of 50+ engineers.</li>
-              <li>Built separate infrastructure environments for Elasticsearch and Couchbase Capella, including Elasticsearch in an air-gapped environment.</li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Computer Enterprises, Inc.</h4>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Build validation checks for migrated repositories and their configuration.</li>
-              <li>Support post-migration verification of CI/CD, so teams can confirm what works after a move.</li>
-            </ul>
-          </div>
-        </Area>
-
-        <Area id="ai" tone="teal" tag="AI · Inference" title="AI Infrastructure & Automation" lead="Applying AI-assisted automation to engineering workflows at CEI, and building local-first AI environments on my own time.">
-          <ol slot="diagram" class="flow not-prose !my-2" aria-label="How AI connects to delivery workflows">
-            <li style="--tone:#1D4ED8"><span class="tag">Platform · CI/CD</span><strong>Pipeline runs and logs</strong><span class="detail">Reusable GitHub Actions workflows</span></li>
-            <li style="--tone:#0F766E"><span class="tag">AI · Inference</span><strong>AI-assisted pipeline diagnostics</strong><span class="detail">Failure triage and log analysis</span></li>
-            <li style="--tone:#B45309"><span class="tag">Validation · Operations</span><strong>Validation checks</strong><span class="detail">Teams confirm results before relying on them</span></li>
-          </ol>
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Current work at CEI</h4>
-            <ul class="mt-2 list-disc space-y-1.5 pl-5">
-              <li>Apply AI-assisted automation to engineering workflows.</li>
-              <li>Work on AI-assisted pipeline diagnostics.</li>
-              <li>Work on reusable GitHub Actions workflows.</li>
-            </ul>
-          </div>
-          <div>
-            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Personal implementations</h4>
-            <ul class="mt-2 space-y-3">
-              {personal.map((x) => (
-                <li class="flex items-center gap-3">
-                  <img src={withBase(x.img)} alt="" width="48" height="48" class="h-12 w-12 shrink-0 rounded-md border border-rule bg-white object-contain p-1" />
-                  <p class="text-[0.95rem]"><a class="font-semibold" href={withBase(`/projects/${x.slug}/`)}>{x.name} →</a><br /><span class="text-mute">{x.note}</span></p>
-                </li>
+            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Reusable process</p>
+            <ol class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+              {steps.map((s, i) => (
+                <>
+                  {i > 0 && <li aria-hidden="true" class="text-mute">→</li>}
+                  <li style={`--i:${i}`} class={`fx-step rounded-md border-2 px-3 py-1.5 font-semibold ${s === "Validate" ? "border-amber text-amber" : "border-accent text-accent"}`}>{i + 1}. {s}</li>
+                </>
               ))}
-            </ul>
+            </ol>
           </div>
-        </Area>
-      </div>
+        </div>
+      </Area>
+
+      <Area id="hybrid" tone="blue" tag="Platform · CI/CD" title="Hybrid Platforms & CI/CD">
+        <p>System Engineer · Disney Cruise Line: I contributed to the Rancher-to-RKE2 migration.</p>
+        <p>I worked on on-prem delivery with Helm, Jenkins and Harness, and contributed to CI/CD pipelines across GitHub Actions, GitLab CI and Harness on AWS and Google Cloud.</p>
+        <p class="text-mute">GitOps and Terraform keep environments reproducible across on-prem and cloud targets.</p>
+        <AreaVisual slot="visual" kind="hybrid" />
+      </Area>
+
+      <Area id="reliability" tone="amber" tag="Validation · Operations" title="Production Reliability" visualLeft>
+        <p>Disney Cruise Line: I managed an environment that ran 24/7, supported a development team of 50+ engineers, and built separate Elasticsearch and Couchbase Capella infrastructure, with Elasticsearch in an air-gapped environment.</p>
+        <p>Computer Enterprises, Inc.: I build validation checks for migrated repositories and their configuration, and support post-migration verification of CI/CD so teams can confirm what works after a move.</p>
+        <AreaVisual slot="visual" kind="reliability" />
+      </Area>
+
+      <Area id="ai" tone="teal" tag="AI · Inference" title="AI Infrastructure & Automation">
+        <p>At CEI I apply AI-assisted automation to engineering workflows and work on AI-assisted pipeline diagnostics and reusable GitHub Actions workflows.</p>
+        <p>On my own time I build local-first AI environments: the macOS DevOps Workstation and Ayyan Scribe.</p>
+        <AreaVisual slot="visual" kind="ai" />
+      </Area>
     </div>
   </section>
 
   <section id="work" class="section motif">
     <div class="wrap">
       <p class="eyebrow">Work</p>
-      <h2 class="h-section">Case studies</h2>
+      <h2 class="h-section">Projects</h2>
       <WorkGroups />
-      <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>All work →</a></p>
+      <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>Experience and projects →</a></p>
     </div>
   </section>
 

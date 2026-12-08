@@ -26,22 +26,22 @@ export const ABOUT_PHOTO: string | null = '/images/about-photo.jpg';
 export type Tone = 'blue' | 'teal' | 'amber';
 
 // Titles, employers and dates come from the LinkedIn profile export. Phone and email are intentionally not included.
-// Company and school marks are initials tiles; official marks were not sourced.
-export interface Entry { title: string; org: string; period: string; initials: string }
+// Logos are optimized copies of files supplied by the owner, in public/images/organizations/.
+export interface Entry { title: string; org: string; period: string; logo: string }
 
 export const EXPERIENCE: Entry[] = [
-  { title: 'AI DevOps Developer', org: 'Computer Enterprises, Inc.', period: 'Mar 2026 – Present', initials: 'CEI' },
+  { title: 'AI DevOps Developer', org: 'Computer Enterprises, Inc.', period: 'Mar 2026 – Present', logo: '/images/organizations/cei.webp' },
   // Working label pending approval of the exact public wording.
-  { title: 'System Engineer', org: 'Disney Cruise Line', period: 'Feb 2025 – Mar 2026', initials: 'DCL' },
-  { title: 'DevOps Engineer', org: 'Scholar IT Solutions Inc.', period: 'Feb 2024 – Feb 2025', initials: 'SIT' },
-  { title: 'Graduate Research Assistant', org: 'Wichita State University', period: 'Aug 2022 – Dec 2023', initials: 'WSU' },
-  { title: 'DevOps Engineer', org: 'Synchrony', period: 'Sep 2020 – Nov 2021', initials: 'SY' },
-  { title: 'DevOps / System Administrator', org: 'Valdel Engineers & Constructors', period: 'Jun 2018 – Sep 2020', initials: 'VEC' },
+  { title: 'System Engineer', org: 'Disney Cruise Line', period: 'Feb 2025 – Mar 2026', logo: '/images/organizations/disney-cruise-line.webp' },
+  { title: 'DevOps Engineer', org: 'Scholar IT Solutions Inc.', period: 'Feb 2024 – Feb 2025', logo: '/images/organizations/scholar-it-solutions.webp' },
+  { title: 'Graduate Research Assistant', org: 'Wichita State University', period: 'Aug 2022 – Dec 2023', logo: '/images/organizations/wichita-state-university.webp' },
+  { title: 'DevOps Engineer', org: 'Synchrony', period: 'Sep 2020 – Nov 2021', logo: '/images/organizations/synchrony.webp' },
+  { title: 'DevOps / System Administrator', org: 'Valdel Engineers & Constructors', period: 'Jun 2018 – Sep 2020', logo: '/images/organizations/valdel.webp' },
 ];
 
 export const EDUCATION: Entry[] = [
-  { title: "Master's degree, Management", org: 'Wichita State University', period: 'Jan 2022 – Dec 2023', initials: 'WSU' },
-  { title: "Bachelor's degree, Engineering", org: 'Acharya Nagarjuna University', period: 'Aug 2014 – May 2018', initials: 'ANU' },
+  { title: "Master's degree, Management", org: 'Wichita State University', period: 'Jan 2022 – Dec 2023', logo: '/images/organizations/wichita-state-university.webp' },
+  { title: "Bachelor's degree, Engineering", org: 'Acharya Nagarjuna University', period: 'Aug 2014 – May 2018', logo: '/images/organizations/acharya-nagarjuna-university.webp' },
 ];
 
 export interface SkillGroup { name: string; tone: Tone; blurb: string; items: string[] }
@@ -66,27 +66,5 @@ export const SKILL_GROUPS: SkillGroup[] = [
     name: 'Reliability & Security', tone: 'amber',
     blurb: 'Used for production operations at Disney Cruise Line and Synchrony.',
     items: ['Elasticsearch/ELK', 'Couchbase Capella', 'Prometheus', 'Grafana', 'HashiCorp Vault', 'AWS CloudWatch', 'observability', 'security patching', 'air-gapped environments'],
-  },
-];
-
-export interface EnterpriseWork { slug: string; title: string; category: string; summary: string; tags: string[] }
-
-// Public-safe summaries. The full case studies are local drafts until their content is approved;
-// they link only in `astro dev`. Wording that still awaits approval lives in the git-excluded src/data/pending.ts.
-export const ENTERPRISE_WORK: EnterpriseWork[] = [
-  {
-    slug: 'github-migration-automation', title: 'Enterprise GitHub Migration & Validation', category: 'Migration · Validation',
-    summary: 'Reusable migration and validation tooling for the GitHub-to-GitHub (EMU) and Bitbucket Cloud migration paths I worked on, and a GitLab.com pilot, with support for CI/CD and post-migration verification.',
-    tags: ['GitHub EMU', 'Bitbucket Cloud', 'Validation'],
-  },
-  {
-    slug: 'disney-cruise-line-platform-modernization', title: 'Disney Cruise Line Platform Modernization', category: 'Hybrid platforms · CI/CD',
-    summary: 'Hybrid on-prem and cloud delivery: contributed to the Rancher-to-RKE2 migration and worked on on-prem delivery with Helm, Jenkins and Harness, with GitOps and Terraform.',
-    tags: ['RKE2', 'Kubernetes', 'Helm', 'Terraform'],
-  },
-  {
-    slug: 'synchrony-production-reliability', title: 'Synchrony Production Reliability', category: 'Reliability · Security',
-    summary: 'Centralized logging (ELK), real-time monitoring and security patching for production systems.',
-    tags: ['ELK', 'Monitoring', 'Security patching'],
   },
 ];

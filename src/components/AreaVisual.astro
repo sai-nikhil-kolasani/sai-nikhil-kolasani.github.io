@@ -1,0 +1,83 @@
+---
+import { withBase } from "../lib";
+interface Props { kind: "hybrid" | "reliability" | "ai" }
+const { kind } = Astro.props;
+---
+
+{kind === "hybrid" && (
+  <figure class="viz" aria-label="Hybrid delivery concept diagram">
+    <div class="viz-box" style="--tone:#1D4ED8">
+      <p class="viz-label">Delivery pipelines</p>
+      <ul class="viz-chips"><li>GitHub Actions</li><li>Jenkins</li><li>Harness</li><li>GitLab CI</li></ul>
+    </div>
+    <span class="viz-link" aria-hidden="true"></span>
+    <div class="viz-box" style="--tone:#1D4ED8">
+      <p class="viz-label">Packaging and provisioning</p>
+      <ul class="viz-chips"><li>Helm</li><li>GitOps</li><li>Terraform</li></ul>
+    </div>
+    <span class="viz-link" aria-hidden="true"></span>
+    <div class="grid gap-3 sm:grid-cols-2">
+      <div class="viz-box" style="--tone:#0F766E">
+        <p class="viz-label">On-prem Kubernetes</p>
+        <ul class="viz-chips"><li>Rancher</li><li>RKE2</li></ul>
+      </div>
+      <div class="viz-box" style="--tone:#0F766E">
+        <p class="viz-label">Cloud</p>
+        <ul class="viz-chips"><li>AWS</li><li>Google Cloud</li></ul>
+      </div>
+    </div>
+    <figcaption class="viz-cap">Concept diagram of how the delivery tooling fits together.</figcaption>
+  </figure>
+)}
+
+{kind === "reliability" && (
+  <figure class="viz" aria-label="Production reliability concept diagram">
+    <div class="viz-box" style="--tone:#B45309">
+      <p class="viz-label">Disney Cruise Line · 24/7 environment</p>
+      <ul class="space-y-2 text-sm">
+        <li class="viz-row"><span class="viz-dot"></span>Elasticsearch, including an air-gapped environment</li>
+        <li class="viz-row"><span class="viz-dot"></span>Separate Couchbase Capella environment</li>
+        <li class="viz-row"><span class="viz-dot"></span>Support for a development team of 50+ engineers</li>
+      </ul>
+    </div>
+    <span class="viz-link" aria-hidden="true"></span>
+    <div class="viz-box" style="--tone:#1D4ED8">
+      <p class="viz-label">CEI · post-migration checks</p>
+      <ol class="space-y-2 text-sm">
+        {["Repository settings compared", "Custom properties compared", "App access verified where applicable", "CI/CD items flagged for follow-up"].map((t, i) => (
+          <li class="viz-row viz-step" style={`--i:${i}`}><span class={i === 3 ? "viz-flag" : "viz-check"} aria-hidden="true">{i === 3 ? "⚑" : "✓"}</span>{t}</li>
+        ))}
+      </ol>
+    </div>
+    <figcaption class="viz-cap">Concept diagram. The checks list is a summary of what the tooling covers.</figcaption>
+  </figure>
+)}
+
+{kind === "ai" && (
+  <figure class="viz" aria-label="AI infrastructure and automation concept diagram">
+    <div class="viz-box" style="--tone:#1D4ED8">
+      <p class="viz-label">CEI · reusable GitHub Actions workflows</p>
+      <p class="text-sm">Pipeline runs and logs</p>
+    </div>
+    <span class="viz-link" aria-hidden="true"></span>
+    <div class="viz-box" style="--tone:#0F766E">
+      <p class="viz-label">AI-assisted pipeline diagnostics</p>
+      <p class="text-sm">Failure triage and log analysis</p>
+    </div>
+    <span class="viz-link" aria-hidden="true"></span>
+    <div class="viz-box" style="--tone:#B45309">
+      <p class="viz-label">Validation</p>
+      <p class="text-sm">Teams confirm results before relying on them</p>
+    </div>
+    <p class="mt-5 text-xs font-semibold uppercase tracking-[0.12em] text-mute">Personal implementations</p>
+    <div class="mt-2 grid gap-3 sm:grid-cols-2">
+      <a class="viz-box viz-tile" style="--tone:#0F766E" href={withBase("/projects/macos-devops-workstation/")}>
+        <p class="viz-label">macOS DevOps Workstation</p><p class="text-sm text-ink">Local inference runtime on a Mac</p>
+      </a>
+      <a class="viz-box viz-tile" style="--tone:#D9A82B" href={withBase("/projects/ayyan-scribe/")}>
+        <p class="viz-label !text-[#8A6A0F]">Ayyan Scribe</p><p class="text-sm text-ink">Local Whisper transcription on Windows</p>
+      </a>
+    </div>
+    <figcaption class="viz-cap">Concept diagram. Enterprise AI work is described only where I can substantiate it.</figcaption>
+  </figure>
+)}

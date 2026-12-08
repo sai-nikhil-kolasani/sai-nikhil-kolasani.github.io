@@ -50,4 +50,28 @@
     .flow > li:not(:last-child)::after { content: '→'; bottom: auto; left: auto; right: -1.6rem; top: 50%; transform: translateY(-50%); }
   }
   .scribe-gold { color: #D9A82B; }
+
+  .viz { @apply m-0 rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-6; background-image: radial-gradient(circle at 1px 1px, #E2E8F0 1px, transparent 0); background-size: 18px 18px; }
+  .viz-box { @apply block rounded-lg border border-rule bg-white p-3.5 no-underline; border-left: 4px solid var(--tone); }
+  .viz-label { @apply mb-2 text-xs font-semibold uppercase tracking-[0.1em]; color: var(--tone); }
+  .viz-chips { @apply flex flex-wrap gap-1.5 p-0; list-style: none; }
+  .viz-chips li { @apply rounded border border-rule bg-paper px-2 py-0.5 text-sm text-ink; }
+  .viz-cap { @apply mt-4 text-xs text-mute; }
+  .viz-link { @apply mx-auto my-1 block h-7 w-0.5 rounded; background-image: repeating-linear-gradient(to bottom, #94A3B8 0 4px, transparent 4px 8px); background-size: 100% 16px; animation: viz-flow 1.2s linear infinite; }
+  .viz-row { @apply flex items-center gap-2.5 rounded-md px-2 py-1; }
+  .viz-dot { @apply h-2 w-2 shrink-0 rounded-full bg-amber; }
+  .viz-check { @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-accent text-[0.7rem] font-bold text-white; }
+  .viz-flag { @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber text-[0.7rem] font-bold text-white; }
+  .viz-step { animation: viz-glow 6s ease-in-out infinite; animation-delay: calc(var(--i) * 1.4s); }
+  .viz-tile { transition: box-shadow .2s, transform .2s; }
+  .viz-tile:hover { box-shadow: 0 6px 18px rgba(20, 36, 59, .12); transform: translateY(-2px); }
+  .fx-step { animation: viz-glow 7.5s ease-in-out infinite; animation-delay: calc(var(--i) * 1.2s); }
+  .fx-arrow { display: inline-block; animation: viz-nudge 1.8s ease-in-out infinite; }
+  @keyframes viz-flow { to { background-position: 0 16px; } }
+  @keyframes viz-glow { 0%, 22%, 100% { background-color: transparent; } 8% { background-color: #EAF0FF; } }
+  @keyframes viz-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    .viz-link, .viz-step, .fx-step, .fx-arrow, .viz-tile { animation: none; transition: none; }
+  }
 }
