@@ -1,0 +1,19 @@
+---
+import type { Entry } from "../config";
+interface Props { items: Entry[]; label: string }
+const { items, label } = Astro.props;
+---
+
+<ol class="relative space-y-6" aria-label={label}>
+  <span class="absolute bottom-6 left-[1.4rem] top-6 w-px bg-rule" aria-hidden="true"></span>
+  {items.map((e) => (
+    <li class="relative flex items-start gap-4">
+      <span class="relative z-10 flex h-11 w-11 shrink-0 items-center justify-center rounded-lg border border-rule bg-white text-[0.7rem] font-bold tracking-wide text-navy shadow-sm" aria-hidden="true">{e.initials}</span>
+      <div class="min-w-0 pt-0.5">
+        <p class="text-lg font-bold leading-snug text-ink">{e.org}</p>
+        <p class="font-medium text-accent">{e.title}</p>
+        <p class="text-sm text-mute">{e.period}</p>
+      </div>
+    </li>
+  ))}
+</ol>

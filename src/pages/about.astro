@@ -6,7 +6,7 @@ import { withBase } from "../lib";
 
 <BaseLayout
   title={`About | ${DISPLAY_NAME}`}
-  description="Mr. Sai Nikhil Kolasani is a DevOps and platform engineer with 5+ years across cloud infrastructure, enterprise software delivery and production operations."
+  description="Mr. Sai Nikhil Kolasani builds AI-assisted automation and enterprise GitHub migration tooling, with 5+ years across hybrid CI/CD platforms and production reliability."
   sideBarActiveItemID="about"
 >
   <div class="wrap py-14 sm:py-20">
@@ -14,7 +14,9 @@ import { withBase } from "../lib";
     <h1 class="text-4xl font-bold sm:text-5xl">{DISPLAY_NAME}</h1>
     <p class="mt-3 text-lg font-semibold text-teal">{POSITIONING}</p>
     <div class:list={["mt-10 grid items-start gap-10", ABOUT_PHOTO && "md:grid-cols-[1fr_16rem]"]}>
-      <p class="max-w-2xl font-serif text-xl leading-relaxed">{ABOUT_INTRO}</p>
+      <div class="max-w-2xl space-y-5 font-serif text-xl leading-relaxed">
+        {ABOUT_INTRO.map((p) => <p>{p}</p>)}
+      </div>
       {ABOUT_PHOTO && <img class="w-48 rounded-2xl border border-rule shadow-sm md:w-full md:max-w-[16rem]" src={withBase(ABOUT_PHOTO)} alt={`${DISPLAY_NAME} in a cap and light shirt`} width="360" height="360" />}
     </div>
 
@@ -23,6 +25,7 @@ import { withBase } from "../lib";
       {SKILL_GROUPS.map((g) => (
         <section class={`panel tone-top tone-${g.tone}`}>
           <h3 class="text-lg font-bold">{g.name}</h3>
+          <p class="mt-1 text-[0.95rem] text-mute">{g.blurb}</p>
           <ul class="mt-3 flex flex-wrap gap-2">{g.items.map((i) => <li class="chip">{i}</li>)}</ul>
         </section>
       ))}

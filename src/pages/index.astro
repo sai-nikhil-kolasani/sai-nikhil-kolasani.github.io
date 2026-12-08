@@ -1,117 +1,181 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import WorkGroups from "../components/WorkGroups.astro";
+import Area from "../components/Area.astro";
+import HeroArchitecture from "../components/HeroArchitecture.astro";
+import Timeline from "../components/Timeline.astro";
 import { getCollection } from "astro:content";
 import { withBase } from "../lib";
-import { pending } from "../pending";
-import { SITE_TITLE, SITE_DESCRIPTION, DISPLAY_NAME, POSITIONING, HERO_BLURB, PORTRAIT, EXPERIENCE, EDUCATION, FOCUS_AREAS, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
+import { SITE_TITLE, SITE_DESCRIPTION, DISPLAY_NAME, POSITIONING, HERO_BLURB, ABOUT_PHOTO, EXPERIENCE, EDUCATION, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
 
 const slugs = new Set((await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV)).map((p) => p.slug));
+const personal = [
+  { slug: "macos-devops-workstation", name: "macOS DevOps Workstation", note: "Reproducible Mac setup with a local-inference runtime, verified on one Apple Silicon Mac.", img: "/images/workstation/architecture.svg" },
+  { slug: "ayyan-scribe", name: "Ayyan Scribe", note: "Windows app that transcribes meeting audio locally and exports timestamped transcripts.", img: "/images/ayyan/as-monogram.png" },
+].filter((x) => slugs.has(x.slug));
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
   <section class="relative overflow-hidden bg-navy text-white">
-    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_85%_45%,rgba(45,212,191,0.14),transparent_55%)]" aria-hidden="true"></div>
-    <div class="wrap relative grid items-center gap-10 py-14 sm:py-20 lg:grid-cols-12 lg:gap-10">
-      <div class="lg:col-span-7">
-        <div class="flex flex-col gap-6 sm:flex-row sm:items-center">
-          {PORTRAIT && <img class="h-28 w-28 shrink-0 rounded-full border-2 border-white/25 object-cover sm:h-36 sm:w-36" src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" />}
-          <div>
-            <h1 class="!text-white text-4xl font-bold sm:text-5xl">{DISPLAY_NAME}</h1>
-            <p class="mt-3 text-base font-semibold text-[#9FE9DD] sm:text-lg">{POSITIONING}</p>
-          </div>
+    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_40%,rgba(45,212,191,0.12),transparent_55%),radial-gradient(ellipse_at_10%_100%,rgba(29,78,216,0.22),transparent_50%)]" aria-hidden="true"></div>
+    <div class="wrap relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-6">
+        <h1 class="!text-white text-4xl font-bold sm:text-5xl">{DISPLAY_NAME}</h1>
+        <p class="mt-3 text-lg font-semibold text-[#9FE9DD] sm:text-xl">{POSITIONING}</p>
+        <div class="mt-7 flex items-start gap-4">
+          {ABOUT_PHOTO && <img class="h-16 w-16 shrink-0 rounded-xl border border-white/25 object-cover sm:h-20 sm:w-20" src={withBase(ABOUT_PHOTO)} alt={`Portrait of ${DISPLAY_NAME}`} width="360" height="360" />}
+          <p class="text-[1.02rem] text-slate-200">{HERO_BLURB}</p>
         </div>
-        <p class="mt-8 max-w-2xl text-[1.05rem] text-slate-200">{HERO_BLURB}</p>
         <div class="mt-8 flex flex-wrap gap-3">
           <a class="btn" href="#work">View Selected Work</a>
           {LINKEDIN_URL && <a class="btn-light" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
           {GITHUB_URL && <a class="btn-light" href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
         </div>
       </div>
-      <div class="lg:col-span-5">
-        <img src={withBase("/images/hero-architecture.svg")} alt="" width="520" height="470" class="mx-auto w-full max-w-xs sm:max-w-sm lg:max-w-none" />
-      </div>
+      <div class="lg:col-span-6"><HeroArchitecture /></div>
     </div>
   </section>
 
   <section id="focus" class="py-14 sm:py-20">
     <div class="wrap">
-      <p class="eyebrow">Focus areas</p>
-      <h2 class="h-section">Four areas, each with evidence</h2>
-      <div class="grid gap-5 md:grid-cols-2">
-        {FOCUS_AREAS.map((a) => {
-          const extra = pending.focus?.[a.id];
-          const linked = a.slug && slugs.has(a.slug);
-          return (
-            <div class={`panel tone-top tone-${a.tone} flex flex-col`}>
-              <p><span class="tone-tag">{a.tag}</span></p>
-              <h3 class="mt-3 text-xl font-bold">{a.title}</h3>
-              <p class="mt-2 text-[0.95rem] text-mute">{a.summary}</p>
-              <p class="mt-4 text-xs font-semibold uppercase tracking-[0.12em] text-ink">Evidence</p>
-              <ul class="mt-1 list-disc space-y-1 pl-5 text-[0.95rem]">{a.evidence.map((e) => <li>{e}</li>)}</ul>
-              {extra && (
-                <div class="mt-4 rounded-md border border-dashed border-amber bg-amber-50 p-3 text-[0.9rem]">
-                  <p class="text-xs font-semibold uppercase tracking-[0.12em] text-amber">Pending approval · local preview only</p>
-                  {extra.summary && <p class="mt-1">{extra.summary}</p>}
-                  {extra.evidence && <ul class="mt-1 list-disc space-y-1 pl-5">{extra.evidence.map((e) => <li>{e}</li>)}</ul>}
+      <p class="eyebrow">Engineering work</p>
+      <h2 class="h-section">Four areas, each tied to specific work</h2>
+      <div class="space-y-8">
+
+        <Area id="migration" tone="blue" tag="Platform · CI/CD" title="Enterprise Migration & Workflow Automation" lead="Moving repositories and delivery tooling onto GitHub Enterprise and GitHub Actions with a repeatable process, then proving the result.">
+          <div slot="diagram" class="space-y-5 rounded-lg border border-rule bg-paper p-4 sm:p-5">
+            {[
+              { lane: "Repository sources", from: ["Bitbucket", "GitLab", "Other source-control platforms"], to: "GitHub Enterprise" },
+              { lane: "Delivery tooling", from: ["Jenkins", "Harness"], to: "GitHub Actions", note: "Assessed, integrated or modernized where applicable" },
+            ].map((l) => (
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">{l.lane}</p>
+                <div class="mt-2 flex flex-col gap-2 sm:flex-row sm:items-center">
+                  <ul class="flex flex-1 flex-wrap gap-2">{l.from.map((f) => <li class="rounded-md border border-rule bg-white px-3 py-1.5 text-sm">{f}</li>)}</ul>
+                  <span class="text-mute" aria-hidden="true"><span class="sm:hidden">↓</span><span class="hidden sm:inline">→</span></span>
+                  <div class="rounded-md border-2 border-accent bg-white px-3 py-1.5 text-sm font-semibold text-accent">{l.to}</div>
                 </div>
-              )}
-              <p class="mt-auto pt-4 text-sm font-semibold">
-                {linked ? <a href={withBase(`/projects/${a.slug}/`)}>{a.slugLabel} →</a> : <a href="#experience">See Experience →</a>}
-              </p>
+                {l.note && <p class="mt-1.5 text-xs text-mute">{l.note}</p>}
+              </div>
+            ))}
+            <div>
+              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Reusable process</p>
+              <ol class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
+                {["Inventory", "Plan", "Migrate", "Validate", "Handoff"].map((s, i) => (
+                  <>
+                    {i > 0 && <li aria-hidden="true" class="text-mute">→</li>}
+                    <li class={`rounded-md border-2 bg-white px-3 py-1.5 font-semibold ${s === "Validate" ? "border-amber text-amber" : "border-accent text-accent"}`}>{i + 1}. {s}{s === "Validate" ? " (validation)" : ""}</li>
+                  </>
+                ))}
+              </ol>
             </div>
-          );
-        })}
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">What I do at CEI</h4>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Build and maintain automation for enterprise GitHub migrations.</li>
+              <li>Build configuration checks for migrated repositories.</li>
+              <li>Support CI/CD migration and post-migration verification.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Worked with, and what is shown</h4>
+            <p class="mt-2 text-[0.95rem]">Platforms I have worked with: GitLab CI, Jenkins and Harness at Disney Cruise Line, and Bitbucket and Jenkins earlier at Valdel.</p>
+            <p class="mt-2 text-[0.95rem] text-mute">The lanes show the reusable pattern. They do not claim that every source and target pairing was migrated.</p>
+          </div>
+        </Area>
+
+        <Area id="hybrid" tone="blue" tag="Platform · CI/CD" title="Hybrid Platforms & CI/CD" lead="Disney Cruise Line: delivery work across on-prem and cloud environments, from pipelines to Kubernetes targets.">
+          <ol slot="diagram" class="flow not-prose !my-2" aria-label="Hybrid delivery flow">
+            <li style="--tone:#1D4ED8"><span class="tag">CI/CD</span><strong>Pipelines</strong><span class="detail">GitHub Actions, Jenkins, GitLab CI and Harness</span></li>
+            <li style="--tone:#1D4ED8"><span class="tag">Provisioning · deploy</span><strong>GitOps, Terraform and Helm</strong><span class="detail">Environments and releases declared in code</span></li>
+            <li style="--tone:#1D4ED8"><span class="tag">Targets</span><strong>Kubernetes on-prem and in cloud</strong><span class="detail">Rancher and RKE2 on-prem; AWS and Google Cloud</span></li>
+          </ol>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">What I worked on</h4>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Worked on the Rancher-to-RKE2 migration.</li>
+              <li>Contributed to CI/CD pipelines across GitHub Actions, Jenkins, GitLab CI and Harness on AWS and Google Cloud.</li>
+              <li>Worked with GitOps and infrastructure as code using Terraform.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">How the tooling fits</h4>
+            <p class="mt-2 text-[0.95rem]">Pipelines build and release; Helm packages Kubernetes deployments; GitOps and Terraform keep environments reproducible across on-prem and cloud targets.</p>
+          </div>
+        </Area>
+
+        <Area id="reliability" tone="amber" tag="Validation · Operations" title="Production Reliability" lead="Running environments that stay up, and checking that a change landed correctly.">
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Disney Cruise Line</h4>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Managed an environment that ran 24/7.</li>
+              <li>Supported a development team of 50+ engineers.</li>
+              <li>Built separate infrastructure environments for Elasticsearch and Couchbase Capella, including Elasticsearch in an air-gapped environment.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Computer Enterprises, Inc.</h4>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Build validation checks for migrated repositories and their configuration.</li>
+              <li>Support post-migration verification of CI/CD, so teams can confirm what works after a move.</li>
+            </ul>
+          </div>
+        </Area>
+
+        <Area id="ai" tone="teal" tag="AI · Inference" title="AI Infrastructure & Automation" lead="Applying AI-assisted automation to engineering workflows at CEI, and building local-first AI environments on my own time.">
+          <ol slot="diagram" class="flow not-prose !my-2" aria-label="How AI connects to delivery workflows">
+            <li style="--tone:#1D4ED8"><span class="tag">Platform · CI/CD</span><strong>Pipeline runs and logs</strong><span class="detail">Reusable workflows produce the failures to diagnose</span></li>
+            <li style="--tone:#0F766E"><span class="tag">AI · Inference</span><strong>AI-assisted log analysis</strong><span class="detail">Failure triage for faster diagnosis</span></li>
+            <li style="--tone:#B45309"><span class="tag">Validation · Operations</span><strong>Validation checks</strong><span class="detail">Teams confirm results before relying on them</span></li>
+          </ol>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Current work at CEI</h4>
+            <ul class="mt-2 list-disc space-y-1.5 pl-5">
+              <li>Applying AI-assisted automation to engineering workflows.</li>
+              <li>Introduced AI-assisted log analysis and failure triage into a client CI/CD pipeline.</li>
+              <li>Standardized reusable workflow templates across teams.</li>
+            </ul>
+          </div>
+          <div>
+            <h4 class="text-sm font-semibold uppercase tracking-[0.12em]">Personal implementations</h4>
+            <ul class="mt-2 space-y-3">
+              {personal.map((x) => (
+                <li class="flex items-center gap-3">
+                  <img src={withBase(x.img)} alt="" width="48" height="48" class="h-12 w-12 shrink-0 rounded-md border border-rule bg-white object-contain p-1" />
+                  <p class="text-[0.95rem]"><a class="font-semibold" href={withBase(`/projects/${x.slug}/`)}>{x.name} →</a><br /><span class="text-mute">{x.note}</span></p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Area>
       </div>
     </div>
   </section>
 
   <section id="work" class="section motif">
     <div class="wrap">
-      <p class="eyebrow">Selected work</p>
-      <h2 class="h-section">Architecture, trade-offs and validation</h2>
+      <p class="eyebrow">Work</p>
+      <h2 class="h-section">Case studies</h2>
       <WorkGroups />
       <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>All work →</a></p>
     </div>
   </section>
 
-  {EXPERIENCE.length > 0 && (
-    <section id="experience" class="section">
-      <div class="wrap">
+  <section id="experience" class="section">
+    <div class="wrap grid gap-12 md:grid-cols-[1fr_1fr]">
+      <div>
         <p class="eyebrow">Experience</p>
         <h2 class="h-section">Where I've worked</h2>
-        <ol class="space-y-10">
-          {EXPERIENCE.map((r) => (
-            <li class="grid gap-2 md:grid-cols-[12rem_1fr] md:gap-8">
-              <p class="text-sm text-mute">{r.period}{r.location && <><br />{r.location}</>}</p>
-              <div>
-                <h3 class="text-xl font-bold">{r.title}</h3>
-                <p class="text-accent font-medium">{r.org}{r.note && <span class="text-mute font-normal"> · {r.note}</span>}</p>
-                {r.bullets.length > 0 && <ul class="mt-2 list-disc space-y-1 pl-5">{r.bullets.map((b) => <li>{b}</li>)}</ul>}
-              </div>
-            </li>
-          ))}
-        </ol>
+        <Timeline items={EXPERIENCE} label="Experience timeline" />
       </div>
-    </section>
-  )}
-
-  {EDUCATION.length > 0 && (
-    <section id="education" class="section">
-      <div class="wrap">
+      <div id="education">
         <p class="eyebrow">Education</p>
         <h2 class="h-section">Studies</h2>
-        <ol class="space-y-8">
-          {EDUCATION.map((e) => (
-            <li class="grid gap-2 md:grid-cols-[12rem_1fr] md:gap-8">
-              <p class="text-sm text-mute">{e.period}</p>
-              <div><h3 class="text-xl font-bold">{e.degree}</h3><p>{e.school}</p>{e.note && <p class="text-mute">{e.note}</p>}</div>
-            </li>
-          ))}
-        </ol>
+        <Timeline items={EDUCATION} label="Education timeline" />
       </div>
-    </section>
-  )}
+    </div>
+  </section>
 
   <section id="contact" class="section">
     <div class="wrap grid gap-8 md:grid-cols-2">
@@ -120,13 +184,11 @@ const slugs = new Set((await getCollection("projects", (p) => !p.data.draft || i
         <h2 class="h-section !mb-4">Let's talk</h2>
         <p class="text-mute">Questions about a project, or interested in working together?</p>
       </div>
-      <div class="space-y-4">
-        <ul class="space-y-2">
-          {GITHUB_URL && <li><a href={GITHUB_URL} target="_blank" rel="noopener">GitHub →</a></li>}
-          {LINKEDIN_URL && <li><a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn →</a></li>}
-          {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
-        </ul>
-      </div>
+      <ul class="space-y-2">
+        {GITHUB_URL && <li><a href={GITHUB_URL} target="_blank" rel="noopener">GitHub →</a></li>}
+        {LINKEDIN_URL && <li><a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn →</a></li>}
+        {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
+      </ul>
     </div>
   </section>
 </BaseLayout>

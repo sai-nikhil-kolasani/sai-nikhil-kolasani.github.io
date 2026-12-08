@@ -1,22 +1,33 @@
 ---
 import ProjectCard from "./ProjectCard.astro";
 import { getCollection } from "astro:content";
+import { withBase } from "../lib";
+import { ENTERPRISE_WORK } from "../config";
 
 const all = (await getCollection("projects", (p) => !p.data.draft || import.meta.env.DEV)).sort((a, b) => a.data.order - b.data.order);
-const enterprise = all.filter((p) => p.data.group === "enterprise");
 const innovation = all.filter((p) => p.data.group === "innovation");
+const available = new Set(all.map((p) => p.slug));
 ---
 
 <div class="space-y-16">
-  {enterprise.length > 0 && (
-    <div>
-      <h3 class="mb-1 text-2xl font-bold">Enterprise Engineering</h3>
-      <p class="mb-6 max-w-2xl text-mute">Platform and delivery work for enterprise teams. Wording is sanitized and shows only what I am cleared to share.</p>
-      <div class="grid gap-5 md:grid-cols-3">
-        {enterprise.map((p) => <ProjectCard slug={p.slug} compact={true} {...p.data} />)}
-      </div>
+  <div>
+    <h3 class="mb-1 text-2xl font-bold">Enterprise Engineering</h3>
+    <p class="mb-6 max-w-2xl text-mute">Platform and delivery work for enterprise teams, summarized without client-specific detail. Full case studies are added one at a time.</p>
+    <div class="grid gap-5 md:grid-cols-3">
+      {ENTERPRISE_WORK.map((w) => {
+        const linked = available.has(w.slug);
+        return (
+          <article class="panel tone-top tone-blue flex flex-col">
+            <p class="eyebrow">{w.category}</p>
+            <h4 class="font-serif text-xl font-bold leading-snug">{linked ? <a href={withBase(`/projects/${w.slug}/`)} class="text-ink no-underline hover:text-accent">{w.title}</a> : w.title}</h4>
+            <p class="mt-3 flex-1 text-[0.95rem] text-mute">{w.summary}</p>
+            <div class="mt-4 flex flex-wrap gap-2">{w.tags.map((t) => <span class="chip">{t}</span>)}</div>
+            <p class="mt-4 text-sm font-semibold">{linked ? <a href={withBase(`/projects/${w.slug}/`)}>Local draft case study →</a> : <span class="text-mute">Full case study in progress</span>}</p>
+          </article>
+        );
+      })}
     </div>
-  )}
+  </div>
   {innovation.length > 0 && (
     <div>
       <h3 class="mb-1 text-2xl font-bold">Innovation Projects</h3>
