@@ -4,14 +4,14 @@ import { withBase } from "../lib";
 const L = (f: string) => `/images/organizations/${f}.webp`;
 // Facts come from the public portfolio and the résumé. Stops without source skills list none.
 const stops = [
-  { id: "anu", kind: "Education", org: "Acharya Nagarjuna University", title: "Bachelor's degree, Engineering", period: "Aug 2014 – May 2018", logo: L("acharya-nagarjuna-university"), blurb: "The journey starts with an engineering degree in India.", skills: [] as string[] },
-  { id: "valdel", kind: "Role", org: "Valdel Engineers & Constructors", title: "DevOps / System Administrator", period: "Jun 2018 – Sep 2020", logo: L("valdel"), blurb: "First DevOps role: CI/CD, infrastructure as code and monitoring in Bengaluru.", skills: ["Jenkins", "GitLab CI", "Terraform", "Ansible", "Docker", "Kubernetes", "Prometheus", "Grafana"] },
-  { id: "synchrony", kind: "Role", org: "Synchrony", title: "DevOps Engineer", period: "Sep 2020 – Nov 2021", logo: L("synchrony"), blurb: "Production reliability work in the Greater Bengaluru Area.", skills: ["Centralized logging", "Real-time monitoring", "Security patching", "AWS", "ELK stack", "Kubernetes / EKS"] },
-  { id: "wsu-masters", kind: "Education", org: "Wichita State University", title: "Master's degree, Management", period: "Jan 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "Landing in Wichita for a master's degree. The U.S. chapter begins.", skills: [] as string[] },
-  { id: "wsu-gra", kind: "Role", org: "Wichita State University", title: "Graduate Research Assistant", period: "Aug 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "A research role at the same university, alongside the degree.", skills: [] as string[] },
-  { id: "scholar", kind: "Role", org: "Scholar IT Solutions Inc.", title: "DevOps Engineer", period: "Feb 2024 – Feb 2025", logo: L("scholar-it-solutions"), blurb: "Automation and data integration for supply-chain and ERP workflows.", skills: ["Python", "AWS CloudWatch", "REST API integration", "ERP integration (SAP, Oracle ERP)", "Workflow automation", "Power BI"] },
-  { id: "disney", kind: "Role", org: "Disney Cruise Line", title: "System Engineer", period: "Feb 2025 – Mar 2026", logo: L("disney-cruise-line"), blurb: "Contributed to the Rancher-to-RKE2 migration, worked on on-prem delivery with Helm, Jenkins and Harness, and built separate Elasticsearch and Couchbase Capella environments.", skills: ["Jenkins", "Harness", "Helm", "Kubernetes", "Rancher", "RKE2", "Elasticsearch", "Couchbase Capella"] },
-  { id: "cei", kind: "Role", org: "Computer Enterprises, Inc.", title: "AI DevOps Developer", period: "Mar 2026 – Present", logo: L("cei"), blurb: "AI-assisted pipeline diagnostics, reusable GitHub Actions workflows and GitHub migrations.", skills: ["AI-assisted DevOps", "GitHub Actions", "GitHub migrations", "Pipeline diagnostics"], link: true },
+  { id: "anu", kind: "Education", org: "Acharya Nagarjuna University", title: "Bachelor's degree, Engineering", period: "Aug 2014 – May 2018", logo: L("acharya-nagarjuna-university"), blurb: "The journey starts with an engineering degree in India.", skills: ["Engineering degree"] },
+  { id: "valdel", kind: "Role", org: "Valdel Engineers & Constructors", title: "DevOps / System Administrator", period: "Jun 2018 – Sep 2020", logo: L("valdel"), blurb: "First DevOps role: CI/CD, infrastructure as code and monitoring in Bengaluru.", skills: ["Jenkins", "Ansible", "Monitoring & alerting"] },
+  { id: "synchrony", kind: "Role", org: "Synchrony", title: "DevOps Engineer", period: "Sep 2020 – Nov 2021", logo: L("synchrony"), blurb: "Production reliability work in the Greater Bengaluru Area.", skills: ["Centralized logging", "Real-time monitoring", "Security patching"] },
+  { id: "wsu-masters", kind: "Education", org: "Wichita State University", title: "Master's degree, Management", period: "Jan 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "Landing in Wichita for a master's degree. The U.S. chapter begins.", skills: ["Management master's degree"] },
+  { id: "wsu-gra", kind: "Role", org: "Wichita State University", title: "Graduate Research Assistant", period: "Aug 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "A research role at the same university, alongside the degree.", skills: ["Graduate Research Assistant"] },
+  { id: "scholar", kind: "Role", org: "Scholar IT Solutions Inc.", title: "DevOps Engineer", period: "Feb 2024 – Feb 2025", logo: L("scholar-it-solutions"), blurb: "Automation and data integration for supply-chain and ERP workflows.", skills: ["Python", "REST API integration", "AWS CloudWatch"] },
+  { id: "disney", kind: "Role", org: "Disney Cruise Line", title: "System Engineer", period: "Feb 2025 – Mar 2026", logo: L("disney-cruise-line"), blurb: "Contributed to the Rancher-to-RKE2 migration, worked on on-prem delivery with Helm, Jenkins and Harness, and built separate Elasticsearch and Couchbase Capella environments.", skills: ["Kubernetes / RKE2", "Helm", "Jenkins & Harness"] },
+  { id: "cei", kind: "Role", org: "Computer Enterprises, Inc.", title: "AI DevOps Developer", period: "Mar 2026 – Present", logo: L("cei"), blurb: "AI-assisted pipeline diagnostics, reusable GitHub Actions workflows and GitHub migrations.", skills: ["GitHub Enterprise migration", "GitHub Actions", "Post-migration validation"], link: true },
 ];
 const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id === "cei" ? "CEI" : s.id === "wsu-masters" ? "WSU · Master's" : s.id === "wsu-gra" ? "WSU · Research" : s.org.split(" ")[0].replace(",", ""));
 ---
@@ -80,7 +80,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
                   <p class="jr-period">{s.period}</p>
                   <p class="jr-blurb">{s.blurb}</p>
                   {s.skills.length > 0 && (
-                    <ul class="jr-skills" aria-label="Skills from this role">
+                    <ul class="jr-skills" aria-label="Skills and milestones">
                       {s.skills.map((k, n) => <li style={`--n:${n}`}>{k}</li>)}
                     </ul>
                   )}
@@ -199,8 +199,11 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     .jr-live .jr-link { margin: .2rem 0 0; }
     .jr-live .jr-link a { min-height: 32px; font-size: .8rem; }
     .jr-live .jr-planned { font-size: .65rem; }
-    .jr-live .jr-cap { display: block; min-height: 4.4rem; padding: .6rem .8rem; border-radius: .9rem; background: #0C1018; border: 1px solid #76E2C2; color: #F5F1E8; font-size: .85rem; line-height: 1.35; }
+    .jr-live .jr-cap { display: block; min-height: 6.4rem; padding: .5rem .8rem; border-radius: .9rem; background: #0C1018; border: 1px solid #76E2C2; color: #F5F1E8; font-size: .85rem; line-height: 1.35; }
     .jr-live .jr-cap b { display: block; color: #76E2C2; font-size: 1rem; }
+    .jr-cap-set { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .4rem; }
+    .jr-cap-set i { font-style: normal; font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; border: 1px solid #36466a; color: #C9CCD6; }
+    .jr-cap-set i.on { background: #76E2C2; border-color: #76E2C2; color: #0C1018; }
     .jr-sk-l { right: auto; left: 50%; bottom: .6rem; top: auto !important; transform: translateX(-50%); font-size: .85rem; animation: jr-lblm .4s .3s both; }
     .jr-sk-l:not(.is-last) { display: none; }
     .jr-note { display: none; }
@@ -237,35 +240,35 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   const SETL = 0.16;
   const CUM: number[] = []; let TOTAL = 0;
   for (const s of SEG) { CUM.push(TOTAL); TOTAL += s.w; }
-  const CAPTION: Record<string, string> = { moto: "Motorcycle", bus: "Public transit bus", sedan: "Compact sedan", suv: "SUV" };
   // Objects a visitor can focus or tap. Skills come from the role entries; degrees and the research role carry their dates.
   const HOT: Record<string, { tip: string; skills: string[] }> = {
     "0:uni": { tip: "Acharya Nagarjuna University: Bachelor's degree in Engineering, 2014 to 2018.", skills: [] },
-    "1:term": { tip: "Terminal: Jenkins, GitLab CI, Terraform and Ansible automate builds and infrastructure.", skills: ["Jenkins", "GitLab CI", "Terraform", "Ansible"] },
-    "1:rack": { tip: "Server rack: Docker, Kubernetes, Prometheus and Grafana run and watch the services.", skills: ["Docker", "Kubernetes", "Prometheus", "Grafana"] },
-    "2:logs": { tip: "Log stream: centralized logging with the ELK stack.", skills: ["Centralized logging", "ELK stack"] },
-    "2:dash": { tip: "Monitoring dashboard: real-time monitoring of AWS workloads.", skills: ["Real-time monitoring", "AWS"] },
-    "2:patch": { tip: "Patching task: security patching across the Kubernetes / EKS estate.", skills: ["Security patching", "Kubernetes / EKS"] },
+    "1:term": { tip: "Terminal: Jenkins pipelines and Ansible automation.", skills: ["Jenkins", "Ansible"] },
+    "1:rack": { tip: "Server rack: monitoring and alerting on the running services.", skills: ["Monitoring & alerting"] },
+    "2:logs": { tip: "Log stream: centralized logging.", skills: ["Centralized logging"] },
+    "2:dash": { tip: "Monitoring dashboard: real-time monitoring.", skills: ["Real-time monitoring"] },
+    "2:patch": { tip: "Patching task: security patching.", skills: ["Security patching"] },
     "3:board": { tip: "Classroom: Master's degree in Management, Jan 2022 to Dec 2023.", skills: [] },
     "4:lab": { tip: "Lab workstation: Graduate Research Assistant, Aug 2022 to Dec 2023.", skills: [] },
-    "5:ws": { tip: "Workstation: Python, REST API integration and workflow automation.", skills: ["Python", "REST API integration", "Workflow automation"] },
-    "5:erp": { tip: "Data flow: ERP integration between SAP and Oracle ERP.", skills: ["ERP integration (SAP, Oracle ERP)"] },
-    "5:chart": { tip: "Metrics dashboard: AWS CloudWatch data reported in Power BI.", skills: ["AWS CloudWatch", "Power BI"] },
-    "6:ci": { tip: "Jenkins and Harness: the pipeline stage that builds and promotes the release.", skills: ["Jenkins", "Harness"] },
-    "6:helm": { tip: "Helm: packages the release for on-prem delivery.", skills: ["Helm"] },
-    "6:k8s": { tip: "Kubernetes: the environment the release runs in.", skills: ["Kubernetes"] },
-    "6:rke": { tip: "Rancher to RKE2: the migration I contributed to.", skills: ["Rancher", "RKE2"] },
-    "7:migrate": { tip: "Migrate: GitHub migrations move repositories and their history.", skills: ["GitHub migrations"] },
-    "7:validate": { tip: "Validate: AI-assisted pipeline diagnostics check the result.", skills: ["Pipeline diagnostics", "AI-assisted DevOps"] },
-    "7:cicd": { tip: "CI/CD: reusable GitHub Actions workflows run on the destination.", skills: ["GitHub Actions"] },
+    "5:ws": { tip: "Workstation: Python scripts for the integrations.", skills: ["Python"] },
+    "5:erp": { tip: "Data flow: REST API integration between the systems.", skills: ["REST API integration"] },
+    "5:chart": { tip: "Metrics dashboard: AWS CloudWatch data.", skills: ["AWS CloudWatch"] },
+    "6:ci": { tip: "Pipeline: Jenkins and Harness build and promote the release.", skills: ["Jenkins & Harness"] },
+    "6:helm": { tip: "Deployment step: Helm packages the release for on-prem delivery.", skills: ["Helm"] },
+    "6:k8s": { tip: "Cluster: the Kubernetes / RKE2 environment the release runs in.", skills: ["Kubernetes / RKE2"] },
+    "6:rke": { tip: "Rancher to RKE2: the migration I contributed to.", skills: [] },
+    "7:migrate": { tip: "Migration: GitHub Enterprise migrations move repositories and their history.", skills: ["GitHub Enterprise migration"] },
+    "7:validate": { tip: "Validation: the destination is checked after the move.", skills: ["Post-migration validation"] },
+    "7:cicd": { tip: "CI/CD: reusable GitHub Actions workflows.", skills: ["GitHub Actions"] },
   };
   const HOT_KEYS = Object.keys(HOT);
   // Objects without role skills reveal the milestone they stand for.
-  const MILESTONE: Record<string, string> = { "0:uni": "Bachelor's in Engineering", "3:board": "Master's in Management", "4:lab": "Graduate Research Assistant" };
+  const MILESTONE: Record<string, string> = { "0:uni": "Engineering degree", "3:board": "Management master's degree", "4:lab": "Graduate Research Assistant milestone" };
   const REVEALS: Record<number, { key: string; text: string }[]> = {};
   for (const k of HOT_KEYS) {
     const stop = Number(k.split(":")[0]);
-    (REVEALS[stop] ||= []).push(...(HOT[k].skills.length ? HOT[k].skills.map((text) => ({ key: k, text })) : [{ key: k, text: MILESTONE[k] }]));
+    const texts = HOT[k].skills.length ? HOT[k].skills : MILESTONE[k] ? [MILESTONE[k]] : [];
+    if (texts.length) (REVEALS[stop] ||= []).push(...texts.map((text) => ({ key: k, text })));
   }
   const REVEAL_AT: Record<string, number> = {};
   for (const list of Object.values(REVEALS)) list.forEach((r, i) => { if (REVEAL_AT[r.key] === undefined) REVEAL_AT[r.key] = 500 + i * 1000; });
@@ -330,18 +333,22 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       items.forEach((el, n) => el.querySelectorAll<HTMLElement>(".jr-skills li").forEach((li) => li.classList.toggle("is-hot", n === stop && !!key && HOT[key].skills.includes(li.textContent!.trim()))));
     };
     function hideTip() { tip.hidden = true; markSkills(null); }
-    function showTip(key: string) { tip.textContent = HOT[key].tip; cap.innerHTML = `<b>${(HOT[key].skills[0] || MILESTONE[key])}</b>${HOT[key].tip}`; tip.hidden = false; markSkills(key); }
+    function showTip(key: string) { tip.textContent = HOT[key].tip; { const st = Number(key.split(":")[0]), ix = (REVEALS[st] || []).findIndex((r) => r.key === key); cap.innerHTML = capSet(st, ix, HOT[key].tip); } tip.hidden = false; markSkills(key); }
     for (const key of HOT_KEYS) {
       const b = document.createElement("button"); b.type = "button"; b.className = "jr-hotbtn"; b.hidden = true; b.dataset.key = key; b.setAttribute("aria-label", HOT[key].tip);
       b.addEventListener("click", () => showTip(key)); b.addEventListener("focus", () => showTip(key)); b.addEventListener("mouseenter", () => showTip(key));
       b.addEventListener("blur", hideTip); b.addEventListener("mouseleave", () => { if (document.activeElement !== b) hideTip(); });
       hot.append(b); hotBtns.set(key, b);
     }
+    const capSet = (stop: number, active: number, tipText: string) => {
+      const list = REVEALS[stop] || [];
+      return `<b>${active >= 0 ? list[active].text : "Tap a glowing object"}</b>${tipText}<span class="jr-cap-set">${list.map((r, i) => `<i${i === active ? ' class="on"' : ""}>${r.text}</i>`).join("")}</span>`;
+    };
     let skShown = 0, skStop = -2;
     const NS = "http://www.w3.org/2000/svg";
     function syncSkills(t: number) {
       const list = settledStop >= 0 ? REVEALS[settledStop] || [] : [];
-      if (skStop !== settledStop) { skStop = settledStop; skShown = 0; skLayer.querySelectorAll(".jr-sk-l").forEach((e) => e.remove()); skSvg.replaceChildren(); cap.innerHTML = settledStop >= 0 ? "<b>Tap an object</b>Each glowing object shows what it stands for." : ""; }
+      if (skStop !== settledStop) { skStop = settledStop; skShown = 0; skLayer.querySelectorAll(".jr-sk-l").forEach((e) => e.remove()); skSvg.replaceChildren(); cap.innerHTML = settledStop >= 0 && REVEALS[settledStop] ? capSet(settledStop, -1, "Each glowing object reveals a skill or milestone.") : ""; }
       const want = settledStop >= 0 ? Math.min(list.length, Math.max(0, Math.floor((t - settleAt - 500) / 1000) + 1)) : 0;
       const mobile = W < 700;
       while (skShown < want) {
@@ -350,7 +357,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         skLayer.append(l);
         const path = document.createElementNS(NS, "path"); path.setAttribute("pathLength", "1"); path.dataset.k = r.key; path.dataset.i = String(skShown);
         const dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", "3.5"); dot.dataset.k = r.key; skSvg.append(path, dot);
-        cap.innerHTML = `<b>${r.text}</b>${HOT[r.key].tip}`;
+        cap.innerHTML = capSet(settledStop, skShown, HOT[r.key].tip);
         skShown++;
       }
       const lbls = skLayer.querySelectorAll<HTMLElement>(".jr-sk-l");
@@ -443,7 +450,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       if (rider) person(-1, suv ? -3 : -2, suv ? 0.8 : 0.66, "drive", 0, false, t);
       c.restore();
       c.beginPath(); win.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); c.fillStyle = "rgba(200,232,255,.22)"; c.fill();
-      if (v === "taxi") { R(-6, -35, 12, 5, "#0C1018", 1.5); T("TAXI", 0, -32.5, 4.4, "#F4C430", "center"); }
+      if (v === "taxi") R(-5, -35, 10, 3.5, "#F4C430", 1.5);
       if (suv) { c.strokeStyle = "#0C1018"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-20, -38); c.lineTo(12, -38); c.stroke(); c.fillStyle = "#fff4c4"; c.beginPath(); c.arc(31, -17, 2.8, 0, 7); c.fill(); c.strokeStyle = "#0C1018"; c.stroke(); }
       else { c.fillStyle = "#fff4c4"; c.fillRect(30, -15, 3, 3); }
       wheel(-19, -6, suv ? 8 : 7, ph); wheel(19, -6, suv ? 8 : 7, ph);
@@ -456,7 +463,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       for (let n = 0; n < 5; n++) { const wx = -44 + n * 15; R(wx, -35, 12, 13, "rgba(200,232,255,.9)", 2); }
       c.save(); c.beginPath(); c.roundRect(-29, -35, 12, 13, 2); c.clip(); person(-23, -10, 0.62, "drive", 0, false, t); c.restore();
       R(-29, -35, 12, 13, "rgba(200,232,255,.2)", 2);
-      R(-16, -46, 32, 7, "#0C1018", 2); T("CITY BUS", 0, -42.5, 5, "#F4C430", "center");
+      R(-16, -46, 32, 4, "#F4C430", 2);
       c.fillStyle = "#fff4c4"; c.fillRect(46, -14, 3, 4);
       wheel(-28, -6, 7.5, ph); wheel(28, -6, 7.5, ph);
       c.restore();
@@ -707,10 +714,8 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         if (vehicle === "moto") moto(vxp, gy + 2 * u, u * 1.05, ph, t);
         else if (vehicle === "bus") bus(vxp, gy + 3 * u, u * 1.1, ph, t);
         else car(vxp, gy + 3 * u, u * 1.05, ph, vehicle, t, rider && showPerson === false);
-        if (CAPTION[vehicle]) pill(CAPTION[vehicle], vxp, gy - (vehicle === "suv" ? 70 : vehicle === "bus" ? 66 : 56) * u, 9 + u, "#B8AAFF");
       }
       if (showPerson) person(px, gy + 2 * u, u * 1.1, pose, pose === "walk" ? ph : 0, bag, t);
-      if (pose === "phone" && showPerson) { c.save(); c.globalAlpha = 1; pill(q < 0.9 ? "Booking a taxi…" : "Taxi arriving", px, gy - 66 * u, 10 + u, "#F4C430"); c.restore(); }
       c.restore();
 
       if (L.k === "fly" && q > 0.34 && q < 0.86 && land.length) {
