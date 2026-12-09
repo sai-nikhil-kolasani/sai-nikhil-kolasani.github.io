@@ -1,8 +1,8 @@
 ---
 import { withBase } from "../lib";
 import { CHAPTERS, WELCOME_TEXT, WELCOME_AUDIO } from "../chapters";
-import { DISPLAY_NAME, POSITIONING } from "../config";
-const PORTRAIT = "/images/about-portrait-4x5.jpg";
+import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
+const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
 ---
 
 <section class="hero" aria-labelledby="hero-h">
@@ -22,7 +22,7 @@ const PORTRAIT = "/images/about-portrait-4x5.jpg";
 
       <div class="welcome" data-welcome hidden>
         <div class="welcome-row">
-          <img class="welcome-photo" src={withBase(PORTRAIT)} alt="" width="58" height="72" />
+          <img class="welcome-photo" src={withBase(PORTRAIT)} alt="" width="72" height="72" />
           <div class="welcome-main">
             <p class="welcome-tag">AI narration</p>
             <p class="welcome-cap" data-caption role="status" aria-live="polite"></p>
@@ -54,7 +54,7 @@ const PORTRAIT = "/images/about-portrait-4x5.jpg";
     </div>
 
     <figure class="hero-portrait">
-      <img src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="576" height="720" fetchpriority="high" />
+      <img src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" fetchpriority="high" />
       <figcaption class="sr-only">Portrait of {DISPLAY_NAME}</figcaption>
     </figure>
   </div>
@@ -68,7 +68,7 @@ const PORTRAIT = "/images/about-portrait-4x5.jpg";
   @media (min-width: 860px) { .hero-grid { grid-template-columns: 1.3fr .7fr; padding-top: 4.5rem; padding-bottom: 4.5rem; } }
   .hero-portrait { margin: 0; order: -1; }
   @media (min-width: 860px) { .hero-portrait { order: 2; } }
-  .hero-portrait img { display: block; width: 8rem; aspect-ratio: 4 / 5; height: auto; object-fit: cover; object-position: 50% 30%; border-radius: 0; border: 2px solid rgba(184,170,255,.55); box-shadow: 0 20px 60px rgba(0,0,0,.5); animation: hero-reveal .6s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-portrait img { display: block; width: 9rem; aspect-ratio: 1; height: auto; object-fit: cover; object-position: 50% 50%; border-radius: 50%; border: 2px solid rgba(184,170,255,.55); box-shadow: 0 0 0 6px rgba(184,170,255,.12), 0 20px 60px rgba(0,0,0,.5); animation: hero-reveal .6s cubic-bezier(.2,.7,.2,1) both; }
   @media (min-width: 860px) { .hero-portrait img { width: 100%; max-width: 17rem; margin-left: auto; } }
   .hero-title { margin: 0; color: #F5F1E8; display: flex; flex-direction: column; gap: .35rem; }
   .hero-meet { font-size: clamp(2.8rem, 9vw, 5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1; background: linear-gradient(90deg, #F5F1E8, #B8AAFF 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
@@ -83,7 +83,7 @@ const PORTRAIT = "/images/about-portrait-4x5.jpg";
   .welcome, .guide { margin-top: 1.25rem; border: 1px solid #2a3957; background: rgba(24,34,53,.85); border-radius: .9rem; padding: 1rem 1.1rem; max-width: 36rem; }
   .welcome[hidden], .guide[hidden] { display: none; }
   .welcome-row { display: flex; gap: .9rem; align-items: flex-start; }
-  .welcome-photo { width: 3.6rem; height: 4.5rem; border-radius: 0; object-fit: cover; border: 1px solid #36466a; flex: none; }
+  .welcome-photo { width: 4.5rem; height: 4.5rem; border-radius: 50%; object-fit: cover; border: 1px solid #36466a; flex: none; }
   .welcome-main { min-width: 0; flex: 1; }
   .welcome-tag { margin: 0 0 .25rem; font-size: .72rem; font-weight: 700; text-transform: uppercase; letter-spacing: .14em; color: #76E2C2; }
   .welcome-cap { margin: 0 0 .75rem; font-size: 1.1rem; min-height: 3.4em; line-height: 1.5; color: #F5F1E8; }
