@@ -2,6 +2,9 @@
 import { withBase } from "../lib";
 import { CHAPTERS, WELCOME_TEXT, WELCOME_AUDIO } from "../chapters";
 import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
+import { execSync } from "node:child_process";
+let BUILD = "unknown";
+try { BUILD = `${execSync("git rev-parse --short HEAD").toString().trim()} @ ${new Date().toISOString().slice(11, 19)}Z`; } catch { /* diagnostic only */ }
 const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
 const { variant = "dark" } = Astro.props;
 // Split the display name into letter spans for the entrance. The H1 keeps its real text via aria-label.
@@ -14,7 +17,7 @@ const L3 = splitLine("Kolasani");
 
 <script is:inline>document.documentElement.classList.add("js-motion")</script>
 <style is:inline set:html={`@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(${withBase("/fonts/instrument-serif-normal.woff2")}) format("woff2")}@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(${withBase("/fonts/instrument-serif-italic.woff2")}) format("woff2")}`} />
-<section class:list={["hero", variant === "lab" && "hero--lab"]} aria-labelledby="hero-h">
+<section class:list={["hero", variant === "lab" && "hero--lab"]} aria-labelledby="hero-h" data-build={BUILD}>
   {variant === "lab" && (
     <svg class="nm-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
@@ -248,7 +251,7 @@ const L3 = splitLine("Kolasani");
   @keyframes nm-rise { from { transform: translateY(104%); } to { transform: none; } }
   @keyframes nm-rise-fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   /* Scene: sparse perspective floor grid and a small commit network on the right. */
-  .home-open.home-open--lab { background: #F5F1E8; }
+  .home-open.home-open--lab { background: #F7F2E8; }
   .home-open--lab::before { content: ""; position: absolute; top: 8rem; right: 0; width: 82%; height: 34rem; pointer-events: none; z-index: 0;
     background: linear-gradient(rgba(27,20,120,.34) 2px, transparent 2px) 0 0 / 100% 5rem, linear-gradient(90deg, rgba(27,20,120,.34) 2px, transparent 2px) 0 0 / 5rem 100%;
     transform: perspective(520px) rotateX(58deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 78%), linear-gradient(to right, transparent, #000 45%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to top, #000 0%, transparent 78%), linear-gradient(to right, transparent, #000 45%); mask-composite: intersect; opacity: .8; }
@@ -308,7 +311,7 @@ const L3 = splitLine("Kolasani");
   @keyframes nm-glint { from { background-position: 160% 0, 0 0, 0 0; } to { background-position: -60% 0, 0 0, 0 0; } }
   .js-motion .hero--lab .sc-pulse { animation-delay: 1.9s; }
   .js-motion .hero--lab .hero-thread .th-pulse { animation-delay: 2.3s; }
-  .hero--lab .hero-name { touch-action: pan-x pan-y pinch-zoom; }
+  .hero--lab .hero-name { touch-action: pan-x pan-y pinch-zoom; pointer-events: auto; }
   .hero--lab .hero-name .ch { pointer-events: auto; }
   .hero--lab .hero-name .mask { padding-inline: .12em; margin-inline: -.12em; }
   .hero--lab .nm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -513,6 +516,86 @@ const L3 = splitLine("Kolasani");
   // The loop only runs while dots are moving. Reduced motion, no canvas, or a slow device keeps the glass headline.
   const nameEl = document.querySelector<HTMLElement>(".hero--lab .hero-name");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let lastNameCue = -1e9, tapX = 0, tapY = 0;
+  // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
+  const q = new URLSearchParams(location.search);
+  const diag = q.get("audio") === "diagnostic";
+  // Temporary diagnostic panel. The last page click is always the first line so it cannot be cut off.
+  const dg = { last: "no click yet", name: "no", resumed: "no", started: "no", test: "not pressed" };
+  let diagBox: HTMLElement | null = null, diagText: HTMLElement | null = null;
+  const render = () => { if (diagText) diagText.textContent = `AUDIO DIAGNOSTIC (temporary)\nbuild: ${document.querySelector<HTMLElement>(".hero")?.dataset.build ?? "?"}\nlast click: ${dg.last}\nname click received: ${dg.name}\naudio resumed: ${dg.resumed}\ncue started: ${dg.started}\ntest cue: ${dg.test}`; };
+  if (diag) {
+    diagBox = document.createElement("div");
+    diagBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;max-width:calc(100vw - 16px);padding:8px 10px;font:12px/1.45 ui-monospace,monospace;color:#fff;background:rgba(12,16,24,.94);border-radius:8px";
+    diagText = document.createElement("pre");
+    diagText.setAttribute("aria-live", "polite");
+    diagText.style.cssText = "margin:0 0 6px;white-space:pre-wrap;pointer-events:none";
+    const tb = document.createElement("button");
+    tb.type = "button"; tb.textContent = "Play test cue";
+    tb.style.cssText = "font:600 12px ui-monospace,monospace;padding:6px 10px;border-radius:6px;border:1px solid #F3D6A0;background:#F3D6A0;color:#120C29;cursor:pointer";
+    // Same calls and event as Run the workflow (sfx.stop, then the start cue) but nothing else of the workflow runs.
+    tb.addEventListener("click", () => {
+      const before = sfx.info().started, t0 = performance.now();
+      sfx.stop(); sfx.play("start");
+      let done = false;
+      const tick = () => { if (done) return; const i = sfx.info(); done = i.started > before; dg.test = i.started > before ? `started ${Math.round(performance.now() - t0)} ms after click (context ${i.state})` : `not started yet (context ${i.state})`; render(); };
+      tick(); for (let ms = 50; ms <= 2000; ms += 50) setTimeout(tick, ms);
+    });
+    diagBox.append(diagText, tb);
+    document.body.append(diagBox);
+    render();
+  }
+  const report = (via: string, before: number, t0: number) => {
+    if (!diagBox) return;
+    let startedAt = -1, resumedAt = -1;
+    const show = () => {
+      const i = sfx.info(), now = Math.round(performance.now() - t0);
+      if (resumedAt < 0 && i.state === "running") resumedAt = now;
+      if (startedAt < 0 && i.started > before) startedAt = now;
+      dg.name = `yes (${via}, ${nameEl?.classList.contains("nm-particles") ? "particle canvas" : "glass letters"})`;
+      dg.resumed = `${resumedAt >= 0 ? "yes, " + resumedAt + " ms after click" : "not yet"} (context ${i.state})`;
+      dg.started = `${startedAt >= 0 ? "yes, " + startedAt + " ms after click" : "not yet"} (queued ${i.queued})`;
+      render();
+    };
+    show();
+    for (let ms = 50; ms <= 2000; ms += 50) setTimeout(show, ms);
+  };
+  // ?audio=diagnostic plays the workflow-start cue itself, so it can be compared with the Run the workflow click.
+  const nameCue = (via = "gesture") => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; const before = sfx.info().started; sfx.play(diag ? "start" : "shimmer", 0.9); report(via, before, t); };
+  // Bound at script start on the wrapper that exists from first paint, so the first click or tap
+  // plays its cue whether the letters are still glass or already particles.
+  // One shared path for mouse and touch. It listens on the document in the capture phase and hit-tests the pointer position
+  // against the name's own line boxes, so neither the particle canvas, an overlay nor a pointer-events rule can hide a click.
+  // The page-level unlock in sfx.ts runs first on the same event. pointerup and click both report a gesture; one cue per gesture.
+  const onName = (x: number, y: number) => {
+    let idx = 0;
+    for (const line of document.querySelectorAll<HTMLElement>(".hero--lab .hero-l2, .hero--lab .hero-l3")) {
+      idx++;
+      const words = line.querySelectorAll<HTMLElement>(".nw");
+      if (!words.length) continue;
+      const m = line.getBoundingClientRect(), f = words[0].getBoundingClientRect(), l = words[words.length - 1].getBoundingClientRect();
+      if (x >= f.left - 8 && x <= l.right + 8 && y >= m.top - 8 && y <= m.bottom + 8) return idx;
+    }
+    return 0;
+  };
+  const gesture = (e: MouseEvent | PointerEvent) => {
+    const line = onName(e.clientX, e.clientY);
+    const tg = e.target instanceof Element ? e.target.closest("a,button") : null;
+    if (inside_(line, tg)) nameCue(e.type);
+  };
+  const inside_ = (line: number, tg: Element | null) => line > 0 && !tg;
+  // Every click on the page updates the diagnostic's first readout line.
+  addEventListener("click", (e) => {
+    if (!diagBox) return;
+    const t = e.target instanceof Element ? e.target : null, line = onName(e.clientX, e.clientY);
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const d = (n: Element | null) => n ? n.tagName.toLowerCase() + (typeof n.className === "string" && n.className ? "." + n.className.trim().split(/\s+/)[0] : "") : "none";
+    dg.last = `${Math.round(e.clientX)},${Math.round(e.clientY)} target ${d(t)} under ${d(under)} | in name: ${line === 1 ? "line SAI NIKHIL" : line === 2 ? "line KOLASANI" : "no"}`;
+    render();
+  }, { capture: true, passive: true });
+  addEventListener("click", gesture, { capture: true, passive: true });
+  addEventListener("pointerup", (e) => { if (e.pointerType === "mouse" || Math.hypot(e.clientX - tapX, e.clientY - tapY) <= 10) gesture(e); }, { capture: true, passive: true });
+  addEventListener("pointerdown", (e) => { tapX = e.clientX; tapY = e.clientY; }, { capture: true, passive: true });
   if (nameEl && !reduce) {
     const letters = [...nameEl.querySelectorAll<HTMLElement>(".hero-l2 .ch, .hero-l3 .ch")];
     const canvas = document.createElement("canvas");
@@ -520,13 +603,23 @@ const L3 = splitLine("Kolasani");
     const ctx = canvas.getContext("2d");
     if (ctx && letters.length) {
       const coarse = matchMedia("(pointer: coarse)").matches;
-      const PAD = 60;
-      const BUCKETS = 9;
-      let n = 0, px = new Float32Array(0), py = px, vx = px, vy = px, hx = px, hy = px;
+      const PAD = 60, DEPTH = 14, ZMAX = 80;
+      const BUCKETS = 10;
+      let n = 0, px = new Float32Array(0), py = px, pz = px, vx = px, vy = px, vz = px, hx = px, hy = px, hz = px, rz = px;
       let bucket = new Uint8Array(0), rad = px;
-      let W = 0, H = 0, dpr = 1, step = 3, running = false, raf = 0, lastMove = 0;
+      let bStart = new Int32Array(BUCKETS + 1);
+      const par = { x: 0, y: 0 };
+      let W = 0, H = 0, dpr = 1, step = 3, running = false, raf = 0, lastMove = 0, lastPush = 0;
       let ptr = { x: 0, y: 0, in: false, vx: 0, vy: 0, t: 0 };
-      const palette = ["#4f43dc", "#4438c8", "#382db4", "#2c2299", "#221a85", "#1b1478", "#150f66", "#0f0a55", "#8d7cf2"];
+      // A shallow 3D volume drawn back to front: 0 back wall, 1-2 dark indigo sides, 3-8 the lit front face
+      // (lighter at the top, deeper below), 9 a violet edge light. The lilac glow near the pointer is drawn separately.
+      // Champagne is the default; ?palette=indigo shows the previous indigo version.
+      const indigo = new URLSearchParams(location.search).get("palette") === "indigo";
+      const palette = indigo
+        ? ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"]
+        : ["#0a0618", "#120c29", "#120c29", "#33217a", "#2f1f70", "#2b1c68", "#271a5c", "#24164f", "#24164f", "#3e2c86"];
+      const hot = indigo ? "214,196,255" : "243,214,160";
+      let heat = new Float32Array(0);
 
       const build = () => {
         const nr = nameEl.getBoundingClientRect();
@@ -554,7 +647,9 @@ const L3 = splitLine("Kolasani");
         }
         const data = o.getImageData(0, 0, W, H).data;
         const on = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && data[((y | 0) * W + (x | 0)) * 4 + 3] > 127;
-        const xs: number[] = [], ys: number[] = [], bs: number[] = [], rs: number[] = [];
+        const xs: number[] = [], ys: number[] = [], zs: number[] = [], bs: number[] = [], rs: number[] = [];
+        const add = (x: number, y: number, z: number, b: number, r: number) => { xs.push(x); ys.push(y); zs.push(z + (Math.random() - 0.5) * 2); bs.push(b); rs.push(r); };
+        const base = step > 2.5 ? 1.5 : 1.05;
         for (let y = step / 2; y < H; y += step) {
           for (let x = step / 2; x < W; x += step) {
             const jx = x + (Math.random() - 0.5) * step * 0.35, jy = y + (Math.random() - 0.5) * step * 0.35;
@@ -563,28 +658,47 @@ const L3 = splitLine("Kolasani");
             const edge = !on(jx - e, jy) || !on(jx + e, jy) || !on(jx, jy - e) || !on(jx, jy + e);
             const t = Math.min(1, Math.max(0, (jy - minY) / (maxY - minY)));
             const z = Math.random();
-            let b = edge ? BUCKETS - 1 : Math.min(BUCKETS - 2, Math.floor((t * 0.75 + (1 - z) * 0.25) * (BUCKETS - 1)));
-            xs.push(jx); ys.push(jy); bs.push(b);
-            const base = step > 2.5 ? 1.5 : 1.05;
-            rs.push(base * (edge ? 0.9 : 0.85 + z * 0.35));
+            // Front face: the readable lettering.
+            add(jx, jy, DEPTH, edge ? 9 : 3 + Math.min(5, Math.floor((t * 0.75 + (1 - z) * 0.25) * 6)), base * (edge ? 0.9 : 0.85 + z * 0.35));
+            if (edge) {
+              // Side walls and back edge give the letters thickness.
+              add(jx, jy, DEPTH * 0.33, 2, base * 0.8); add(jx, jy, -DEPTH * 0.33, 1, base * 0.8); add(jx, jy, -DEPTH, 0, base * 0.8);
+            } else if (z < 0.2) add(jx, jy, -DEPTH, 0, base * 0.8);
           }
         }
         n = xs.length;
-        px = Float32Array.from(xs); py = Float32Array.from(ys); hx = Float32Array.from(xs); hy = Float32Array.from(ys);
-        vx = new Float32Array(n); vy = new Float32Array(n); bucket = Uint8Array.from(bs); rad = Float32Array.from(rs);
+        // Sort by bucket so each colour is one contiguous run and can be drawn as a single path.
+        const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => bs[a] - bs[b]);
+        const f = (arr: number[]) => Float32Array.from(idx, (i) => arr[i]);
+        px = f(xs); py = f(ys); pz = f(zs); hx = f(xs); hy = f(ys); hz = f(zs); rad = f(rs);
+        bucket = Uint8Array.from(idx, (i) => bs[i]);
+        bStart = new Int32Array(BUCKETS + 1);
+        for (let i = 0; i < n; i++) bStart[bucket[i] + 1]++;
+        for (let b = 0; b < BUCKETS; b++) bStart[b + 1] += bStart[b];
+        vx = new Float32Array(n); vy = new Float32Array(n); vz = new Float32Array(n); heat = new Float32Array(n);
+        rz = Float32Array.from({ length: n }, () => Math.random() * 2 - 1);
       };
 
       const draw = () => {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "rgba(27,20,120,.16)";
-        ctx.beginPath();
-        for (let i = 0; i < n; i++) { ctx.moveTo(px[i] + 1.6 + rad[i], py[i] + 2.2); ctx.arc(px[i] + 1.6, py[i] + 2.2, rad[i], 0, 6.2832); }
-        ctx.fill();
+        // Subtle parallax: points nearer the viewer shift more against the pointer, so the depth reads while the name stays anchored.
+        const qx = par.x * 0.6 - 0.14, qy = par.y * 0.6 - 0.18;
+        const sc = (z: number) => Math.max(0.55, Math.min(1.8, 1 + z * 0.011));
         for (let b = 0; b < BUCKETS; b++) {
+          if (bStart[b] === bStart[b + 1]) continue;
           ctx.fillStyle = palette[b]; ctx.beginPath();
-          for (let i = 0; i < n; i++) if (bucket[i] === b) { ctx.moveTo(px[i] + rad[i], py[i]); ctx.arc(px[i], py[i], rad[i], 0, 6.2832); }
+          for (let i = bStart[b]; i < bStart[b + 1]; i++) {
+            const z = pz[i], r = rad[i] * sc(z), x = px[i] + qx * z, y = py[i] + qy * z;
+            ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+          }
           ctx.fill();
+        }
+        // Brief lilac highlight on dots the pointer just touched; it fades as the dots return.
+        for (const [lo, hi, a] of [[0.08, 0.35, 0.35], [0.35, 0.7, 0.65], [0.7, 2, 0.95]] as const) {
+          ctx.fillStyle = `rgba(${hot},${a})`; ctx.beginPath(); let any = false;
+          for (let i = 0; i < n; i++) if (heat[i] > lo && heat[i] <= hi) { any = true; const r = rad[i] * sc(pz[i]); ctx.moveTo(px[i] + qx * pz[i] + r, py[i] + qy * pz[i]); ctx.arc(px[i] + qx * pz[i], py[i] + qy * pz[i], r, 0, 6.2832); }
+          if (any) ctx.fill();
         }
       };
 
@@ -602,25 +716,36 @@ const L3 = splitLine("Kolasani");
             if (d2 < R2) {
               const d = Math.sqrt(d2) || 0.01, t = 1 - d / R, w = t * t;
               if (w > 0.15) pushed++;
+              if (w > heat[i] * 0.5) heat[i] = Math.min(1.2, w * 2.4);
               vx[i] += (dx / d) * w * strength + ptr.vx * w * 0.2;
               vy[i] += (dy / d) * w * strength + ptr.vy * w * 0.2;
+              vz[i] += rz[i] * w * (strength * 1.5 + 2);
             }
           }
           vx[i] = (vx[i] + (hx[i] - px[i]) * 0.05) * 0.86;
           vy[i] = (vy[i] + (hy[i] - py[i]) * 0.05) * 0.86;
-          const ddx = px[i] - hx[i], ddy = py[i] - hy[i];
+          vz[i] = (vz[i] + (hz[i] - pz[i]) * 0.05) * 0.86;
+          const ddx = px[i] - hx[i], ddy = py[i] - hy[i], ddz = pz[i] - hz[i];
+          pz[i] = hz[i] + Math.max(-ZMAX, Math.min(ZMAX, ddz + vz[i]));
           const ox = px[i] + vx[i], oy = py[i] + vy[i];
           // Bound the displacement so no dot strays far from its letter.
           const ex = ox - hx[i], ey = oy - hy[i], e = Math.hypot(ex, ey);
           if (e > 170) { px[i] = hx[i] + (ex / e) * 170; py[i] = hy[i] + (ey / e) * 170; } else { px[i] = ox; py[i] = oy; }
-          maxV = Math.max(maxV, Math.abs(vx[i]) + Math.abs(vy[i])); maxD = Math.max(maxD, Math.abs(ddx) + Math.abs(ddy));
+          heat[i] *= 0.9; if (heat[i] < 0.05) heat[i] = 0; maxV = Math.max(maxV, Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(vz[i]) + heat[i]); maxD = Math.max(maxD, Math.abs(ddx) + Math.abs(ddy) + Math.abs(ddz));
         }
+        const tx = active && !coarse ? Math.max(-1, Math.min(1, (ptr.x / W - 0.5) * 2)) : 0, ty = active && !coarse ? Math.max(-1, Math.min(1, (ptr.y / H - 0.5) * 2)) : 0;
+        par.x += (tx - par.x) * 0.08; par.y += (ty - par.y) * 0.08;
+        const parBusy = Math.abs(tx - par.x) + Math.abs(ty - par.y) > 0.004;
         draw();
         // Sound only for a moving pointer that is actually displacing dots;
-        if (!once && active && pushed > 4 && now - lastMove < 120) sfx.touch(0.18 + Math.min(sp, 30) / 30 * 0.82);
+        if (!once && active && pushed > 4 && now - lastMove < 120) {
+          // One smooth voice follows the sweep: quieter and darker when slow, brighter when fast, fading as the dots settle.
+          lastPush = now;
+          sfx.touch(0.18 + Math.min(sp, 30) / 30 * 0.82, Math.max(-0.8, Math.min(0.8, (ptr.x / W - 0.5) * 1.6)));
+        }
         const idle = now - lastMove > 500;
-        if (maxV < 0.04 && (idle || !active) && (maxD < 0.3 || active)) {
-          if (!active) { px.set(hx); py.set(hy); vx.fill(0); vy.fill(0); draw(); }
+        if (maxV < 0.04 && (idle || !active) && (maxD < 0.3 || active) && !parBusy) {
+          if (!active) { px.set(hx); py.set(hy); pz.set(hz); vx.fill(0); vy.fill(0); vz.fill(0); par.x = 0; par.y = 0; draw(); }
           running = false; raf = 0; return;
         }
         if (!once) raf = requestAnimationFrame(tick);
@@ -645,9 +770,9 @@ const L3 = splitLine("Kolasani");
           const p = local(e);
           for (let i = 0; i < n; i++) {
             const dx = px[i] - p.x, dy = py[i] - p.y, d = Math.hypot(dx, dy);
-            if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; }
+            if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; vz[i] += rz[i] * w * 2.2; heat[i] = Math.max(heat[i], w / 6.5); }
           }
-          wake(); sfx.play("shimmer", 0.9);
+          wake();
         });
       };
 
@@ -660,11 +785,16 @@ const L3 = splitLine("Kolasani");
         const t0 = performance.now(); ptr = { x: W / 2, y: H / 2, in: true, vx: 20, vy: 0, t: 0 };
         for (let k = 0; k < 6; k++) { ptr.vx = 20; tickOnce(); }
         const avg = (performance.now() - t0) / 6;
-        ptr.in = false; px.set(hx); py.set(hy); vx.fill(0); vy.fill(0);
+        ptr.in = false; px.set(hx); py.set(hy); pz.set(hz); vx.fill(0); vy.fill(0); vz.fill(0); heat.fill(0); par.x = 0; par.y = 0;
         if (avg > (coarse ? 11 : 14)) return;
         nameEl.append(canvas); draw();
         attach();
         requestAnimationFrame(() => nameEl.classList.add("nm-particles"));
+        // While the hero is off screen the dots rest at home and the loop stays stopped.
+        new IntersectionObserver((es) => {
+          if (es[0].isIntersecting) return;
+          ptr.in = false; sfx.touchEnd(); px.set(hx); py.set(hy); pz.set(hz); vx.fill(0); vy.fill(0); vz.fill(0); heat.fill(0); par.x = 0; par.y = 0; draw();
+        }).observe(nameEl);
         let rt = 0, lw = innerWidth;
         addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(() => { if (innerWidth !== lw) { lw = innerWidth; build(); draw(); } }, 200); });
       };

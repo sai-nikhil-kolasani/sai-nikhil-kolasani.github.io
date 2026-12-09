@@ -12,21 +12,42 @@ const track = <T extends OscillatorNode | AudioBufferSourceNode>(n: T) => { live
 const level = () => BASE * (speaking ? 0.2 : 1);
 const applyLevel = () => { if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.08); };
 
+// Cues requested before the context is running wait here (briefly) and play as soon as resume() completes.
+const pending: { t: number; fn: (c: AudioContext) => void }[] = [];
+function flush() {
+  if (!ctx || ctx.state !== "running") return;
+  const now = performance.now();
+  for (const p of pending.splice(0)) if (enabled && now - p.t < 2000) p.fn(ctx);
+}
+
 function ensure() {
   if (!ctx) {
-    ctx = new AudioContext();
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ctx = new Ctor();
     master = ctx.createGain();
     master.gain.value = level();
     master.connect(ctx.destination);
+    ctx.addEventListener("statechange", flush);
+    // A silent one-sample buffer completes the unlock in browsers that need a played sound inside the gesture.
+    const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
   }
-  ctx.resume?.();
+  if (ctx.state !== "running") ctx.resume().then(flush).catch(() => {});
   return ctx;
 }
 
-function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number } = {}) {
+// Runs fn once the context is really running. A context made inside a gesture may still be resuming.
+function whenRunning(fn: (c: AudioContext) => void) {
+  const c = ensure();
+  if (c.state === "running") fn(c);
+  else pending.push({ t: performance.now(), fn });
+}
+
+let started = 0;
+function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number; att?: number } = {}) {
+  started++;
   const osc = track(c.createOscillator()), g = c.createGain(), dur = o.dur ?? 0.35;
   osc.type = o.type ?? "triangle"; osc.frequency.setValueAtTime(f, t);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.6, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.6, t + (o.att ?? 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(g); g.connect(master!); osc.start(t); osc.stop(t + dur + 0.05);
 }
 function sweep(c: AudioContext, t: number, from: number, to: number, dur: number) {
@@ -39,7 +60,19 @@ function sweep(c: AudioContext, t: number, from: number, to: number, dur: number
 
 // Times follow the PipelineLab animation: steps at 0 / .25 / .5 s and the result at .8 s.
 const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
-  shimmer: (c, t, k) => { [N.E5, N.A5, N.C6, N.G5, N.E5 * 4].forEach((f, i) => pluck(c, t + i * 0.045, f, { type: "sine", dur: 0.28 + i * 0.05, gain: (0.2 - i * 0.025) * k })); },
+  // Soft bloom for a click or tap on the name: a short band of air that rises and thins out, with three quiet partials.
+  shimmer: (c, t, k) => {
+    const len = Math.floor(c.sampleRate * 0.8), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = track(c.createBufferSource()), bp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.6;
+    bp.frequency.setValueAtTime(1500, t); bp.frequency.exponentialRampToValueAtTime(3600, t + 0.55);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.8 * k, t + 0.07); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+    src.connect(bp); bp.connect(g); g.connect(master!); src.start(t); src.stop(t + 0.8);
+    pluck(c, t + 0.01, N.A5, { type: "sine", dur: 0.6, gain: 0.42 * k, att: 0.05 });
+    pluck(c, t + 0.07, N.E5 * 2, { type: "sine", dur: 0.55, gain: 0.28 * k, att: 0.05 });
+    pluck(c, t + 0.13, N.C6, { type: "sine", dur: 0.5, gain: 0.2 * k, att: 0.05 });
+  },
   build: (c, t) => { [N.G3, N.C4, N.E4].forEach((f, i) => pluck(c, t + i * 0.25, f, { dur: 0.3, gain: 0.7 })); pluck(c, t + 0.8, N.C5, { dur: 0.5 }); pluck(c, t + 0.8, N.E5, { dur: 0.5, gain: 0.35 }); },
   test: (c, t) => { [N.E5, N.G5, N.A5].forEach((f, i) => pluck(c, t + i * 0.25, f, { type: "sine", dur: 0.18, gain: 0.5 })); pluck(c, t + 0.8, N.C6, { type: "sine", dur: 0.6, gain: 0.45 }); },
   deploy: (c, t) => { sweep(c, t, 300, 2400, 0.8); [N.C4, N.D4, N.E4, N.G4].forEach((f, i) => pluck(c, t + i * 0.2, f, { dur: 0.25, gain: 0.4 })); pluck(c, t + 0.8, N.G4, { dur: 0.7 }); pluck(c, t + 0.8, N.C5, { dur: 0.7, gain: 0.45 }); },
@@ -56,17 +89,18 @@ const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
 };
 
 // Cursor voice: soft airy noise plus a quiet shimmer tone whose level and brightness follow pointer speed.
-let voice: { g: GainNode; bp: BiquadFilterNode; tone: OscillatorNode; tone2: OscillatorNode; src: AudioBufferSourceNode } | null = null, release = 0, killer = 0;
+let voice: { g: GainNode; bp: BiquadFilterNode; tone: OscillatorNode; tone2: OscillatorNode; src: AudioBufferSourceNode; pan: StereoPannerNode | null } | null = null, release = 0, killer = 0;
 function startVoice(c: AudioContext) {
   const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   const src = track(c.createBufferSource()), bp = c.createBiquadFilter(), g = c.createGain(), tone = track(c.createOscillator()), tone2 = track(c.createOscillator()), tg = c.createGain();
   src.buffer = buf; src.loop = true; bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.value = 2200;
-  tone.type = "sine"; tone.frequency.value = N.A5; tone2.type = "sine"; tone2.frequency.value = N.E5 * 2.01; tg.gain.value = 0.06;
+  tone.type = "sine"; tone.frequency.value = N.A5; tone2.type = "sine"; tone2.frequency.value = N.E5 * 2.01; tg.gain.value = 0.05;
   g.gain.value = 0.0001;
-  src.connect(bp); bp.connect(g); tone.connect(tg); tone2.connect(tg); tg.connect(g); g.connect(master!);
+  const pan = c.createStereoPanner ? c.createStereoPanner() : null;
+  src.connect(bp); bp.connect(g); tone.connect(tg); tone2.connect(tg); tg.connect(g); if (pan) { g.connect(pan); pan.connect(master!); } else g.connect(master!);
   src.start(); tone.start(); tone2.start();
-  voice = { g, bp, tone, tone2, src };
+  voice = { g, bp, tone, tone2, src, pan };
 }
 function endVoice() {
   if (!voice) return;
@@ -75,30 +109,34 @@ function endVoice() {
 }
 function fadeVoice() {
   if (!voice || !ctx) return;
-  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.09);
-  clearTimeout(killer); killer = window.setTimeout(endVoice, 700);
+  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22);
+  clearTimeout(killer); killer = window.setTimeout(endVoice, 1600);
 }
 
 export const sfx = {
   get enabled() { return enabled; },
+  // Diagnostic read-out: context state and how many cue notes have been started so far.
+  info() { return { state: ctx?.state ?? "none", enabled, started, queued: pending.length }; },
   // Called from a click, tap or key press: browsers allow audio from then on. Sound stays off until the first one.
-  unlock() { enabled = true; try { ensure(); } catch { /* sound is optional */ } },
+  unlock() { enabled = true; try { const c = ensure(); return c.state === "running" ? Promise.resolve() : c.resume().then(flush).catch(() => {}); } catch { return Promise.resolve(); } },
   play(name: Name, strength = 1) {
     if (!enabled) return;
-    try { const c = ensure(); CUES[name](c, c.currentTime + 0.01, strength); } catch { /* sound is optional and never blocks the page */ }
+    try { whenRunning((c) => CUES[name](c, c.currentTime + 0.01, strength)); } catch { /* sound is optional and never blocks the page */ }
   },
   // Intensity 0..1 follows pointer speed; the voice fades itself shortly after the calls stop.
-  touch(i: number) {
-    if (!enabled || !ctx || ctx.state !== "running") return;
+  touch(i: number, pan = 0) {
+    if (!enabled || !ctx) return;
+    if (ctx.state !== "running") { ctx.resume().catch(() => {}); return; }
     try {
       i = Math.max(0, Math.min(1, i));
       clearTimeout(killer);
       if (!voice) startVoice(ctx);
       const v = voice!, t = ctx.currentTime;
-      v.g.gain.setTargetAtTime(0.05 + i * 0.3, t, 0.05);
-      v.bp.frequency.setTargetAtTime(1500 + i * 2600, t, 0.05);
+      v.g.gain.setTargetAtTime(0.4 + 1.2 * i ** 1.4, t, 0.09);
+      v.bp.frequency.setTargetAtTime(1300 + i * 2800, t, 0.09);
       v.tone.frequency.setTargetAtTime(N.A5 * (1 + i * 0.35), t, 0.08);
-      clearTimeout(release); release = window.setTimeout(fadeVoice, 130);
+      v.pan?.pan.setTargetAtTime(pan, t, 0.06);
+      clearTimeout(release); release = window.setTimeout(fadeVoice, 160);
     } catch { /* ignore */ }
   },
   touchEnd() { clearTimeout(release); fadeVoice(); },
@@ -110,6 +148,7 @@ export const sfx = {
   },
 };
 
-for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (!enabled) sfx.unlock(); else if (ctx && ctx.state !== "running") ctx.resume?.(); }, { capture: true, passive: true });
+// Page-level unlock on the first click, tap or key press anywhere. Runs in the capture phase, before any handler on the page.
+for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchend", "click", "keydown"]) addEventListener(ev, () => { void sfx.unlock(); }, { capture: true, passive: true });
 
 addEventListener("snk:speech", (e) => { speaking = !!(e as CustomEvent).detail; applyLevel(); });
