@@ -195,11 +195,11 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
 
     const travel = (id: number) => new Promise<void>((resolve) => {
       const wide = innerWidth >= 900, dur = wide ? 1300 : 1100, from = centre(commit);
-      fly.style.opacity = "1";
+      fly.style.opacity = "1"; let cued = false;
       const t0 = performance.now();
       const frame = (now: number) => {
         if (id !== token) { resolve(); return; }
-        const t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const t = Math.min(1, (now - t0) / dur); if (!cued && t >= 0.6) { cued = true; sfx.play("handoff"); } const e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
         const to = centre(plSteps[0]), arc = Math.sin(Math.PI * t);
         const x = from.x + (to.x - from.x) * e + (wide ? 0 : arc * 26), y = from.y + (to.y - from.y) * e - (wide ? arc * 46 : 0);
         fly.style.transform = `translate(${x}px, ${y}px)`;
@@ -214,22 +214,24 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
       run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
       sfx.play("start");
       { const t = innerWidth >= 900 ? pl : root, r = t.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); }
-      const beats: [string, string, number][] = [
-        ["research", "Research: review the brief and highlight the key requirement.", 2800],
-        ["planning", "Planning: arrange the tasks and draw the dependencies.", 3000],
-        ["development", "Development: edit the code, review the diff, create the commit.", 3400],
+      const beats: [string, string, number, "scan" | "connect" | "commit"][] = [
+        ["research", "Research: review the brief and highlight the key requirement.", 2800, "scan"],
+        ["planning", "Planning: arrange the tasks and draw the dependencies.", 3000, "connect"],
+        ["development", "Development: edit the code, review the diff, create the commit.", 3400, "commit"],
       ];
       for (let i = 0; i < beats.length; i++) {
         mark(i); phase(beats[i][0]); status.textContent = beats[i][1];
+        // Research follows the start cue; planning and development cues land with their key moment.
+        const cueAt = i === 0 ? 450 : i === 1 ? 1100 : reduced ? 600 : 2400;
+        setTimeout(() => { if (live()) sfx.play(beats[i][3]); }, reduced && i < 2 ? 300 : cueAt);
         await sleep(reduced ? 1400 : beats[i][2]); if (!live()) return;
       }
       mark(3); phase("handoff"); status.textContent = "Handing the commit to the Delivery Pipeline.";
-      sfx.play("handoff");
       if (!reduced) {
         if (plSteps[0].getBoundingClientRect().top > innerHeight * 0.8) plSteps[0].scrollIntoView({ block: "center", behavior: "smooth" });
         await travel(id); if (!live()) return;
         fly.style.opacity = "0"; plSteps[0].classList.add("hf-landed");
-      } else await sleep(900);
+      } else { sfx.play("handoff"); await sleep(900); }
       if (!live()) return;
       phase("pipeline");
       const names = ["Build", "Test", "Deploy", "Observe"];
