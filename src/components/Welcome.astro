@@ -308,10 +308,16 @@ const L3 = splitLine("Kolasani");
   @keyframes nm-glint { from { background-position: 160% 0, 0 0, 0 0; } to { background-position: -60% 0, 0 0, 0 0; } }
   .js-motion .hero--lab .sc-pulse { animation-delay: 1.9s; }
   .js-motion .hero--lab .hero-thread .th-pulse { animation-delay: 2.3s; }
-  .hero--lab .hero-name { touch-action: pan-y; }
+  .hero--lab .hero-name { touch-action: pan-x pan-y pinch-zoom; }
   .hero--lab .hero-name .ch { pointer-events: auto; }
   .hero--lab .hero-name .mask { padding-inline: .12em; margin-inline: -.12em; }
   .hero--lab .nm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+
+  /* Particle mode: the HTML headline stays in the DOM; once the canvas is ready it takes over the visuals. */
+  .hero--lab .nm-canvas { position: absolute; z-index: 2; pointer-events: none; opacity: 0; transition: opacity .35s ease; }
+  .hero--lab .nm-particles .nm-canvas { opacity: 1; }
+  .hero--lab .hero-l2 .hero-meet, .hero--lab .hero-l3 .hero-meet { transition: opacity .35s ease; }
+  .hero--lab .nm-particles .hero-l2 .hero-meet, .hero--lab .nm-particles .hero-l3 .hero-meet { opacity: 0; }
 </style>
 
 <script>
@@ -481,13 +487,14 @@ const L3 = splitLine("Kolasani");
 
     setTimeout(() => {
       name.addEventListener("pointermove", (e) => {
+        if (name.classList.contains("nm-particles")) return;
         if (!Number.isNaN(lx)) { const dx = e.clientX - lx; if (Math.abs(dx) > 0.5) push(e.clientX, e.clientY, dx); }
         lx = e.clientX; ly = e.clientY;
       });
       name.addEventListener("pointerleave", () => { lx = NaN; ly = NaN; });
       name.addEventListener("pointerdown", (e) => {
         lx = e.clientX; ly = e.clientY;
-        if (e.pointerType === "mouse") return;
+        if (name.classList.contains("nm-particles") || e.pointerType === "mouse") return;
         const i = els.indexOf((e.target as HTMLElement).closest(".ch") as HTMLElement);
         if (i < 0) return;
         vel[i] += 11;
@@ -496,5 +503,169 @@ const L3 = splitLine("Kolasani");
         kick();
       });
     }, 2800);
+  }
+</script>
+
+<script>
+  // Particle headline: dots sampled from the real lettering (same font, size and line breaks) form the name.
+  // The pointer pushes nearby dots away and drags them slightly with its motion; springs bring them home.
+  // The loop only runs while dots are moving. Reduced motion, no canvas, or a slow device keeps the glass headline.
+  const nameEl = document.querySelector<HTMLElement>(".hero--lab .hero-name");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (nameEl && !reduce) {
+    const letters = [...nameEl.querySelectorAll<HTMLElement>(".hero-l2 .ch, .hero-l3 .ch")];
+    const canvas = document.createElement("canvas");
+    canvas.className = "nm-canvas"; canvas.setAttribute("aria-hidden", "true");
+    const ctx = canvas.getContext("2d");
+    if (ctx && letters.length) {
+      const coarse = matchMedia("(pointer: coarse)").matches;
+      const PAD = 60;
+      const BUCKETS = 9;
+      let n = 0, px = new Float32Array(0), py = px, vx = px, vy = px, hx = px, hy = px;
+      let bucket = new Uint8Array(0), rad = px;
+      let W = 0, H = 0, dpr = 1, step = 3, running = false, raf = 0, lastMove = 0;
+      let ptr = { x: 0, y: 0, in: false, vx: 0, vy: 0, t: 0 };
+      const palette = ["#4f43dc", "#4438c8", "#382db4", "#2c2299", "#221a85", "#1b1478", "#150f66", "#0f0a55", "#8d7cf2"];
+
+      const build = () => {
+        const nr = nameEl.getBoundingClientRect();
+        W = Math.round(nr.width + PAD * 2); H = Math.round(nr.height + PAD * 2);
+        dpr = Math.min(2, window.devicePixelRatio || 1);
+        canvas.style.left = `${-PAD}px`; canvas.style.top = `${-PAD}px`;
+        canvas.style.width = `${W}px`; canvas.style.height = `${H}px`;
+        canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+        const cs = getComputedStyle(letters[0]);
+        const fs = parseFloat(cs.fontSize);
+        step = fs > 120 ? 3 : 2.2;
+        // Sample the lettering on an offscreen mask at 1x.
+        const off = document.createElement("canvas"); off.width = W; off.height = H;
+        const o = off.getContext("2d", { willReadFrequently: true })!;
+        o.font = `${cs.fontStyle} ${cs.fontWeight} ${fs}px ${cs.fontFamily}`;
+        o.textBaseline = "alphabetic"; o.fillStyle = "#000";
+        const m = o.measureText("H");
+        const asc = m.fontBoundingBoxAscent, desc = m.fontBoundingBoxDescent;
+        let minY = Infinity, maxY = -Infinity;
+        for (const el of letters) {
+          const r = el.getBoundingClientRect();
+          const base = r.top - nr.top + PAD + (r.height - (asc + desc)) / 2 + asc;
+          o.fillText((el.textContent || "").toUpperCase(), r.left - nr.left + PAD, base);
+          minY = Math.min(minY, r.top - nr.top + PAD); maxY = Math.max(maxY, r.bottom - nr.top + PAD);
+        }
+        const data = o.getImageData(0, 0, W, H).data;
+        const on = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && data[((y | 0) * W + (x | 0)) * 4 + 3] > 127;
+        const xs: number[] = [], ys: number[] = [], bs: number[] = [], rs: number[] = [];
+        for (let y = step / 2; y < H; y += step) {
+          for (let x = step / 2; x < W; x += step) {
+            const jx = x + (Math.random() - 0.5) * step * 0.35, jy = y + (Math.random() - 0.5) * step * 0.35;
+            if (!on(jx, jy)) continue;
+            const e = step * 1.1;
+            const edge = !on(jx - e, jy) || !on(jx + e, jy) || !on(jx, jy - e) || !on(jx, jy + e);
+            const t = Math.min(1, Math.max(0, (jy - minY) / (maxY - minY)));
+            const z = Math.random();
+            let b = edge ? BUCKETS - 1 : Math.min(BUCKETS - 2, Math.floor((t * 0.75 + (1 - z) * 0.25) * (BUCKETS - 1)));
+            xs.push(jx); ys.push(jy); bs.push(b);
+            const base = step > 2.5 ? 1.5 : 1.05;
+            rs.push(base * (edge ? 0.9 : 0.85 + z * 0.35));
+          }
+        }
+        n = xs.length;
+        px = Float32Array.from(xs); py = Float32Array.from(ys); hx = Float32Array.from(xs); hy = Float32Array.from(ys);
+        vx = new Float32Array(n); vy = new Float32Array(n); bucket = Uint8Array.from(bs); rad = Float32Array.from(rs);
+      };
+
+      const draw = () => {
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = "rgba(27,20,120,.16)";
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) { ctx.moveTo(px[i] + 1.6 + rad[i], py[i] + 2.2); ctx.arc(px[i] + 1.6, py[i] + 2.2, rad[i], 0, 6.2832); }
+        ctx.fill();
+        for (let b = 0; b < BUCKETS; b++) {
+          ctx.fillStyle = palette[b]; ctx.beginPath();
+          for (let i = 0; i < n; i++) if (bucket[i] === b) { ctx.moveTo(px[i] + rad[i], py[i]); ctx.arc(px[i], py[i], rad[i], 0, 6.2832); }
+          ctx.fill();
+        }
+      };
+
+      const frame = (once = false) => {
+        const now = performance.now();
+        ptr.vx *= 0.86; ptr.vy *= 0.86;
+        const sp = Math.hypot(ptr.vx, ptr.vy);
+        const R = (coarse ? 55 : 82) + Math.min(sp, 40) * 2.4, R2 = R * R;
+        const strength = 2.6 + Math.min(sp, 40) * 0.28;
+        const active = ptr.in;
+        let maxV = 0, maxD = 0;
+        for (let i = 0; i < n; i++) {
+          if (active) {
+            const dx = px[i] - ptr.x, dy = py[i] - ptr.y, d2 = dx * dx + dy * dy;
+            if (d2 < R2) {
+              const d = Math.sqrt(d2) || 0.01, t = 1 - d / R, w = t * t;
+              vx[i] += (dx / d) * w * strength + ptr.vx * w * 0.2;
+              vy[i] += (dy / d) * w * strength + ptr.vy * w * 0.2;
+            }
+          }
+          vx[i] = (vx[i] + (hx[i] - px[i]) * 0.05) * 0.86;
+          vy[i] = (vy[i] + (hy[i] - py[i]) * 0.05) * 0.86;
+          const ddx = px[i] - hx[i], ddy = py[i] - hy[i];
+          const ox = px[i] + vx[i], oy = py[i] + vy[i];
+          // Bound the displacement so no dot strays far from its letter.
+          const ex = ox - hx[i], ey = oy - hy[i], e = Math.hypot(ex, ey);
+          if (e > 170) { px[i] = hx[i] + (ex / e) * 170; py[i] = hy[i] + (ey / e) * 170; } else { px[i] = ox; py[i] = oy; }
+          maxV = Math.max(maxV, Math.abs(vx[i]) + Math.abs(vy[i])); maxD = Math.max(maxD, Math.abs(ddx) + Math.abs(ddy));
+        }
+        draw();
+        const idle = now - lastMove > 500;
+        if (maxV < 0.04 && (idle || !active) && (maxD < 0.3 || active)) {
+          if (!active) { px.set(hx); py.set(hy); vx.fill(0); vy.fill(0); draw(); }
+          running = false; raf = 0; return;
+        }
+        if (!once) raf = requestAnimationFrame(tick);
+      };
+      const tick = () => frame();
+      const wake = () => { lastMove = performance.now(); if (!running) { running = true; raf = requestAnimationFrame(tick); } };
+
+      const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+      let pt = 0, startX = 0, startY = 0, startT = 0;
+      const attach = () => {
+        nameEl.addEventListener("pointermove", (e) => {
+          if (e.pointerType !== "mouse") return;
+          const p = local(e), now = performance.now(), dt = Math.max(1, now - pt) / 16.7;
+          if (ptr.in) { ptr.vx = ptr.vx * 0.4 + ((p.x - ptr.x) / dt) * 0.6; ptr.vy = ptr.vy * 0.4 + ((p.y - ptr.y) / dt) * 0.6; }
+          ptr.x = p.x; ptr.y = p.y; ptr.in = true; pt = now; wake();
+        });
+        nameEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { ptr.in = false; wake(); } });
+        nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
+        nameEl.addEventListener("pointerup", (e) => {
+          if (e.pointerType === "mouse" || !coarse) return;
+          if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10 || performance.now() - startT > 400) return;
+          const p = local(e);
+          for (let i = 0; i < n; i++) {
+            const dx = px[i] - p.x, dy = py[i] - p.y, d = Math.hypot(dx, dy);
+            if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; }
+          }
+          wake();
+        });
+      };
+
+      const start = async () => {
+        await document.fonts.ready;
+        await new Promise((r) => setTimeout(r, Math.max(0, 2700 - performance.now())));
+        build();
+        if (n < 200) return;
+        // Smoothness gate: time a few simulated frames before committing to particle mode.
+        const t0 = performance.now(); ptr = { x: W / 2, y: H / 2, in: true, vx: 20, vy: 0, t: 0 };
+        for (let k = 0; k < 6; k++) { ptr.vx = 20; tickOnce(); }
+        const avg = (performance.now() - t0) / 6;
+        ptr.in = false; px.set(hx); py.set(hy); vx.fill(0); vy.fill(0);
+        if (avg > (coarse ? 11 : 14)) return;
+        nameEl.append(canvas); draw();
+        attach();
+        requestAnimationFrame(() => nameEl.classList.add("nm-particles"));
+        let rt = 0, lw = innerWidth;
+        addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(() => { if (innerWidth !== lw) { lw = innerWidth; build(); draw(); } }, 200); });
+      };
+      const tickOnce = () => frame(true);
+      start();
+    }
   }
 </script>
