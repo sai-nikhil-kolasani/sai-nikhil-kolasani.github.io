@@ -638,7 +638,7 @@ const L3 = splitLine("Kolasani");
           ptr.x = p.x; ptr.y = p.y; ptr.in = true; pt = now; wake();
         });
         nameEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { ptr.in = false; sfx.touchEnd(); wake(); } });
-        nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
+        nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") sfx.play("shimmer", 0.9); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
         nameEl.addEventListener("pointerup", (e) => {
           if (e.pointerType === "mouse" || !coarse) return;
           if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10 || performance.now() - startT > 400) return;

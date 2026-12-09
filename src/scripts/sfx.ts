@@ -23,6 +23,13 @@ function ensure() {
   return ctx;
 }
 
+// Runs fn once the context is really running. A context made inside a gesture may still be resuming.
+function whenRunning(fn: (c: AudioContext) => void) {
+  const c = ensure();
+  if (c.state === "running") fn(c);
+  else c.resume().then(() => { if (enabled && c.state === "running") fn(c); }).catch(() => {});
+}
+
 function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number } = {}) {
   const osc = track(c.createOscillator()), g = c.createGain(), dur = o.dur ?? 0.35;
   osc.type = o.type ?? "triangle"; osc.frequency.setValueAtTime(f, t);
@@ -62,7 +69,7 @@ function startVoice(c: AudioContext) {
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
   const src = track(c.createBufferSource()), bp = c.createBiquadFilter(), g = c.createGain(), tone = track(c.createOscillator()), tone2 = track(c.createOscillator()), tg = c.createGain();
   src.buffer = buf; src.loop = true; bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.value = 2200;
-  tone.type = "sine"; tone.frequency.value = N.A5; tone2.type = "sine"; tone2.frequency.value = N.E5 * 2.01; tg.gain.value = 0.06;
+  tone.type = "sine"; tone.frequency.value = N.A5; tone2.type = "sine"; tone2.frequency.value = N.E5 * 2.01; tg.gain.value = 0.05;
   g.gain.value = 0.0001;
   src.connect(bp); bp.connect(g); tone.connect(tg); tone2.connect(tg); tg.connect(g); g.connect(master!);
   src.start(); tone.start(); tone2.start();
@@ -82,10 +89,10 @@ function fadeVoice() {
 export const sfx = {
   get enabled() { return enabled; },
   // Called from a click, tap or key press: browsers allow audio from then on. Sound stays off until the first one.
-  unlock() { enabled = true; try { ensure(); } catch { /* sound is optional */ } },
+  unlock() { enabled = true; try { return ensure().resume().catch(() => {}); } catch { return Promise.resolve(); } },
   play(name: Name, strength = 1) {
     if (!enabled) return;
-    try { const c = ensure(); CUES[name](c, c.currentTime + 0.01, strength); } catch { /* sound is optional and never blocks the page */ }
+    try { whenRunning((c) => CUES[name](c, c.currentTime + 0.01, strength)); } catch { /* sound is optional and never blocks the page */ }
   },
   // Intensity 0..1 follows pointer speed; the voice fades itself shortly after the calls stop.
   touch(i: number) {
@@ -95,7 +102,7 @@ export const sfx = {
       clearTimeout(killer);
       if (!voice) startVoice(ctx);
       const v = voice!, t = ctx.currentTime;
-      v.g.gain.setTargetAtTime(0.05 + i * 0.3, t, 0.05);
+      v.g.gain.setTargetAtTime(0.3 + i * 0.75, t, 0.05);
       v.bp.frequency.setTargetAtTime(1500 + i * 2600, t, 0.05);
       v.tone.frequency.setTargetAtTime(N.A5 * (1 + i * 0.35), t, 0.08);
       clearTimeout(release); release = window.setTimeout(fadeVoice, 130);
@@ -110,6 +117,7 @@ export const sfx = {
   },
 };
 
-for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (!enabled) sfx.unlock(); else if (ctx && ctx.state !== "running") ctx.resume?.(); }, { capture: true, passive: true });
+// Page-level unlock on the first click, tap or key press anywhere. Runs in the capture phase, before any handler on the page.
+for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(ev, () => { void sfx.unlock(); }, { capture: true, passive: true });
 
 addEventListener("snk:speech", (e) => { speaking = !!(e as CustomEvent).detail; applyLevel(); });
