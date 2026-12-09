@@ -308,7 +308,7 @@ const L3 = splitLine("Kolasani");
   @keyframes nm-glint { from { background-position: 160% 0, 0 0, 0 0; } to { background-position: -60% 0, 0 0, 0 0; } }
   .js-motion .hero--lab .sc-pulse { animation-delay: 1.9s; }
   .js-motion .hero--lab .hero-thread .th-pulse { animation-delay: 2.3s; }
-  .hero--lab .hero-name { touch-action: pan-x pan-y pinch-zoom; }
+  .hero--lab .hero-name { touch-action: pan-x pan-y pinch-zoom; pointer-events: auto; }
   .hero--lab .hero-name .ch { pointer-events: auto; }
   .hero--lab .hero-name .mask { padding-inline: .12em; margin-inline: -.12em; }
   .hero--lab .nm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
@@ -513,6 +513,17 @@ const L3 = splitLine("Kolasani");
   // The loop only runs while dots are moving. Reduced motion, no canvas, or a slow device keeps the glass headline.
   const nameEl = document.querySelector<HTMLElement>(".hero--lab .hero-name");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let startX = 0, startY = 0, startT = 0, lastNameCue = -1e9;
+  // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
+  const nameCue = () => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; sfx.play("shimmer", 0.9); };
+  // Bound at script start on the wrapper that exists from first paint, so the first click or tap
+  // plays its cue whether the letters are still glass or already particles.
+  nameEl?.addEventListener("click", () => nameCue());
+  nameEl?.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") nameCue(); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
+  nameEl?.addEventListener("pointerup", (e) => {
+    if (e.pointerType === "mouse") return;
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) <= 10 && performance.now() - startT <= 400) nameCue();
+  });
   if (nameEl && !reduce) {
     const letters = [...nameEl.querySelectorAll<HTMLElement>(".hero-l2 .ch, .hero-l3 .ch")];
     const canvas = document.createElement("canvas");
@@ -530,12 +541,8 @@ const L3 = splitLine("Kolasani");
       let ptr = { x: 0, y: 0, in: false, vx: 0, vy: 0, t: 0 };
       // A shallow 3D volume drawn back to front: 0 back wall, 1-2 dark indigo sides, 3-8 the lit front face
       // (lighter at the top, deeper below), 9 a violet edge light. The lilac glow near the pointer is drawn separately.
-      // Local preview variant: add ?palette=teal to the URL. Indigo stays the default.
-      const teal = new URLSearchParams(location.search).get("palette") === "teal";
-      const palette = teal
-        ? ["#041f22", "#062d30", "#062d30", "#0d5650", "#0b4d48", "#0a4642", "#094340", "#083f3c", "#083f3c", "#14776c"]
-        : ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
-      const hot = teal ? "139,232,198" : "214,196,255";
+      const palette = ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
+      const hot = "214,196,255";
       let heat = new Float32Array(0);
 
       const build = () => {
@@ -672,9 +679,7 @@ const L3 = splitLine("Kolasani");
       const wake = () => { lastMove = performance.now(); if (!running) { running = true; raf = requestAnimationFrame(tick); } };
 
       const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-      let pt = 0, startX = 0, startY = 0, startT = 0, lastNameCue = 0;
-      // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
-      const nameCue = () => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; sfx.play("shimmer", 0.9); };
+      let pt = 0;
       const attach = () => {
         nameEl.addEventListener("pointermove", (e) => {
           if (e.pointerType !== "mouse") return;
@@ -683,8 +688,6 @@ const L3 = splitLine("Kolasani");
           ptr.x = p.x; ptr.y = p.y; ptr.in = true; pt = now; wake();
         });
         nameEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { ptr.in = false; sfx.touchEnd(); wake(); } });
-        nameEl.addEventListener("click", () => nameCue());
-        nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") nameCue(); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
         nameEl.addEventListener("pointerup", (e) => {
           if (e.pointerType === "mouse" || !coarse) return;
           if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10 || performance.now() - startT > 400) return;
