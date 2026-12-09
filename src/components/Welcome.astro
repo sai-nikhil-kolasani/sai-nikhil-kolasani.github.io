@@ -15,6 +15,22 @@ const L3 = splitLine("Kolasani");
 <script is:inline>document.documentElement.classList.add("js-motion")</script>
 <style is:inline set:html={`@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(${withBase("/fonts/instrument-serif-normal.woff2")}) format("woff2")}@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(${withBase("/fonts/instrument-serif-italic.woff2")}) format("woff2")}`} />
 <section class:list={["hero", variant === "lab" && "hero--lab"]} aria-labelledby="hero-h">
+  {variant === "lab" && (
+    <svg class="nm-defs" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        {[1, 2].map((n) => (
+          <filter id={`nm-rip-${n}`} x="-4%" y="-14%" width="108%" height="128%" color-interpolation-filters="sRGB">
+            <feTurbulence type="fractalNoise" baseFrequency="0.006 0.022" numOctaves="1" seed={n * 7} result="n">
+              <animate attributeName="baseFrequency" values="0.006 0.022;0.011 0.03;0.006 0.022" dur="1s" begin="indefinite" id={`nm-turb-${n}`} />
+            </feTurbulence>
+            <feDisplacementMap in="SourceGraphic" in2="n" scale="0" xChannelSelector="R" yChannelSelector="G">
+              <animate attributeName="scale" values="0;30;-16;9;-3;0" keyTimes="0;.25;.5;.7;.88;1" dur="1s" begin="indefinite" id={`nm-disp-${n}`} />
+            </feDisplacementMap>
+          </filter>
+        ))}
+      </defs>
+    </svg>
+  )}
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-intro">
@@ -272,6 +288,27 @@ const L3 = splitLine("Kolasani");
   @media (prefers-reduced-motion: reduce) {
     .hero--lab .hero-name .hero-meet, .hero--lab .hero-name .ch, .hero--lab .hero-portrait, .hero--lab .hero-scene *, .hero--lab .hero-thread * { animation: none !important; transition: none !important; }
   }
+
+  /* Deep indigo glass: violet light inside the letters plus a thin edge highlight, visible once settled. */
+  .hero--lab .hero-l2 .hero-meet, .hero--lab .hero-l3 .hero-meet { filter: drop-shadow(0 .02em .025em rgba(27,20,120,.22)); }
+  @supports (background-clip: text) or (-webkit-background-clip: text) {
+    .hero--lab .hero-name .ch {
+      color: transparent; -webkit-text-fill-color: transparent;
+      background-image:
+        linear-gradient(100deg, transparent 42%, rgba(226,219,255,.95) 50%, transparent 58%),
+        radial-gradient(70% 38% at 50% 30%, rgba(168,148,255,.78), rgba(168,148,255,0) 72%),
+        linear-gradient(172deg, #3a2fc0 0%, #1b1478 34%, #0f0a55 66%, #2a1fa0 100%);
+      background-size: 260% 100%, 100% 100%, 100% 100%; background-position: 160% 0, 0 0, 0 0; background-repeat: no-repeat;
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-stroke: .6px rgba(196,184,255,.55);
+    }
+    .js-motion .hero--lab .hero-name .ch { animation: nm-flex .95s cubic-bezier(.3,.7,.2,1) calc(.1s + var(--g) * .05s) backwards, nm-glint .9s ease-in-out calc(.95s + var(--g) * .07s) backwards; }
+  }
+  @media (max-width: 899px) { .hero--lab .hero-name .ch { -webkit-text-stroke-width: .25px; background-image: linear-gradient(100deg, transparent 42%, rgba(226,219,255,.95) 50%, transparent 58%), radial-gradient(70% 34% at 50% 28%, rgba(150,130,245,.55), rgba(150,130,245,0) 70%), linear-gradient(172deg, #2e24ad 0%, #1b1478 36%, #0f0a55 70%, #20188f 100%); } .hero--lab .hero-l2 .hero-meet, .hero--lab .hero-l3 .hero-meet { filter: none; } }
+  @keyframes nm-glint { from { background-position: 160% 0, 0 0, 0 0; } to { background-position: -60% 0, 0 0, 0 0; } }
+  .js-motion .hero--lab .sc-pulse { animation-delay: 1.9s; }
+  .js-motion .hero--lab .hero-thread .th-pulse { animation-delay: 2.3s; }
+  .hero--lab .nm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 </style>
 
 <script>
@@ -360,4 +397,21 @@ const L3 = splitLine("Kolasani");
     document.addEventListener("astro:before-swap", stopAudio, { once: true });
   }
   document.addEventListener("astro:page-load", init);
+</script>
+
+<script>
+  // One short liquid ripple through the lettering, SAI NIKHIL first, then KOLASANI. Filters are removed afterwards so the type settles crisp.
+  const lines = [".hero-l2 .hero-meet", ".hero-l3 .hero-meet"].map((q) => document.querySelector<HTMLElement>(`.hero--lab ${q}`));
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!still && lines.every(Boolean)) {
+    const shadow = "drop-shadow(0 .02em .025em rgba(27,20,120,.22))";
+    lines.forEach((el, i) => {
+      const n = i + 1;
+      setTimeout(() => {
+        el!.style.filter = `url(#nm-rip-${n}) ${shadow}`;
+        for (const id of [`nm-turb-${n}`, `nm-disp-${n}`]) (document.getElementById(id) as unknown as SVGAnimationElement | null)?.beginElement?.();
+        setTimeout(() => { el!.style.filter = ""; }, 1050);
+      }, 1000 + i * 320);
+    });
+  }
 </script>
