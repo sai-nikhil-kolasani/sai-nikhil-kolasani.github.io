@@ -249,6 +249,7 @@ const L3 = splitLine("Kolasani");
   @keyframes nm-rise-fade { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   /* Scene: sparse perspective floor grid and a small commit network on the right. */
   .home-open.home-open--lab { background: #F5F1E8; }
+  :global([data-palette="champagne"]) .home-open.home-open--lab { background: #F7F2E8; }
   .home-open--lab::before { content: ""; position: absolute; top: 8rem; right: 0; width: 82%; height: 34rem; pointer-events: none; z-index: 0;
     background: linear-gradient(rgba(27,20,120,.34) 2px, transparent 2px) 0 0 / 100% 5rem, linear-gradient(90deg, rgba(27,20,120,.34) 2px, transparent 2px) 0 0 / 5rem 100%;
     transform: perspective(520px) rotateX(58deg); transform-origin: 50% 100%; -webkit-mask-image: linear-gradient(to top, #000 0%, transparent 78%), linear-gradient(to right, transparent, #000 45%); -webkit-mask-composite: source-in; mask-image: linear-gradient(to top, #000 0%, transparent 78%), linear-gradient(to right, transparent, #000 45%); mask-composite: intersect; opacity: .8; }
@@ -515,14 +516,37 @@ const L3 = splitLine("Kolasani");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let startX = 0, startY = 0, startT = 0, lastNameCue = -1e9;
   // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
-  const nameCue = () => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; sfx.play("shimmer", 0.9); };
+  const q = new URLSearchParams(location.search);
+  const diag = q.get("audio") === "diagnostic";
+  let diagBox: HTMLElement | null = null;
+  if (diag) {
+    diagBox = document.createElement("pre");
+    diagBox.setAttribute("aria-live", "polite");
+    diagBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;margin:0;padding:8px 10px;max-width:calc(100vw - 16px);font:12px/1.45 ui-monospace,monospace;color:#fff;background:rgba(12,16,24,.92);border-radius:8px;pointer-events:none;white-space:pre-wrap";
+    diagBox.textContent = "AUDIO DIAGNOSTIC (temporary)\nclick the name: it plays the workflow Run cue\nname click received: no\naudio resumed: no\ncue started: no";
+    document.body.append(diagBox);
+  }
+  const report = (via: string, before: number, t0: number) => {
+    if (!diagBox) return;
+    let startedAt = -1, resumedAt = -1;
+    const show = () => {
+      const i = sfx.info(), now = Math.round(performance.now() - t0);
+      if (resumedAt < 0 && i.state === "running") resumedAt = now;
+      if (startedAt < 0 && i.started > before) startedAt = now;
+      diagBox!.textContent = `AUDIO DIAGNOSTIC (temporary)\nname click received: yes (${via}, ${nameEl?.classList.contains("nm-particles") ? "particle canvas" : "glass letters"})\naudio resumed: ${resumedAt >= 0 ? "yes, " + resumedAt + " ms after click" : "not yet"} (context ${i.state})\ncue started: ${startedAt >= 0 ? "yes, " + startedAt + " ms after click" : "not yet"} (queued ${i.queued})`;
+    };
+    show();
+    for (let ms = 50; ms <= 2000; ms += 50) setTimeout(show, ms);
+  };
+  // ?audio=diagnostic plays the workflow-start cue itself, so it can be compared with the Run the workflow click.
+  const nameCue = (via = "gesture") => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; const before = sfx.info().started; sfx.play(diag ? "start" : "shimmer", 0.9); report(via, before, t); };
   // Bound at script start on the wrapper that exists from first paint, so the first click or tap
   // plays its cue whether the letters are still glass or already particles.
-  nameEl?.addEventListener("click", () => nameCue());
-  nameEl?.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") nameCue(); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
+  nameEl?.addEventListener("click", () => nameCue("click"));
+  nameEl?.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") nameCue("mouse down"); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
   nameEl?.addEventListener("pointerup", (e) => {
     if (e.pointerType === "mouse") return;
-    if (Math.hypot(e.clientX - startX, e.clientY - startY) <= 10 && performance.now() - startT <= 400) nameCue();
+    if (Math.hypot(e.clientX - startX, e.clientY - startY) <= 10 && performance.now() - startT <= 400) nameCue("tap");
   });
   if (nameEl && !reduce) {
     const letters = [...nameEl.querySelectorAll<HTMLElement>(".hero-l2 .ch, .hero-l3 .ch")];
@@ -541,8 +565,13 @@ const L3 = splitLine("Kolasani");
       let ptr = { x: 0, y: 0, in: false, vx: 0, vy: 0, t: 0 };
       // A shallow 3D volume drawn back to front: 0 back wall, 1-2 dark indigo sides, 3-8 the lit front face
       // (lighter at the top, deeper below), 9 a violet edge light. The lilac glow near the pointer is drawn separately.
-      const palette = ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
-      const hot = "214,196,255";
+      // ?palette=champagne is a local preview variant; indigo stays the default.
+      const champagne = new URLSearchParams(location.search).get("palette") === "champagne";
+      if (champagne) document.documentElement.dataset.palette = "champagne";
+      const palette = champagne
+        ? ["#0a0618", "#120c29", "#120c29", "#33217a", "#2f1f70", "#2b1c68", "#271a5c", "#24164f", "#24164f", "#3e2c86"]
+        : ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
+      const hot = champagne ? "243,214,160" : "214,196,255";
       let heat = new Float32Array(0);
 
       const build = () => {
@@ -696,7 +725,7 @@ const L3 = splitLine("Kolasani");
             const dx = px[i] - p.x, dy = py[i] - p.y, d = Math.hypot(dx, dy);
             if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; vz[i] += rz[i] * w * 2.2; heat[i] = Math.max(heat[i], w / 6.5); }
           }
-          wake(); nameCue();
+          wake(); nameCue("tap");
         });
       };
 
