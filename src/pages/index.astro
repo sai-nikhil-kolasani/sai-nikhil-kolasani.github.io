@@ -1,7 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Welcome from "../components/Welcome.astro";
-import EarthStage from "../components/EarthStage.astro";
+import ControlRoom from "../components/ControlRoom.astro";
 import EngineeringMap from "../components/EngineeringMap.astro";
 import { withBase } from "../lib";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
@@ -9,8 +9,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
   <div class="home-open">
-    <Welcome />
-    <EarthStage />
+    <Welcome><ControlRoom /></Welcome>
   </div>
 
   <div class="e2w" data-e2w>
@@ -20,7 +19,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
     <section class="section e2w-work" aria-labelledby="work-h">
       <div class="wrap">
         <header class="e2w-head" data-io>
-          <p class="sec-no sec-no-dark">04 · Discover my career</p>
+          <p class="sec-no sec-no-dark">03 · Discover my career</p>
           <h2 id="work-h" class="e2w-title"><span class="mask"><span data-rise>One journey,</span></span> <span class="mask"><span data-rise style="--d:.12s">role by role</span></span></h2>
         </header>
         <div class="jp" data-reveal>
@@ -38,7 +37,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
           <p class="mt-5 font-semibold"><a class="jp-link" href={withBase("/projects/#experience")}>Explore my journey →</a></p>
         </div>
 
-        <p class="sec-no sec-no-gap">05 · Two featured projects</p>
+        <p class="sec-no sec-no-gap">04 · Two featured projects</p>
         <h2 class="e2w-title e2w-title-light" data-reveal>Built, shipped, and documented</h2>
         <ul class="case-previews">
           <li>
@@ -139,7 +138,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
       const W = rr.width, x0 = W * 0.5, ex = Math.max(dot.x - rr.left, 8), ey = dot.y - rr.top;
       const eng = root.querySelector<HTMLElement>(".em")?.getBoundingClientRect(), wk = root.querySelector<HTMLElement>(".e2w-work")?.getBoundingClientRect();
       if (wk) root.style.setProperty("--dark", `${Math.round(wk.top - rr.top + 56)}px`);
-      // Leaves the globe, swings through the right margin beside the engineering map, crosses to the left margin, then enters the first career node.
+      // Leaves the control room, swings through the right margin beside the engineering map, crosses to the left margin, then enters the first career node.
       const side = W - (W > 760 ? 18 : 7), left = W > 760 ? 18 : 7, y1 = eng ? eng.top - rr.top + eng.height * 0.35 : ey * 0.3, yb = eng ? eng.bottom - rr.top - 100 : ey * 0.5, y2 = yb + 80;
       const lead = W > 760 ? `C ${x0} ${y1 * 0.3}, ${side} ${y1 * 0.4}, ${side} ${y1}` : `C ${x0} 40, ${side} 30, ${side} 110 L ${side} ${y1}`;
       const d = `M ${x0} 0 ${lead} L ${side} ${yb} C ${side} ${yb + 50}, ${left} ${yb + 30}, ${left} ${y2} S ${ex} ${ey * 0.97}, ${ex} ${ey}`;

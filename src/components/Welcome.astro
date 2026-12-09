@@ -24,6 +24,7 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
         <div class="hero-btns">
           <button type="button" class="btn hero-play" data-play>Play welcome</button>
           <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide me</button>
+          <a class="btn hero-work" href={withBase("/projects/")}>View Work</a>
           <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
         </div>
       </div>
@@ -60,6 +61,7 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
         </div>
       </section>
     </div>
+    <div class="hero-stage"><slot /></div>
   </div>
   <script type="application/json" id="welcome-data" set:html={JSON.stringify({ text: WELCOME_TEXT, audio: WELCOME_AUDIO, chapters: CHAPTERS.map((c) => ({ label: c.label, href: c.href, guide: c.guide, audio: c.audio })) })} />
 </section>
@@ -68,7 +70,13 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
   .hero { position: relative; overflow: visible; background: transparent; color: #F5F1E8; z-index: 3; }
   .hero-bg { display: none; }
   .hero-grid { position: relative; display: grid; gap: 1rem; padding-top: 2.2rem; padding-bottom: 2.5rem; }
-  @media (min-width: 900px) { .hero-grid { padding-top: 3.2rem; padding-bottom: 2rem; min-height: 32rem; align-content: start; } .hero-copy { max-width: 36rem; } }
+  .hero-stage { min-width: 0; }
+  @media (min-width: 900px) {
+    .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: 2.5rem; padding-top: 3.2rem; padding-bottom: 3rem; align-content: start; align-items: start; }
+    .hero-grid > :not(.hero-stage) { grid-column: 1; }
+    .hero-stage { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
+    .hero-copy { max-width: 36rem; }
+  }
   .hero-no { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #76E2C2; }
   .mask { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
   @media (max-width: 899px) { .hero-title .hero-l1, .hero-title .hero-l2 { display: inline-block; vertical-align: top; margin-right: .22em; } }
@@ -84,6 +92,8 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
   .hero .btn { background: #76E2C2; border-color: #76E2C2; color: #0C1018; min-height: 44px; cursor: pointer; }
   .hero .btn:hover { background: #B8AAFF; border-color: #B8AAFF; }
   .hero .btn-light { min-height: 44px; cursor: pointer; border-color: #B8AAFF; color: #F5F1E8; }
+  .hero .hero-work { text-decoration: none; display: inline-flex; align-items: center; background: transparent; color: #F5F1E8; border-color: #76E2C2; }
+  .hero .hero-work:hover { background: #76E2C2; color: #0C1018; }
   .hero-ach { color: #B8AAFF; font-size: .9rem; display: inline-flex; min-height: 44px; align-items: center; }
   .hero :focus-visible, .moon-stage :focus-visible { outline-color: #76E2C2; }
   .welcome, .guide { margin-top: 1.25rem; border: 1px solid #2a3957; background: rgba(24,34,53,.85); border-radius: .9rem; padding: 1rem 1.1rem; max-width: 36rem; }

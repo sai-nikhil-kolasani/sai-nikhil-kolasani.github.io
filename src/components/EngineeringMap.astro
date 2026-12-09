@@ -37,7 +37,7 @@ const areas = [
 <section class="em" id="engineering" aria-labelledby="em-h" data-em>
   <div class="wrap">
     <header class="em-head" data-io>
-      <p class="sec-no sec-no-dark">03 · Engineering map</p>
+      <p class="sec-no sec-no-dark">02 · Engineering map</p>
       <h2 id="em-h" class="e2w-title em-title"><span class="mask"><span data-rise>How my engineering</span></span> <span class="mask"><span data-rise style="--d:.12s">work connects</span></span></h2>
       <p class="em-lede">A portfolio overview of my engineering skills. Select an area to see how it connects to the others, with a real example from my work.</p>
     </header>
@@ -377,6 +377,7 @@ const areas = [
     nextBtn.addEventListener("click", () => { if (stage === STAGES.length - 1) finish(); else { stage++; loadStage(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); } });
     $$("[data-g-exit]").forEach((b) => b.addEventListener("click", exit));
     g("[data-g-again]").addEventListener("click", begin);
+    document.addEventListener("em:try", () => { if (mode === "explore") begin(); });
 
     new ResizeObserver(layout).observe(map);
     document.fonts?.ready.then(layout);
