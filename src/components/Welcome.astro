@@ -8,10 +8,11 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
 <section class="hero" aria-labelledby="hero-h">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
-    <p class="hero-no" aria-hidden="true">01 · Meet SNK</p>
-    <h1 id="hero-h" class="hero-title">
-      <span class="mask"><span class="hero-meet">Meet SNK</span></span>
-      <span class="mask hero-name-mask"><span class="hero-name">{DISPLAY_NAME}</span></span>
+    <p class="hero-no" aria-hidden="true">01 · Introduction</p>
+    <h1 id="hero-h" class="hero-title" aria-label={`Meet ${DISPLAY_NAME}`}>
+      <span class="mask hero-l1" aria-hidden="true"><span class="hero-meet">Meet Sai</span></span>
+      <span class="mask hero-l2" aria-hidden="true"><span class="hero-meet hero-meet-1">Nikhil</span></span>
+      <span class="mask hero-l3" aria-hidden="true"><span class="hero-meet hero-meet-2">Kolasani</span></span>
     </h1>
     <div class="hero-copy">
       <p class="hero-role">{POSITIONING}</p>
@@ -67,16 +68,17 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
   .hero { position: relative; overflow: visible; background: transparent; color: #F5F1E8; z-index: 3; }
   .hero-bg { display: none; }
   .hero-grid { position: relative; display: grid; gap: 1rem; padding-top: 2.2rem; padding-bottom: 2.5rem; }
-  @media (min-width: 900px) { .hero-grid { padding-top: 3.2rem; padding-bottom: 0; min-height: 32rem; align-content: start; } .hero-copy { max-width: 36rem; } }
+  @media (min-width: 900px) { .hero-grid { padding-top: 3.2rem; padding-bottom: 2rem; min-height: 32rem; align-content: start; } .hero-copy { max-width: 36rem; } }
   .hero-no { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #76E2C2; }
   .mask { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+  @media (max-width: 899px) { .hero-title .hero-l1, .hero-title .hero-l2 { display: inline-block; vertical-align: top; margin-right: .22em; } }
   .hero-title { margin: 0; color: #F5F1E8; pointer-events: none; position: relative; z-index: 0; }
-  .hero-meet { display: block; white-space: nowrap; font-size: clamp(3.4rem, 17vw, 11.5rem); font-weight: 800; letter-spacing: -.045em; line-height: .92; background: linear-gradient(95deg, #F5F1E8 25%, #B8AAFF 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-meet { display: block; white-space: nowrap; font-size: clamp(2.3rem, 10.6vw, 6rem); font-weight: 800; letter-spacing: -.04em; line-height: .98; background: linear-gradient(95deg, #F5F1E8 25%, #B8AAFF 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
   .hero-name { display: block; font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 600; margin-top: .5rem; color: #F5F1E8; }
   .hero-portrait { margin: 0; flex: none; }
   .hero-portrait img { display: block; width: 5.5rem; height: 5.5rem; object-fit: cover; object-position: 50% 50%; border-radius: 50%; border: 2px solid rgba(184,170,255,.6); box-shadow: 0 0 0 5px rgba(184,170,255,.14), 0 14px 40px rgba(0,0,0,.5); animation: hero-reveal .6s cubic-bezier(.2,.7,.2,1) .5s both; }
   @media (min-width: 900px) { .hero-portrait img { width: 7rem; height: 7rem; } }
-  .hero-role { margin: 0; font-size: 1.15rem; font-weight: 600; color: #76E2C2; max-width: 30rem; }
+  .hero-role { margin: .9rem 0 0; font-size: 1.15rem; font-weight: 600; color: #76E2C2; max-width: 30rem; }
   .hero-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }
   .hero-btns { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; }
   .hero .btn { background: #76E2C2; border-color: #76E2C2; color: #0C1018; min-height: 44px; cursor: pointer; }
@@ -106,7 +108,7 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
   @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
   .hero-meet, .hero-name { animation: line-up .95s cubic-bezier(.2,.8,.2,1) both; }
   .hero-meet { animation-delay: .1s; }
-  .hero-name { animation-delay: .38s; }
+  .hero-meet-1 { animation-delay: .18s; } .hero-meet-2 { animation-delay: .26s; }
   .hero-no, .hero-role, .hero-actions { animation: fade-up .8s cubic-bezier(.2,.7,.2,1) both; }
   .hero-no { animation-delay: 0s; } .hero-role { animation-delay: .6s; } .hero-actions { animation-delay: .78s; }
   @media (prefers-reduced-motion: reduce) { .hero-portrait img, .hero-meet, .hero-name, .hero-no, .hero-role, .hero-actions { animation: none; } }

@@ -43,9 +43,12 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
           <canvas data-canvas role="img" aria-label="Illustrated career journey: a character studies in India, rides a motorcycle to Synchrony, flies to the United States, studies and works in Wichita, then travels by bus, sedan and SUV through Scholar IT Solutions, Disney Cruise Line and CEI. The route is illustrative."></canvas>
           <div class="jr-hot" data-hot></div>
           <p class="jr-tip" data-tip role="status" hidden></p>
+          <div class="jr-sk" data-sk aria-hidden="true"><svg data-sk-svg></svg></div>
           <p class="jr-note">Illustrative journey</p>
           <p class="jr-hint" data-hint>Scroll to travel</p>
         </div>
+
+        <p class="jr-cap" data-cap aria-live="polite"></p>
 
         <ol class="jr-list" aria-label="Career timeline: education and roles in chronological order" data-list>
           {stops.map((s, i) => (
@@ -139,22 +142,33 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   .jr-music { flex: none; min-height: 44px; padding: 0 .95rem; border-radius: 999px; border: 2px solid #5d4fc9; background: transparent; color: #3f348f; font: inherit; font-weight: 700; cursor: pointer; }
   .jr-music[aria-pressed="true"] { background: #76E2C2; border-color: #1c8b70; color: #0C1018; }
   .jr-music:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
-  .jr-live .jr-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr); gap: 1rem; }
+  .jr-live .jr-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: .5rem; }
   .jr-live .jr-stage { display: block; position: relative; min-height: 0; overflow: hidden; border-radius: 1rem; background: #0C1018; box-shadow: 0 18px 40px -22px rgba(12,16,24,.6); }
   .jr-live .jr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .jr-note, .jr-hint { position: absolute; z-index: 2; margin: 0; font-size: .75rem; color: #C9CCD6; }
-  .jr-note { top: .6rem; left: .8rem; }
+  .jr-note { bottom: .6rem; left: .8rem; }
   .jr-hint { bottom: .6rem; right: .8rem; padding: .2rem .6rem; border-radius: 999px; background: rgba(12,16,24,.7); transition: opacity .6s; }
-  .jr-live .jr-list { margin: 0; display: block; align-self: center; min-height: 0; }
+  .jr-live .jr-list { position: absolute; z-index: 5; top: .8rem; left: .8rem; width: min(19rem, 44%); margin: 0; display: block; pointer-events: none; }
+  .jr-live .jr-list a { pointer-events: auto; }
+  .jr-cap { display: none; margin: 0; }
+  .jr-sk { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  .jr-sk svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .jr-sk path { fill: none; stroke: #76E2C2; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: jr-draw .6s ease-out forwards; filter: drop-shadow(0 0 3px rgba(118,226,194,.8)); }
+  .jr-sk circle { fill: #76E2C2; }
+  .jr-sk-l { position: absolute; right: .8rem; padding: .3rem .75rem; border-radius: 999px; background: rgba(12,16,24,.94); border: 1px solid #76E2C2; color: #F5F1E8; font-size: .9rem; font-weight: 700; white-space: nowrap; animation: jr-lbl .5s .35s both; box-shadow: 0 0 14px rgba(118,226,194,.35); }
+  @keyframes jr-draw { to { stroke-dashoffset: 0; } }
+  @keyframes jr-lbl { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
   .jr-live .jr-list::before, .jr-live .jr-static-only { display: none; }
-  .jr-live .jr-item { display: none; padding: 1rem 1.1rem; background: #fff; border: 1px solid #d9d3c4; border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.45); }
+  .jr-live .jr-item { display: none; padding: .7rem .9rem; background: rgba(12,16,24,.84); border: 1px solid rgba(118,226,194,.35); border-radius: .9rem; backdrop-filter: blur(6px); color: #F5F1E8; }
+  .jr-live .jr-item .jr-org { color: #F5F1E8; } .jr-live .jr-item .jr-title { color: #B8AAFF; } .jr-live .jr-item .jr-kind { color: #76E2C2; } .jr-live .jr-item .jr-period { color: #C9CCD6; }
+  .jr-live .jr-item .jr-link a { color: #76E2C2; } .jr-live .jr-item .jr-planned { background: #2a2457; color: #d9d2ff; border-color: #5d4fc9; }
+  .jr-live .jr-item .jr-logo, .jr-live .jr-item .jr-blurb, .jr-live .jr-item .jr-skills { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
   .jr-live .jr-item.is-active { display: flex; animation: jr-in .45s both; }
   .jr-live .jr-item.is-arrive { outline: 3px solid #76E2C2; outline-offset: 3px; }
-  .jr-live .jr-logo { width: 4.2rem; height: 3rem; }
   .jr-live .jr-skills li { opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; transition-delay: calc(var(--n) * 70ms); }
   .jr-live .jr-item.is-on .jr-skills li { opacity: 1; transform: none; }
   .jr-legcard { display: none; }
-  .jr-live .jr-legcard.is-active { display: block; padding: 1rem 1.1rem; background: #0C1018; border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.6); animation: jr-in .45s both; }
+  .jr-live .jr-legcard.is-active { display: block; padding: .7rem .9rem; background: #0C1018; border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.6); animation: jr-in .45s both; }
   .jr-live .jr-legcard .jr-kind { color: #76E2C2; }
   .jr-live .jr-legcard .jr-org { color: #F5F1E8; font-size: 1.3rem; }
   .jr-live .jr-legcard .jr-title { color: #B8AAFF; }
@@ -170,22 +184,28 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   @keyframes jr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 
   @media (min-width: 861px) {
-    .jr-live .jr-item { padding: 1.5rem; gap: 1.2rem; }
-    .jr-live .jr-logo { width: 5.5rem; height: 3.8rem; }
-    .jr-live .jr-org { font-size: 1.35rem; }
-    .jr-live .jr-title { font-size: 1.1rem; }
-    .jr-live .jr-blurb { font-size: 1rem; }
-    .jr-live .jr-skills li { font-size: .85rem; }
+    .jr-live .jr-item { padding: .9rem 1.1rem; }
+    .jr-live .jr-org { font-size: 1.2rem; }
+    .jr-live .jr-title { font-size: 1rem; }
+    .jr-live .jr-legcard .jr-blurb { display: none; }
   }
   @media (max-width: 860px) {
-    .jr-live .jr-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 42fr) minmax(0, 58fr); gap: .6rem; }
-    .jr-live .jr-list { align-self: start; }
-    .jr-live .jr-item { padding: .7rem .8rem; gap: .7rem; }
-    .jr-live .jr-logo { width: 3.2rem; height: 2.4rem; padding: .25rem; }
-    .jr-live .jr-org { font-size: .98rem; }
-    .jr-live .jr-blurb { font-size: .82rem; margin-top: .25rem; }
-    .jr-live .jr-skills { margin-top: .4rem; gap: .25rem; }
-    .jr-live .jr-skills li { font-size: .7rem; padding: .1rem .45rem; }
+    .jr-live .jr-body { grid-template-rows: minmax(0, 1fr) auto; }
+    .jr-live .jr-list { top: .5rem; left: .5rem; width: min(15rem, 66%); }
+    .jr-live .jr-item, .jr-live .jr-legcard.is-active { padding: .45rem .6rem; }
+    .jr-live .jr-org { font-size: .9rem; }
+    .jr-live .jr-title { font-size: .8rem; }
+    .jr-live .jr-period { font-size: .75rem; }
+    .jr-live .jr-link { margin: .2rem 0 0; }
+    .jr-live .jr-link a { min-height: 32px; font-size: .8rem; }
+    .jr-live .jr-planned { font-size: .65rem; }
+    .jr-live .jr-cap { display: block; min-height: 4.4rem; padding: .6rem .8rem; border-radius: .9rem; background: #0C1018; border: 1px solid #76E2C2; color: #F5F1E8; font-size: .85rem; line-height: 1.35; }
+    .jr-live .jr-cap b { display: block; color: #76E2C2; font-size: 1rem; }
+    .jr-sk-l { right: auto; left: 50%; bottom: .6rem; top: auto !important; transform: translateX(-50%); font-size: .85rem; animation: jr-lblm .4s .3s both; }
+    .jr-sk-l:not(.is-last) { display: none; }
+    .jr-note { display: none; }
+    .jr-live .jr-tip { display: none; }
+    @keyframes jr-lblm { from { opacity: 0; } to { opacity: 1; } }
     .jr-chip span { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .jr-play, .jr-music { padding: 0 .7rem; font-size: .82rem; }
   }
@@ -240,6 +260,15 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     "7:cicd": { tip: "CI/CD: reusable GitHub Actions workflows run on the destination.", skills: ["GitHub Actions"] },
   };
   const HOT_KEYS = Object.keys(HOT);
+  // Objects without role skills reveal the milestone they stand for.
+  const MILESTONE: Record<string, string> = { "0:uni": "Bachelor's in Engineering", "3:board": "Master's in Management", "4:lab": "Graduate Research Assistant" };
+  const REVEALS: Record<number, { key: string; text: string }[]> = {};
+  for (const k of HOT_KEYS) {
+    const stop = Number(k.split(":")[0]);
+    (REVEALS[stop] ||= []).push(...(HOT[k].skills.length ? HOT[k].skills.map((text) => ({ key: k, text })) : [{ key: k, text: MILESTONE[k] }]));
+  }
+  const REVEAL_AT: Record<string, number> = {};
+  for (const list of Object.values(REVEALS)) list.forEach((r, i) => { if (REVEAL_AT[r.key] === undefined) REVEAL_AT[r.key] = 500 + i * 1000; });
   const HP: Record<string, [number, number]> = {};
   const SKY: [number, string, string][] = [
     [0, "#2b3a67", "#f0b07f"], [1, "#182235", "#3a4a78"], [2, "#0f1a2e", "#1d3f4f"], [2.5, "#1a2848", "#e39a78"],
@@ -265,7 +294,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const track = $("[data-track]"), stage = $("[data-stage]"), canvas = $<HTMLCanvasElement>("[data-canvas]"), bar = $("[data-bar]");
     const items = [...root.querySelectorAll<HTMLElement>("[data-stop]")], chips = [...root.querySelectorAll<HTMLButtonElement>("[data-jump]")];
-    const playBtn = $<HTMLButtonElement>("[data-play-journey]"), hint = $("[data-hint]"), legCard = $("[data-legcard]"), hot = $("[data-hot]"), tip = $("[data-tip]");
+    const playBtn = $<HTMLButtonElement>("[data-play-journey]"), hint = $("[data-hint]"), legCard = $("[data-legcard]"), hot = $("[data-hot]"), tip = $("[data-tip]"), skLayer = $("[data-sk]"), skSvg = skLayer.querySelector("svg")!, cap = $("[data-cap]");
     const params = new URLSearchParams(location.search);
     if (params.get("journey") === "static" || reduced()) { root.dataset.journeyState = "static"; return; }
 
@@ -301,12 +330,40 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       items.forEach((el, n) => el.querySelectorAll<HTMLElement>(".jr-skills li").forEach((li) => li.classList.toggle("is-hot", n === stop && !!key && HOT[key].skills.includes(li.textContent!.trim()))));
     };
     function hideTip() { tip.hidden = true; markSkills(null); }
-    function showTip(key: string) { tip.textContent = HOT[key].tip; tip.hidden = false; markSkills(key); }
+    function showTip(key: string) { tip.textContent = HOT[key].tip; cap.innerHTML = `<b>${(HOT[key].skills[0] || MILESTONE[key])}</b>${HOT[key].tip}`; tip.hidden = false; markSkills(key); }
     for (const key of HOT_KEYS) {
       const b = document.createElement("button"); b.type = "button"; b.className = "jr-hotbtn"; b.hidden = true; b.dataset.key = key; b.setAttribute("aria-label", HOT[key].tip);
       b.addEventListener("click", () => showTip(key)); b.addEventListener("focus", () => showTip(key)); b.addEventListener("mouseenter", () => showTip(key));
       b.addEventListener("blur", hideTip); b.addEventListener("mouseleave", () => { if (document.activeElement !== b) hideTip(); });
       hot.append(b); hotBtns.set(key, b);
+    }
+    let skShown = 0, skStop = -2;
+    const NS = "http://www.w3.org/2000/svg";
+    function syncSkills(t: number) {
+      const list = settledStop >= 0 ? REVEALS[settledStop] || [] : [];
+      if (skStop !== settledStop) { skStop = settledStop; skShown = 0; skLayer.querySelectorAll(".jr-sk-l").forEach((e) => e.remove()); skSvg.replaceChildren(); cap.innerHTML = settledStop >= 0 ? "<b>Tap an object</b>Each glowing object shows what it stands for." : ""; }
+      const want = settledStop >= 0 ? Math.min(list.length, Math.max(0, Math.floor((t - settleAt - 500) / 1000) + 1)) : 0;
+      const mobile = W < 700;
+      while (skShown < want) {
+        const r = list[skShown], l = document.createElement("div"); l.className = "jr-sk-l"; l.textContent = r.text;
+        l.style.top = `${mobile ? 0 : 3.2 + 2.6 * (list.length > 6 ? skShown * 0.8 : skShown)}rem`;
+        skLayer.append(l);
+        const path = document.createElementNS(NS, "path"); path.setAttribute("pathLength", "1"); path.dataset.k = r.key; path.dataset.i = String(skShown);
+        const dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", "3.5"); dot.dataset.k = r.key; skSvg.append(path, dot);
+        cap.innerHTML = `<b>${r.text}</b>${HOT[r.key].tip}`;
+        skShown++;
+      }
+      const lbls = skLayer.querySelectorAll<HTMLElement>(".jr-sk-l");
+      lbls.forEach((l, i) => l.classList.toggle("is-last", i === lbls.length - 1));
+      const paths = skSvg.querySelectorAll("path");
+      paths.forEach((p, i) => {
+        p.style.opacity = mobile && i < paths.length - 1 ? "0.18" : "1";
+        const pt = HP[(p as SVGElement).dataset.k!], l = lbls[i]; if (!pt || !l) return;
+        const ex = mobile ? l.offsetLeft + l.offsetWidth / 2 : l.offsetLeft, ey = mobile ? l.offsetTop : l.offsetTop + l.offsetHeight / 2;
+        const mx = (pt[0] + ex) / 2;
+        p.setAttribute("d", `M${pt[0].toFixed(1)} ${pt[1].toFixed(1)} C ${mx.toFixed(1)} ${pt[1].toFixed(1)}, ${mx.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        const dot = skSvg.querySelectorAll("circle")[i]; dot.setAttribute("cx", pt[0].toFixed(1)); dot.setAttribute("cy", pt[1].toFixed(1));
+      });
     }
     function syncHot() {
       hotBtns.forEach((b, key) => {
@@ -424,9 +481,11 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       // Registers an object for the focus/tap layer and floats its skills up from it once the activity starts.
       const obj = (stop: number, key: string, x: number, y: number) => {
         const k = `${stop}:${key}`; HP[k] = [x, y];
-        const h = HOT[k]; if (settled !== stop || !h || !h.skills.length || t - settleAt < 250) return;
-        const ph = (t - settleAt) / 1500 + HOT_KEYS.indexOf(k) * 0.37, n = Math.floor(ph), fr = ph - n;
-        c.save(); c.globalAlpha = Math.sin(Math.PI * fr); pill(h.skills[n % h.skills.length], x, y - 16 - fr * 12, 8.5 + u * 0.8, "#76E2C2"); c.restore();
+        const at = REVEAL_AT[k]; if (settled !== stop || at === undefined) return;
+        const d = t - settleAt - at; if (d < 0) return;
+        const g = d < 900 ? 1 - d / 900 : 0;
+        c.save(); c.strokeStyle = "#76E2C2"; c.lineWidth = 2; c.globalAlpha = 0.35 + 0.65 * g;
+        c.shadowColor = "#76E2C2"; c.shadowBlur = 10 + 14 * g; c.beginPath(); c.arc(x, y, 9 + u * 2 + 10 * (1 - g), 0, 7); c.stroke(); c.restore();
       };
       const step = settled >= 0 ? Math.floor((t - settleAt) / 950) : -1;
       if (sc === 0) {
@@ -439,7 +498,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       } else if (sc === 1) {
         R(ox - 0.34 * W, gy - 120 * u, 0.9 * W, 120 * u, "#233149", 4); R(ox - 0.34 * W, gy - 120 * u, 0.9 * W, 8 * u, "#36466a");
         R(ox - 0.3 * W, gy - 78 * u, 38 * u, 78 * u, "#0C1018", 3, "#B8AAFF");
-        pill("Valdel Engineers & Constructors", ox + 0.1 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
+        if (settled < 0) pill("Valdel Engineers & Constructors", ox + 0.1 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
         const rx = ox + 0.3 * W;
         R(rx, gy - 108 * u, 34 * u, 100 * u, "#10192b", 3, "#36466a");
         for (let n = 0; n < 6; n++) { R(rx + 3 * u, gy - 103 * u + n * 15.5 * u, 28 * u, 11 * u, "#1b2840", 2, "#2f4066"); c.fillStyle = (Math.floor(t / 320) + n) % 3 ? "#76E2C2" : "#F5B14C"; c.fillRect(rx + 6 * u, gy - 99 * u + n * 15.5 * u, 3 * u, 3 * u); }
@@ -449,7 +508,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         if (settled === 1) { c.fillStyle = "#76E2C2"; c.font = `600 ${Math.round(fsz)}px ui-monospace, monospace`; c.fillText("$ terraform apply", a[0] - 4 * u, a[1] + 34 * u + (step % 2) * 0); }
       } else if (sc === 2) {
         R(ox - 0.34 * W, gy - 130 * u, 0.95 * W, 130 * u, "#0c1a2c", 4);
-        pill("Synchrony", ox + 0.1 * W, gy - 166 * u, 11 + u * 1.4, "#76E2C2");
+        if (settled < 0) pill("Synchrony", ox + 0.1 * W, gy - 166 * u, 11 + u * 1.4, "#76E2C2");
         const live = settled === 2 || (st.i === 1 && st.q > 0.8);
         c.save(); c.globalAlpha = live ? 1 : 0.4;
         R(ox - 0.3 * W, gy - 112 * u, 0.24 * W, 70 * u, "#06101c", 3, "#36466a");
@@ -478,7 +537,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         const a = desk(lx + 22 * u, gy, u, t, "chart"); obj(4, "lab", a[0], a[1]);
       } else if (sc === 4) {
         R(ox - 0.34 * W, gy - 120 * u, 0.95 * W, 120 * u, "#1e2e4a", 4);
-        pill("Scholar IT Solutions", ox + 0.12 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
+        if (settled < 0) pill("Scholar IT Solutions", ox + 0.12 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
         R(ox + 0.12 * W, gy - 104 * u, 0.2 * W, 56 * u, "#06101c", 3, "#36466a");
         c.fillStyle = "#B8AAFF"; for (let n = 0; n < 6; n++) c.fillRect(ox + 0.13 * W + n * 14 * u, gy - 54 * u - (8 + ((n * 9) % 24)) * u, 9 * u, (8 + ((n * 9) % 24)) * u);
         T("integration data", ox + 0.13 * W, gy - 112 * u, fsz, "#C9CCD6");
@@ -490,7 +549,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         const a = desk(ox + 22 * u, gy, u, t, "chart"); obj(5, "ws", a[0], a[1]);
       } else if (sc === 5) {
         R(ox - 0.34 * W, gy - 150 * u, 1.0 * W, 150 * u, "#102442", 4);
-        pill("Disney Cruise Line · delivery pipeline", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#76E2C2");
+        if (settled < 0) pill("Disney Cruise Line · delivery pipeline", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#76E2C2");
         const y0 = gy - 82 * u, xs = [ox + 0.16 * V, ox + 0.52 * V, ox + 0.88 * V];
         c.strokeStyle = "rgba(118,226,194,.45)"; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(xs[0], y0); c.lineTo(xs[2], y0); c.stroke(); c.setLineDash([]);
         const labels = ["Jenkins / Harness", "Helm", "Kubernetes"], keys = ["ci", "helm", "k8s"], cur = settled === 6 ? step % 5 : 4;
@@ -507,7 +566,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         desk(ox + 22 * u, gy, u, t);
       } else if (sc === 6) {
         R(ox - 0.34 * W, gy - 150 * u, 1.0 * W, 150 * u, "#161339", 4);
-        pill("CEI · migrate, validate, deliver", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#B8AAFF");
+        if (settled < 0) pill("CEI · migrate, validate, deliver", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#B8AAFF");
         const y0 = gy - 84 * u, xs = [0.07, 0.32, 0.58, 0.86].map((k) => ox + k * V), bw = Math.min(56 * u, 0.22 * V), fs = Math.min(9 + u * 0.8, bw / 4.6);
         c.strokeStyle = "rgba(118,226,194,.4)"; c.lineWidth = 2; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(xs[0], y0); c.lineTo(xs[3], y0); c.stroke(); c.setLineDash([]);
         const cur = settled === 7 ? step % 5 : 4, labs: [string, string][] = [["Repo", ""], ["Migrate", "automation"], ["Validate", "AI-assisted"], ["CI/CD", "Actions"]], keys = ["", "migrate", "validate", "cicd"];
@@ -673,7 +732,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         if (L.settled !== settledStop) { settleAt = now; hideTip(); }
         settledStop = L.settled; arrive = L.arrive; items.forEach((el, n) => { el.classList.toggle("is-on", n === settledStop); el.classList.toggle("is-arrive", arrive && n === 3); });
       }
-      syncHot();
+      syncHot(); syncSkills(now);
       root.style.setProperty("--p", String(s / TOTAL)); music.setProgress(s / TOTAL);
       hint.style.opacity = s < 0.15 ? "1" : "0";
     }
