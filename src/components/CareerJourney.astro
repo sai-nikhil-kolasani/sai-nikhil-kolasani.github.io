@@ -19,7 +19,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
 <section id="experience" class="jr" aria-labelledby="exp-h" data-journey data-land={withBase("/data/land-110m.json")} data-india={withBase("/data/india-50m.json")}>
   <div class="jr-head">
     <h2 id="exp-h" class="mb-2 text-2xl font-bold">Experience and education</h2>
-    <p class="max-w-2xl text-mute">One journey in chronological order, from Andhra Pradesh to the United States. Scroll to travel, or use Play Journey. The scenes are illustrative.</p>
+    <p class="max-w-2xl text-mute">One journey in chronological order, from Andhra Pradesh to the United States. Scroll to travel, or use Play Journey. The scenes are illustrative. Music is optional and off by default: an original instrumental score synthesized in your browser, with no audio files, credits or third-party assets required.</p>
   </div>
 
   <div class="jr-track" data-track>
@@ -35,11 +35,14 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
           ))}
         </nav>
         <button type="button" class="jr-play" data-play-journey aria-pressed="false">Play Journey</button>
+        <button type="button" class="jr-music" data-music aria-pressed="false" aria-label="Journey soundtrack, off">Music off</button>
       </div>
 
       <div class="jr-body">
-        <div class="jr-stage" data-stage role="img" aria-label="Illustrated career journey: a character studies in India, works at Valdel and Synchrony, flies to the United States, studies and works in Wichita, then moves through Scholar IT Solutions, Disney Cruise Line and CEI. The route is illustrative.">
-          <canvas data-canvas aria-hidden="true"></canvas>
+        <div class="jr-stage" data-stage>
+          <canvas data-canvas role="img" aria-label="Illustrated career journey: a character studies in India, rides a motorcycle to Synchrony, flies to the United States, studies and works in Wichita, then travels by bus, sedan and SUV through Scholar IT Solutions, Disney Cruise Line and CEI. The route is illustrative."></canvas>
+          <div class="jr-hot" data-hot></div>
+          <p class="jr-tip" data-tip role="status" hidden></p>
           <p class="jr-note">Illustrative journey</p>
           <p class="jr-hint" data-hint>Scroll to travel</p>
         </div>
@@ -47,6 +50,14 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         <ol class="jr-list" aria-label="Career timeline: education and roles in chronological order" data-list>
           {stops.map((s, i) => (
             <>
+              {i === 3 && (
+                <li class="jr-legcard" data-legcard>
+                  <p class="jr-kind">Career journey</p>
+                  <p class="jr-org">India → United States</p>
+                  <p class="jr-title">Guntur, Andhra Pradesh → Wichita</p>
+                  <p class="jr-blurb">An illustrative route across the ocean. Next stop: Wichita State University, where the U.S. chapter begins.</p>
+                </li>
+              )}
               {i === 3 && (
                 <li class="jr-static-only jr-leg">
                   <span class="jr-leg-dot" aria-hidden="true"></span>
@@ -125,6 +136,9 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   .jr-chip:focus-visible, .jr-play:focus-visible, .jr-link a:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
   .jr-play { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: #5d4fc9; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
   .jr-play[aria-pressed="true"] { background: #182235; }
+  .jr-music { flex: none; min-height: 44px; padding: 0 .95rem; border-radius: 999px; border: 2px solid #5d4fc9; background: transparent; color: #3f348f; font: inherit; font-weight: 700; cursor: pointer; }
+  .jr-music[aria-pressed="true"] { background: #76E2C2; border-color: #1c8b70; color: #0C1018; }
+  .jr-music:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
   .jr-live .jr-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(18rem, 1fr); gap: 1rem; }
   .jr-live .jr-stage { display: block; position: relative; min-height: 0; overflow: hidden; border-radius: 1rem; background: #0C1018; box-shadow: 0 18px 40px -22px rgba(12,16,24,.6); }
   .jr-live .jr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -139,6 +153,20 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   .jr-live .jr-logo { width: 4.2rem; height: 3rem; }
   .jr-live .jr-skills li { opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; transition-delay: calc(var(--n) * 70ms); }
   .jr-live .jr-item.is-on .jr-skills li { opacity: 1; transform: none; }
+  .jr-legcard { display: none; }
+  .jr-live .jr-legcard.is-active { display: block; padding: 1rem 1.1rem; background: #0C1018; border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.6); animation: jr-in .45s both; }
+  .jr-live .jr-legcard .jr-kind { color: #76E2C2; }
+  .jr-live .jr-legcard .jr-org { color: #F5F1E8; font-size: 1.3rem; }
+  .jr-live .jr-legcard .jr-title { color: #B8AAFF; }
+  .jr-live .jr-legcard .jr-blurb { color: #C9CCD6; }
+  .jr-hot { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .jr-hotbtn { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; }
+  .jr-hotbtn::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; animation: jr-ping 1.8s infinite; }
+  .jr-hotbtn:focus-visible { outline: 3px solid #B8AAFF; }
+  .jr-tip { position: absolute; z-index: 4; left: .7rem; right: .7rem; bottom: 2.3rem; margin: 0; padding: .5rem .8rem; border-radius: .7rem; background: rgba(12,16,24,.94); color: #F5F1E8; font-size: .85rem; line-height: 1.35; border: 1px solid #76E2C2; }
+  .jr-tip[hidden] { display: none; }
+  .jr-skills li.is-hot { background: #0f5b49; color: #fff; border-color: #0f5b49; }
+  @keyframes jr-ping { 0% { box-shadow: 0 0 0 0 rgba(118,226,194,.7); } 100% { box-shadow: 0 0 0 12px rgba(118,226,194,0); } }
   @keyframes jr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 
   @media (min-width: 861px) {
@@ -159,7 +187,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     .jr-live .jr-skills { margin-top: .4rem; gap: .25rem; }
     .jr-live .jr-skills li { font-size: .7rem; padding: .1rem .45rem; }
     .jr-chip span { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .jr-play { padding: 0 .8rem; font-size: .85rem; }
+    .jr-play, .jr-music { padding: 0 .7rem; font-size: .82rem; }
   }
   @media (max-width: 520px) {
     .jr-list::before { left: 2.25rem; }
@@ -170,6 +198,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
 
 <script>
   import { drawPlane } from "../scripts/overlay";
+  import { createMusic } from "../scripts/journey-music";
 
   type Ring = number[][];
   type Poly = { r: Ring; x0: number; x1: number };
@@ -179,14 +208,39 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   const mix = (a: number, b: number, k: number) => a + (b - a) * k;
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  // Scene positions of the 8 stops (WSU master's and research share one scene) and the scroll weight of each leg.
-  const SP = [0, 1, 2, 3, 3, 4, 5, 6];
+  // Scene pan of each of the 8 stops (the WSU degree and research share one scene, 3.25 is the lab) and the scroll weight of each leg.
+  const SPN = [0, 1, 2, 3, 3.25, 4, 5, 6];
   const SEG = [
-    { w: 1, k: "walk" }, { w: 1, k: "bike" }, { w: 2.6, k: "fly" }, { w: 0.7, k: "stay" },
-    { w: 1, k: "car" }, { w: 1, k: "car" }, { w: 1.7, k: "car" },
+    { w: 1, k: "walk" }, { w: 1.1, k: "moto" }, { w: 4.4, k: "fly" }, { w: 1.3, k: "stay" },
+    { w: 1.1, k: "bus" }, { w: 1.1, k: "sedan" }, { w: 1.8, k: "suv" },
   ];
+  const SETL = 0.16;
   const CUM: number[] = []; let TOTAL = 0;
   for (const s of SEG) { CUM.push(TOTAL); TOTAL += s.w; }
+  const CAPTION: Record<string, string> = { moto: "Motorcycle", bus: "Public transit bus", sedan: "Compact sedan", suv: "SUV" };
+  // Objects a visitor can focus or tap. Skills come from the role entries; degrees and the research role carry their dates.
+  const HOT: Record<string, { tip: string; skills: string[] }> = {
+    "0:uni": { tip: "Acharya Nagarjuna University: Bachelor's degree in Engineering, 2014 to 2018.", skills: [] },
+    "1:term": { tip: "Terminal: Jenkins, GitLab CI, Terraform and Ansible automate builds and infrastructure.", skills: ["Jenkins", "GitLab CI", "Terraform", "Ansible"] },
+    "1:rack": { tip: "Server rack: Docker, Kubernetes, Prometheus and Grafana run and watch the services.", skills: ["Docker", "Kubernetes", "Prometheus", "Grafana"] },
+    "2:logs": { tip: "Log stream: centralized logging with the ELK stack.", skills: ["Centralized logging", "ELK stack"] },
+    "2:dash": { tip: "Monitoring dashboard: real-time monitoring of AWS workloads.", skills: ["Real-time monitoring", "AWS"] },
+    "2:patch": { tip: "Patching task: security patching across the Kubernetes / EKS estate.", skills: ["Security patching", "Kubernetes / EKS"] },
+    "3:board": { tip: "Classroom: Master's degree in Management, Jan 2022 to Dec 2023.", skills: [] },
+    "4:lab": { tip: "Lab workstation: Graduate Research Assistant, Aug 2022 to Dec 2023.", skills: [] },
+    "5:ws": { tip: "Workstation: Python, REST API integration and workflow automation.", skills: ["Python", "REST API integration", "Workflow automation"] },
+    "5:erp": { tip: "Data flow: ERP integration between SAP and Oracle ERP.", skills: ["ERP integration (SAP, Oracle ERP)"] },
+    "5:chart": { tip: "Metrics dashboard: AWS CloudWatch data reported in Power BI.", skills: ["AWS CloudWatch", "Power BI"] },
+    "6:ci": { tip: "Jenkins and Harness: the pipeline stage that builds and promotes the release.", skills: ["Jenkins", "Harness"] },
+    "6:helm": { tip: "Helm: packages the release for on-prem delivery.", skills: ["Helm"] },
+    "6:k8s": { tip: "Kubernetes: the environment the release runs in.", skills: ["Kubernetes"] },
+    "6:rke": { tip: "Rancher to RKE2: the migration I contributed to.", skills: ["Rancher", "RKE2"] },
+    "7:migrate": { tip: "Migrate: GitHub migrations move repositories and their history.", skills: ["GitHub migrations"] },
+    "7:validate": { tip: "Validate: AI-assisted pipeline diagnostics check the result.", skills: ["Pipeline diagnostics", "AI-assisted DevOps"] },
+    "7:cicd": { tip: "CI/CD: reusable GitHub Actions workflows run on the destination.", skills: ["GitHub Actions"] },
+  };
+  const HOT_KEYS = Object.keys(HOT);
+  const HP: Record<string, [number, number]> = {};
   const SKY: [number, string, string][] = [
     [0, "#2b3a67", "#f0b07f"], [1, "#182235", "#3a4a78"], [2, "#0f1a2e", "#1d3f4f"], [2.5, "#1a2848", "#e39a78"],
     [3, "#2a2f5e", "#c3a2e8"], [4, "#17263f", "#3b6a86"], [5, "#0e1830", "#1f5578"], [6, "#0C1018", "#2c2562"],
@@ -211,7 +265,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const track = $("[data-track]"), stage = $("[data-stage]"), canvas = $<HTMLCanvasElement>("[data-canvas]"), bar = $("[data-bar]");
     const items = [...root.querySelectorAll<HTMLElement>("[data-stop]")], chips = [...root.querySelectorAll<HTMLButtonElement>("[data-jump]")];
-    const playBtn = $<HTMLButtonElement>("[data-play-journey]"), hint = $("[data-hint]");
+    const playBtn = $<HTMLButtonElement>("[data-play-journey]"), hint = $("[data-hint]"), legCard = $("[data-legcard]"), hot = $("[data-hot]"), tip = $("[data-tip]");
     const params = new URLSearchParams(location.search);
     if (params.get("journey") === "static" || reduced()) { root.dataset.journeyState = "static"; return; }
 
@@ -219,7 +273,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     if (!ctx) return;
     const offCv = document.createElement("canvas"), fx = offCv.getContext("2d")!;
     let land: Poly[] = [], india: Poly[] = [];
-    let W = 0, H = 0, dpr = 1, raf = 0, visible = false, playing = false, pos = 0, lastNow = 0, curS = -1, activeStop = -1, settledStop = -2, arrive = false;
+    let W = 0, H = 0, dpr = 1, raf = 0, visible = false, playing = false, pos = 0, lastNow = 0, curS = -1, activeStop = -1, settledStop = -2, arrive = false, legOn = false, settleAt = 0;
     const prep = (rings: Ring[]): Poly[] => rings.map((r) => { let x0 = 1e9, x1 = -1e9; for (const [x] of r) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } return { r, x0, x1 }; });
 
     const header = document.querySelector<HTMLElement>("header");
@@ -236,9 +290,30 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
 
     function locate(s: number) {
       s = clamp(s, 0, TOTAL); let i = 0; while (i < SEG.length - 1 && s >= CUM[i + 1]) i++;
-      const q = clamp((s - CUM[i]) / SEG[i].w), k = SEG[i].k;
-      const arr = k === "fly" ? 0.98 : 0.88;
-      return { i, q, k, settled: q <= 0.12 ? i : q >= arr ? i + 1 : -1, active: k === "fly" ? (q < 0.9 ? i : i + 1) : q < 0.5 ? i : i + 1, arrive: k === "fly" && q > 0.8 };
+      const q = clamp((s - CUM[i]) / SEG[i].w), k = SEG[i].k, fly = k === "fly";
+      return { i, q, k, settled: q <= (fly ? 0.07 : SETL) ? i : q >= (fly ? 0.99 : 1 - SETL) ? i + 1 : -1, active: fly ? (q < 0.9 ? i : i + 1) : q < 0.5 ? i : i + 1, leg: fly && q > 0.34 && q < 0.9, arrive: fly && q > 0.93 };
+    }
+
+    // ---------- focus / tap layer over the canvas objects ----------
+    const hotBtns = new Map<string, HTMLButtonElement>();
+    const markSkills = (key: string | null) => {
+      const stop = key ? Number(key.split(":")[0]) : -1;
+      items.forEach((el, n) => el.querySelectorAll<HTMLElement>(".jr-skills li").forEach((li) => li.classList.toggle("is-hot", n === stop && !!key && HOT[key].skills.includes(li.textContent!.trim()))));
+    };
+    function hideTip() { tip.hidden = true; markSkills(null); }
+    function showTip(key: string) { tip.textContent = HOT[key].tip; tip.hidden = false; markSkills(key); }
+    for (const key of HOT_KEYS) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "jr-hotbtn"; b.hidden = true; b.dataset.key = key; b.setAttribute("aria-label", HOT[key].tip);
+      b.addEventListener("click", () => showTip(key)); b.addEventListener("focus", () => showTip(key)); b.addEventListener("mouseenter", () => showTip(key));
+      b.addEventListener("blur", hideTip); b.addEventListener("mouseleave", () => { if (document.activeElement !== b) hideTip(); });
+      hot.append(b); hotBtns.set(key, b);
+    }
+    function syncHot() {
+      hotBtns.forEach((b, key) => {
+        const pt = HP[key], on = !!pt && settledStop >= 0 && Number(key.split(":")[0]) === settledStop && pt[0] > 8 && pt[0] < W - 8;
+        if (b.hidden === on) b.hidden = !on;
+        if (on) { const l = `${Math.round(pt[0])}px`, tp = `${Math.round(pt[1])}px`; if (b.style.left !== l) b.style.left = l; if (b.style.top !== tp) b.style.top = tp; }
+      });
     }
 
     // ---------- drawing helpers ----------
@@ -254,11 +329,12 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       c.save(); c.translate(x, y); c.scale(u, u); c.lineCap = "round"; c.lineJoin = "round";
       const seated = pose === "sit" || pose === "read" || pose === "type" || pose === "drive";
       const sw = Math.sin(ph) * 5, bob = pose === "walk" ? Math.abs(Math.sin(ph)) * 1.2 : 0;
-      const lean = pose === "bike" ? 7 : pose === "read" ? 3 : 0;
-      const hx = pose === "bike" ? -3 : 0, hy = seated ? -14 : pose === "bike" ? -25 : -22 - bob;
+      const bk = pose === "bike" || pose === "moto", lean = bk ? 7 : pose === "read" ? 3 : 0;
+      const hx = bk ? -3 : 0, hy = seated ? -14 : bk ? -25 : -22 - bob;
       const line = (col: string, w: number, pts: number[][]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); };
       if (pose === "drive") { /* legs hidden inside the car */ }
       else if (seated) { if (pose === "type") { R(-9, -12, 3, 12, "#36466a", 1); R(-11, -14, 12, 3, "#4a5a88", 1.5); } line("#2A3350", 4, [[hx, hy], [11, hy], [11, 0]]); line("#1b2035", 4, [[hx, hy], [12, hy + 1], [13, 0]]); }
+      else if (pose === "moto") { line("#2A3350", 4, [[hx, hy], [hx + 10, hy + 6], [hx + 7, -7]]); line("#1b2035", 4, [[hx, hy], [hx + 12, hy + 7], [hx + 9, -7]]); }
       else if (pose === "bike") { const a = ph * 1.5, px = hx + 8 + Math.cos(a) * 5, py = -9 + Math.sin(a) * 5; line("#2A3350", 4, [[hx, hy], [px - 2, (hy + py) / 2 + 1], [px, py]]); const b = a + Math.PI, qx = hx + 8 + Math.cos(b) * 5, qy = -9 + Math.sin(b) * 5; line("#1b2035", 4, [[hx, hy], [qx - 2, (hy + qy) / 2 + 1], [qx, qy]]); }
       else { line("#2A3350", 4, [[0, hy], [sw, 0]]); line("#1b2035", 4, [[0, hy], [-sw, 0]]); }
       const sx = hx + lean, sy = hy - 17;
@@ -271,7 +347,8 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       const arm = (col: string, pts: number[][]) => line(col, 3.4, pts);
       if (pose === "type") { const k = Math.sin(t / 120) * 1.2; arm("#9d8df0", [[sx, sy + 4], [sx + 7, sy + 10 + k], [sx + 14, sy + 10.5]]); }
       else if (pose === "read") { arm("#9d8df0", [[sx, sy + 4], [sx + 5, sy + 11], [sx + 11, sy + 8]]); c.save(); c.translate(sx + 11, sy + 7); c.rotate(-0.35); R(0, -6, 3, 11, "#F5F1E8", 1); R(-4, -6, 4, 11, "#d7d2c4", 1); c.restore(); }
-      else if (pose === "bike") arm("#9d8df0", [[sx, sy + 4], [sx + 9, sy + 8], [sx + 16, hy - 2]]);
+      else if (bk) arm("#9d8df0", [[sx, sy + 4], [sx + 9, sy + 8], [sx + 16, hy - 2]]);
+      else if (pose === "phone") { arm("#9d8df0", [[sx, sy + 4], [sx + 7, sy + 5], [sx + 10, sy - 2]]); R(sx + 8.5, sy - 8, 4, 7, "#F5F1E8", 1); R(sx + 9.2, sy - 7, 2.6, 4.5, "#76E2C2", 0.8); }
       else if (pose === "drive") arm("#9d8df0", [[sx, sy + 4], [sx + 8, sy + 9], [sx + 12, sy + 8]]);
       else arm("#9d8df0", [[sx, sy + 4], [sx - sw * 0.6, sy + 12], [sx - sw * 0.7, sy + 15]]);
       c.restore();
@@ -280,23 +357,51 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       c.fillStyle = "#0C1018"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "#8b93a8"; c.lineWidth = Math.max(1, r * 0.14); c.beginPath(); c.arc(x, y, r * 0.62, 0, 7); c.stroke();
       c.beginPath(); for (let n = 0; n < 3; n++) { const a = ph + (n * Math.PI * 2) / 3; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62); } c.stroke();
     }
-    function bike(x: number, y: number, u: number, ph: number, t: number) {
+    function moto(x: number, y: number, u: number, ph: number, t: number) {
       c.save(); c.translate(x, y); c.scale(u, u);
-      wheel(-15, -9, 9, ph); wheel(16, -9, 9, ph);
-      c.strokeStyle = "#76E2C2"; c.lineWidth = 2.2; c.beginPath(); c.moveTo(-15, -9); c.lineTo(-4, -20); c.lineTo(6, -9); c.lineTo(-15, -9); c.moveTo(-4, -20); c.lineTo(12, -22); c.lineTo(16, -9); c.moveTo(12, -22); c.lineTo(15, -26); c.stroke();
-      c.restore(); person(x, y, u, "bike", ph, false, t);
+      const beam = c.createLinearGradient(22, 0, 80, 0); beam.addColorStop(0, "rgba(255,244,196,.6)"); beam.addColorStop(1, "rgba(255,244,196,0)");
+      c.fillStyle = beam; c.beginPath(); c.moveTo(22, -19); c.lineTo(84, -33); c.lineTo(84, -4); c.closePath(); c.fill();
+      wheel(-18, -9, 9, ph); wheel(18, -9, 9, ph);
+      c.strokeStyle = "#8b93a8"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-18, -9); c.lineTo(-7, -15); c.moveTo(18, -9); c.lineTo(13, -26); c.stroke();
+      R(-9, -19, 19, 13, "#2b3350", 2, "#8b93a8");
+      c.fillStyle = "#8b93a8"; for (let n = 0; n < 4; n++) c.fillRect(-7 + n * 4.4, -19, 1.6, 13);
+      c.fillStyle = (Math.floor(t / 140) % 2) ? "#F5B14C" : "#ff8a3d"; c.beginPath(); c.arc(0, -12, 2.2, 0, 7); c.fill();
+      R(-27, -8, 19, 3.2, "#c9ccd6", 1.6); c.fillStyle = "rgba(200,205,214,.4)"; c.beginPath(); c.arc(-30, -7, 2 + Math.abs(Math.sin(t / 90)), 0, 7); c.fill();
+      R(-6, -27, 17, 8, "#76E2C2", 3); R(-17, -25, 11, 4, "#1b2035", 2);
+      R(8, -30, 8, 3, "#8b93a8", 1.2);
+      c.fillStyle = "#fff4c4"; c.shadowColor = "#fff4c4"; c.shadowBlur = 10; c.beginPath(); c.arc(21, -19, 3.4, 0, 7); c.fill(); c.shadowBlur = 0;
+      c.restore(); person(x, y, u, "moto", ph, false, t);
     }
-    function car(x: number, y: number, u: number, ph: number, taxi: boolean, t: number) {
-      const col = taxi ? "#F4C430" : "#76E2C2";
-      c.save(); c.translate(x, y); c.scale(u, u); c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 0, 30, 3, 0, 0, 7); c.fill(); c.restore();
-      person(x - 3 * u, y - 2 * u, u * 0.66, "drive", 0, false, t);
-      c.save(); c.translate(x, y); c.scale(u, u);
-      c.fillStyle = col; c.beginPath(); c.moveTo(-32, -7); c.lineTo(-32, -17); c.lineTo(-17, -19); c.lineTo(-10, -30); c.lineTo(11, -30); c.lineTo(20, -19); c.lineTo(32, -17); c.lineTo(32, -7); c.closePath(); c.fill();
-      c.fillStyle = "rgba(200,232,255,.5)"; c.beginPath(); c.moveTo(-14, -20); c.lineTo(-9, -28); c.lineTo(9, -28); c.lineTo(15, -20); c.closePath(); c.fill();
-      c.fillStyle = "rgba(12,16,24,.25)"; c.fillRect(-32, -12, 64, 2);
-      if (taxi) { R(-6, -35, 12, 5, "#0C1018", 1.5); T("TAXI", 0, -32.5, 4.4, "#F4C430", "center"); }
-      c.fillStyle = "#fff4c4"; c.fillRect(30, -15, 3, 3);
-      wheel(-18, -6, 7, ph); wheel(18, -6, 7, ph);
+    function car(x: number, y: number, u: number, ph: number, v: string, t: number, rider = true) {
+      const suv = v === "suv", S = suv ? 1.4 : 1, col = v === "taxi" ? "#F4C430" : v === "sedan" ? "#c4cad6" : suv ? "#2f6fb3" : "#76E2C2";
+      c.save(); c.translate(x, y); c.scale(u * S, u * S); c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 0, 34, 3, 0, 0, 7); c.fill();
+      c.fillStyle = col; c.beginPath();
+      let win: number[][];
+      if (suv) { c.moveTo(-34, -7); c.lineTo(-34, -22); c.lineTo(-29, -25); c.lineTo(-25, -37); c.lineTo(15, -37); c.lineTo(25, -26); c.lineTo(34, -23); c.lineTo(34, -7); win = [[-21, -26], [-18, -35], [12, -35], [20, -26]]; }
+      else if (v === "sedan") { c.moveTo(-34, -7); c.lineTo(-34, -15); c.lineTo(-23, -17); c.lineTo(-13, -26); c.lineTo(8, -27); c.lineTo(22, -18); c.lineTo(34, -15); c.lineTo(34, -7); win = [[-17, -18], [-11, -25], [6, -25], [16, -18]]; }
+      else { c.moveTo(-32, -7); c.lineTo(-32, -17); c.lineTo(-17, -19); c.lineTo(-10, -30); c.lineTo(11, -30); c.lineTo(20, -19); c.lineTo(32, -17); c.lineTo(32, -7); win = [[-14, -20], [-9, -28], [9, -28], [15, -20]]; }
+      c.closePath(); c.fill();
+      c.fillStyle = "rgba(12,16,24,.22)"; c.fillRect(-34, -12, 68, 2);
+      c.save(); c.beginPath(); win.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); c.fillStyle = "rgba(200,232,255,.85)"; c.fill(); c.clip();
+      if (rider) person(-1, suv ? -3 : -2, suv ? 0.8 : 0.66, "drive", 0, false, t);
+      c.restore();
+      c.beginPath(); win.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); c.fillStyle = "rgba(200,232,255,.22)"; c.fill();
+      if (v === "taxi") { R(-6, -35, 12, 5, "#0C1018", 1.5); T("TAXI", 0, -32.5, 4.4, "#F4C430", "center"); }
+      if (suv) { c.strokeStyle = "#0C1018"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-20, -38); c.lineTo(12, -38); c.stroke(); c.fillStyle = "#fff4c4"; c.beginPath(); c.arc(31, -17, 2.8, 0, 7); c.fill(); c.strokeStyle = "#0C1018"; c.stroke(); }
+      else { c.fillStyle = "#fff4c4"; c.fillRect(30, -15, 3, 3); }
+      wheel(-19, -6, suv ? 8 : 7, ph); wheel(19, -6, suv ? 8 : 7, ph);
+      c.restore();
+    }
+    function bus(x: number, y: number, u: number, ph: number, t: number) {
+      c.save(); c.translate(x, y); c.scale(u, u); c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 0, 50, 3, 0, 0, 7); c.fill();
+      R(-48, -40, 96, 34, "#e8eef9", 5); R(-48, -16, 96, 5, "#76E2C2", 0); R(-48, -40, 96, 4, "#5d4fc9", 3);
+      R(32, -37, 14, 28, "#9fb3d9", 2);
+      for (let n = 0; n < 5; n++) { const wx = -44 + n * 15; R(wx, -35, 12, 13, "rgba(200,232,255,.9)", 2); }
+      c.save(); c.beginPath(); c.roundRect(-29, -35, 12, 13, 2); c.clip(); person(-23, -10, 0.62, "drive", 0, false, t); c.restore();
+      R(-29, -35, 12, 13, "rgba(200,232,255,.2)", 2);
+      R(-16, -46, 32, 7, "#0C1018", 2); T("CITY BUS", 0, -42.5, 5, "#F4C430", "center");
+      c.fillStyle = "#fff4c4"; c.fillRect(46, -14, 3, 4);
+      wheel(-28, -6, 7.5, ph); wheel(28, -6, 7.5, ph);
       c.restore();
     }
 
@@ -311,81 +416,117 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       R(x + 18 * u, gy - 52 * u, 22 * u, 15 * u, "#0C1018", 2, "#36466a"); R(x + 27 * u, gy - 37 * u, 4 * u, 11 * u, "#36466a");
       c.fillStyle = "#76E2C2"; for (let n = 0; n < 4; n++) c.fillRect(x + 21 * u, gy - 49 * u + n * 3 * u, (6 + ((n * 5 + Math.floor(t / 400)) % 9)) * u, 1.5 * u);
       if (screen === "chart") { c.fillStyle = "#B8AAFF"; for (let n = 0; n < 4; n++) c.fillRect(x + 21 * u + n * 4.5 * u, gy - 39 * u - (3 + n * 2) * u, 3 * u, (3 + n * 2) * u); }
+      return [x + 29 * u, gy - 54 * u] as [number, number];
     };
 
     function sceneProps(sc: number, ox: number, gy: number, u: number, t: number, st: { i: number; q: number }, W: number, settled: number) {
-      const V = W * (W > 700 ? 0.62 : 0.4);
+      const V = W * (W > 700 ? 0.62 : 0.5), fsz = 9 + u;
+      // Registers an object for the focus/tap layer and floats its skills up from it once the activity starts.
+      const obj = (stop: number, key: string, x: number, y: number) => {
+        const k = `${stop}:${key}`; HP[k] = [x, y];
+        const h = HOT[k]; if (settled !== stop || !h || !h.skills.length || t - settleAt < 250) return;
+        const ph = (t - settleAt) / 1500 + HOT_KEYS.indexOf(k) * 0.37, n = Math.floor(ph), fr = ph - n;
+        c.save(); c.globalAlpha = Math.sin(Math.PI * fr); pill(h.skills[n % h.skills.length], x, y - 16 - fr * 12, 8.5 + u * 0.8, "#76E2C2"); c.restore();
+      };
+      const step = settled >= 0 ? Math.floor((t - settleAt) / 950) : -1;
       if (sc === 0) {
         building(ox + 0.2 * W, gy, 0.34 * W, 92 * u, "#6b4f6f", "Acharya Nagarjuna University", u, 5);
         R(ox + 0.2 * W - 6 * u, gy - 96 * u, 0.34 * W + 12 * u, 6 * u, "#d6b7a0", 2);
         R(ox - 18 * u, gy - 14 * u, 60 * u, 4 * u, "#7a5b3a", 1); R(ox - 14 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33"); R(ox + 34 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33");
         if (st.i === 0 && st.q < 0.1) { R(ox - 52 * u, gy - 20 * u, 14 * u, 20 * u, "#76E2C2", 4 * u); R(ox - 50 * u, gy - 12 * u, 10 * u, 5 * u, "#2f8d77", 2); }
         c.fillStyle = "#2f6b4f"; c.beginPath(); c.arc(ox - 0.2 * W, gy - 60 * u, 26 * u, 0, 7); c.fill(); R(ox - 0.2 * W - 3 * u, gy - 40 * u, 6 * u, 40 * u, "#5d4a33");
+        obj(0, "uni", ox + 0.37 * W, gy - 50 * u);
       } else if (sc === 1) {
         R(ox - 0.34 * W, gy - 120 * u, 0.9 * W, 120 * u, "#233149", 4); R(ox - 0.34 * W, gy - 120 * u, 0.9 * W, 8 * u, "#36466a");
         R(ox - 0.3 * W, gy - 78 * u, 38 * u, 78 * u, "#0C1018", 3, "#B8AAFF");
-        pill("Valdel Engineers & Constructors", ox + 0.12 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
-        R(ox + 0.28 * W, gy - 96 * u, 52 * u, 40 * u, "#3a4a78", 3, "#6b7aa8");
-        if (!(st.i === 0 && st.q < 0.88)) R(ox - 40 * u, gy - 16 * u, 12 * u, 16 * u, "#76E2C2", 3 * u);
-        desk(ox + 22 * u, gy, u, t);
+        pill("Valdel Engineers & Constructors", ox + 0.1 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
+        const rx = ox + 0.3 * W;
+        R(rx, gy - 108 * u, 34 * u, 100 * u, "#10192b", 3, "#36466a");
+        for (let n = 0; n < 6; n++) { R(rx + 3 * u, gy - 103 * u + n * 15.5 * u, 28 * u, 11 * u, "#1b2840", 2, "#2f4066"); c.fillStyle = (Math.floor(t / 320) + n) % 3 ? "#76E2C2" : "#F5B14C"; c.fillRect(rx + 6 * u, gy - 99 * u + n * 15.5 * u, 3 * u, 3 * u); }
+        obj(1, "rack", rx + 17 * u, gy - 110 * u);
+        if (!(st.i === 0 && st.q < 0.84)) R(ox - 40 * u, gy - 16 * u, 12 * u, 16 * u, "#76E2C2", 3 * u);
+        const a = desk(ox + 22 * u, gy, u, t); obj(1, "term", a[0], a[1]);
+        if (settled === 1) { c.fillStyle = "#76E2C2"; c.font = `600 ${Math.round(fsz)}px ui-monospace, monospace`; c.fillText("$ terraform apply", a[0] - 4 * u, a[1] + 34 * u + (step % 2) * 0); }
       } else if (sc === 2) {
         R(ox - 0.34 * W, gy - 130 * u, 0.95 * W, 130 * u, "#0c1a2c", 4);
-        pill("Synchrony", ox + 0.1 * W, gy - 148 * u, 11 + u * 1.4, "#76E2C2");
-        c.save(); c.globalAlpha = settled === 2 || (st.i === 2 && st.q < 0.12) ? 1 : 0.4;
+        pill("Synchrony", ox + 0.1 * W, gy - 166 * u, 11 + u * 1.4, "#76E2C2");
+        const live = settled === 2 || (st.i === 1 && st.q > 0.8);
+        c.save(); c.globalAlpha = live ? 1 : 0.4;
         R(ox - 0.3 * W, gy - 112 * u, 0.24 * W, 70 * u, "#06101c", 3, "#36466a");
         for (let n = 0; n < 8; n++) { const w = 20 + ((n * 37 + Math.floor(t / 500) * 11) % 50); c.fillStyle = n % 4 === 1 ? "#F5B14C" : "#76E2C2"; c.fillRect(ox - 0.29 * W + 6, gy - 106 * u + n * 8 * u, w * u * 0.9, 3 * u); }
-        T("centralized logging", ox - 0.29 * W + 6, gy - 120 * u, 9 + u, "#C9CCD6");
+        T("centralized logging", ox - 0.29 * W + 6, gy - 120 * u, fsz, "#C9CCD6");
         R(ox - 0.04 * W, gy - 112 * u, 0.3 * W, 70 * u, "#06101c", 3, "#36466a");
         c.strokeStyle = "#B8AAFF"; c.lineWidth = 2; c.beginPath(); for (let n = 0; n <= 20; n++) { const x = ox - 0.03 * W + (n / 20) * 0.28 * W, y = gy - 70 * u - Math.sin(n * 0.8 + t / 700) * 12 * u - n * 0.6 * u; n ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
         c.fillStyle = "#76E2C2"; for (let n = 0; n < 6; n++) c.fillRect(ox - 0.03 * W + n * 14 * u, gy - 48 * u - (6 + ((n * 7) % 12)) * u, 8 * u, (6 + ((n * 7) % 12)) * u);
-        T("real-time monitoring", ox - 0.03 * W + 4, gy - 120 * u, 9 + u, "#C9CCD6");
+        T("real-time monitoring", ox - 0.03 * W + 4, gy - 120 * u, fsz, "#C9CCD6");
         R(ox + 0.28 * W, gy - 112 * u, 0.2 * W, 70 * u, "#06101c", 3, "#36466a");
-        T("security patching", ox + 0.29 * W, gy - 120 * u, 9 + u, "#C9CCD6");
-        for (let n = 0; n < 4; n++) { c.fillStyle = "#76E2C2"; c.beginPath(); c.arc(ox + 0.3 * W + 4, gy - 98 * u + n * 14 * u, 3.5 * u, 0, 7); c.fill(); R(ox + 0.3 * W + 14 * u, gy - 100 * u + n * 14 * u, 34 * u, 4 * u, "#36466a", 2); }
+        T("security patching", ox + 0.29 * W, gy - 120 * u, fsz, "#C9CCD6");
+        const pr = settled === 2 ? (t / 700) % 4 : 4;
+        for (let n = 0; n < 4; n++) { const done = n < pr; c.fillStyle = done ? "#76E2C2" : "#F5B14C"; c.beginPath(); c.arc(ox + 0.3 * W + 4, gy - 98 * u + n * 14 * u, 3.5 * u, 0, 7); c.fill(); R(ox + 0.3 * W + 14 * u, gy - 100 * u + n * 14 * u, 34 * u, 4 * u, "#36466a", 2); if (done) R(ox + 0.3 * W + 14 * u, gy - 100 * u + n * 14 * u, 34 * u, 4 * u, "rgba(118,226,194,.55)", 2); }
         c.restore();
+        obj(2, "logs", ox - 0.18 * W, gy - 126 * u); obj(2, "dash", ox + 0.11 * W, gy - 126 * u); obj(2, "patch", ox + 0.38 * W, gy - 126 * u);
         desk(ox + 22 * u, gy, u, t);
       } else if (sc === 3) {
-        building(ox + 0.28 * W, gy, 0.3 * W, 100 * u, "#5b4a8a", "Wichita State University", u, 4);
-        R(ox + 0.3 * W, gy - 132 * u, 14 * u, 34 * u, "#7a68b0", 2); c.fillStyle = "#F5F1E8"; c.beginPath(); c.arc(ox + 0.3 * W + 7 * u, gy - 120 * u, 4.5 * u, 0, 7); c.fill();
+        building(ox - 0.12 * W, gy, 0.6 * W, 118 * u, "#5b4a8a", "Wichita State University", u, 8);
+        R(ox + 0.02 * W, gy - 98 * u, 0.17 * W, 50 * u, "#F5F1E8", 3, "#B8AAFF"); T("Classroom", ox + 0.105 * W, gy - 90 * u, fsz, "#182235", "center");
+        c.fillStyle = "#6b7aa8"; for (let n = 0; n < 3; n++) c.fillRect(ox + 0.035 * W, gy - 80 * u + n * 8 * u, (0.12 - n * 0.025) * W, 2 * u);
+        obj(3, "board", ox + 0.105 * W, gy - 100 * u);
         R(ox - 18 * u, gy - 14 * u, 60 * u, 4 * u, "#7a5b3a", 1); R(ox - 14 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33"); R(ox + 34 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33");
-        desk(ox + 0.2 * W + 22 * u, gy, u, t, "chart");
+        const lx = ox + 0.25 * W;
+        R(lx - 0.02 * W, gy - 100 * u, 0.22 * W, 62 * u, "#0f1a2e", 3, "#76E2C2"); T("Research lab", lx + 0.09 * W, gy - 92 * u, fsz, "#76E2C2", "center");
+        R(lx + 0.12 * W, gy - 36 * u - 14 * u, 10 * u, 14 * u, "rgba(184,170,255,.5)", 2, "#B8AAFF"); R(lx + 0.12 * W + 2 * u, gy - 36 * u - 9 * u + (Math.sin(t / 400) + 1) * 1.2 * u, 6 * u, 5 * u, "#76E2C2", 1);
+        const a = desk(lx + 22 * u, gy, u, t, "chart"); obj(4, "lab", a[0], a[1]);
       } else if (sc === 4) {
         R(ox - 0.34 * W, gy - 120 * u, 0.95 * W, 120 * u, "#1e2e4a", 4);
         pill("Scholar IT Solutions", ox + 0.12 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
         R(ox + 0.12 * W, gy - 104 * u, 0.2 * W, 56 * u, "#06101c", 3, "#36466a");
         c.fillStyle = "#B8AAFF"; for (let n = 0; n < 6; n++) c.fillRect(ox + 0.13 * W + n * 14 * u, gy - 54 * u - (8 + ((n * 9) % 24)) * u, 9 * u, (8 + ((n * 9) % 24)) * u);
-        T("integration data", ox + 0.13 * W, gy - 112 * u, 9 + u, "#C9CCD6");
+        T("integration data", ox + 0.13 * W, gy - 112 * u, fsz, "#C9CCD6");
+        obj(5, "chart", ox + 0.22 * W, gy - 108 * u);
         const m = (t / 900) % 3;
         for (let n = 0; n < 3; n++) { const k = ((m + n) % 3) / 3; R(ox + 0.6 * V + k * 0.22 * V, gy - 92 * u + (n % 2) * 14 * u, 16 * u, 10 * u, n === 1 ? "#76E2C2" : "#F5F1E8", 2); }
-        T("SAP · Oracle ERP", ox + 0.6 * V, gy - 108 * u, 9 + u, "#C9CCD6");
-        desk(ox + 22 * u, gy, u, t, "chart");
+        T("SAP · Oracle ERP", ox + 0.6 * V, gy - 108 * u, fsz, "#C9CCD6");
+        obj(5, "erp", ox + 0.72 * V, gy - 112 * u);
+        const a = desk(ox + 22 * u, gy, u, t, "chart"); obj(5, "ws", a[0], a[1]);
       } else if (sc === 5) {
         R(ox - 0.34 * W, gy - 150 * u, 1.0 * W, 150 * u, "#102442", 4);
         pill("Disney Cruise Line · delivery pipeline", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#76E2C2");
-        const y0 = gy - 80 * u, xs = [ox + 0.16 * V, ox + 0.52 * V, ox + 0.88 * V];
+        const y0 = gy - 82 * u, xs = [ox + 0.16 * V, ox + 0.52 * V, ox + 0.88 * V];
         c.strokeStyle = "rgba(118,226,194,.45)"; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(xs[0], y0); c.lineTo(xs[2], y0); c.stroke(); c.setLineDash([]);
-        const labels = ["Jenkins / Harness", "Helm", "Kubernetes"];
-        const bw = Math.min(144 * u, 0.3 * V), fs = Math.min(9.5 + u, bw / 5.8); xs.forEach((x, n) => { R(x - bw / 2, y0 - 18 * u, bw, 36 * u, "#182235", 6, n === 2 ? "#76E2C2" : "#B8AAFF"); const ls = labels[n].split(" / "); ls.forEach((l, m) => T(l + (ls.length > 1 && m === 0 ? " /" : ""), x, y0 + (m - (ls.length - 1) / 2) * (fs + 3), fs, "#F5F1E8", "center")); });
-        for (let n = 0; n < 6; n++) R(xs[2] - 24 * u + (n % 3) * 17 * u, y0 + 24 * u + Math.floor(n / 3) * 12 * u, 13 * u, 8 * u, "#1E5A52", 2, "#76E2C2");
-        const p = (t / 2400) % 1, px = mix(xs[0] - bw / 2, xs[2] - bw / 2, p); c.fillStyle = "#F5F1E8"; c.shadowColor = "#76E2C2"; c.shadowBlur = 10; c.fillRect(px - 5 * u, y0 - 5 * u, 10 * u, 10 * u); c.shadowBlur = 0;
-        pill("Rancher → RKE2", xs[2], y0 - 34 * u, 10 + u, "#F5F1E8");
+        const labels = ["Jenkins / Harness", "Helm", "Kubernetes"], keys = ["ci", "helm", "k8s"], cur = settled === 6 ? step % 5 : 4;
+        const bw = Math.min(144 * u, 0.3 * V), fs = Math.min(9.5 + u, bw / 5.8);
+        xs.forEach((x, n) => {
+          const lit = cur >= n; R(x - bw / 2, y0 - 18 * u, bw, 36 * u, lit ? "#1d3a4c" : "#182235", 6, lit ? "#76E2C2" : "#B8AAFF");
+          const ls = labels[n].split(" / "); ls.forEach((l, m) => T(l + (ls.length > 1 && m === 0 ? " /" : ""), x, y0 + (m - (ls.length - 1) / 2) * (fs + 3), fs, "#F5F1E8", "center"));
+          obj(6, keys[n], x, y0 - 22 * u);
+        });
+        for (let n = 0; n < 6; n++) R(xs[2] - 24 * u + (n % 3) * 17 * u, y0 + 24 * u + Math.floor(n / 3) * 12 * u, 13 * u, 8 * u, cur >= 2 ? "#2a8a7a" : "#1E5A52", 2, "#76E2C2");
+        const p = (t / 2400) % 1, px = mix(xs[0] - bw / 2, xs[2] - bw / 2, p); c.fillStyle = "#F5F1E8"; c.shadowColor = "#76E2C2"; c.shadowBlur = 10; c.fillRect(px - 5 * u, y0 - 5 * u + 22 * u, 10 * u, 6 * u); c.shadowBlur = 0;
+        c.save(); c.globalAlpha = cur >= 3 || settled !== 6 ? 1 : 0.55; pill("Rancher → RKE2", xs[2], y0 - 42 * u, 10 + u, "#F5F1E8"); c.restore();
+        obj(6, "rke", xs[2] + 0.07 * V, y0 - 42 * u);
         desk(ox + 22 * u, gy, u, t);
       } else if (sc === 6) {
         R(ox - 0.34 * W, gy - 150 * u, 1.0 * W, 150 * u, "#161339", 4);
-        pill("CEI · migration and validation", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#B8AAFF");
-        const y0 = gy - 82 * u, a = ox + 0.1 * V, b = ox + 0.45 * V, d = ox + 0.82 * V;
-        const gate = (x: number, lab: string, ok: boolean) => { R(x - 30 * u, y0 - 22 * u, 60 * u, 44 * u, "#182235", 6, ok ? "#76E2C2" : "#B8AAFF"); T(lab, x, y0 - 12 * u, 9.5 + u, "#F5F1E8", "center"); };
-        gate(b, "Migrate", false); gate(d, "Validate", true);
-        const p = (t / 3200) % 1, rx = mix(a - 20 * u, d + 10 * u, p);
-        R(rx - 8 * u, y0 + 1 * u, 16 * u, 12 * u, "#F5F1E8", 2); R(rx - 8 * u, y0 - 2 * u, 7 * u, 4 * u, "#F5F1E8", 1);
-        if (p > 0.82) T("✓", d, y0 + 8 * u, 16 * u, "#76E2C2", "center");
-        pill("GitHub Actions", ox + 0.3 * V, gy - 118 * u, 10 + u, "#76E2C2"); pill("AI-assisted DevOps", ox + 0.8 * V, gy - 134 * u, 10 + u, "#B8AAFF");
+        pill("CEI · migrate, validate, deliver", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#B8AAFF");
+        const y0 = gy - 84 * u, xs = [0.07, 0.32, 0.58, 0.86].map((k) => ox + k * V), bw = Math.min(56 * u, 0.22 * V), fs = Math.min(9 + u * 0.8, bw / 4.6);
+        c.strokeStyle = "rgba(118,226,194,.4)"; c.lineWidth = 2; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(xs[0], y0); c.lineTo(xs[3], y0); c.stroke(); c.setLineDash([]);
+        const cur = settled === 7 ? step % 5 : 4, labs: [string, string][] = [["Repo", ""], ["Migrate", "automation"], ["Validate", "AI-assisted"], ["CI/CD", "Actions"]], keys = ["", "migrate", "validate", "cicd"];
+        xs.forEach((x, n) => {
+          if (n === 0) { R(x - 9 * u, y0 - 10 * u, 18 * u, 20 * u, "#F5F1E8", 2); R(x - 9 * u, y0 - 13 * u, 8 * u, 4 * u, "#F5F1E8", 1); T("repo", x, y0 + 20 * u, fs, "#C9CCD6", "center"); return; }
+          const lit = cur >= n; R(x - bw / 2, y0 - 21 * u, bw, 42 * u, lit ? "#1d3a4c" : "#182235", 6, lit ? "#76E2C2" : "#B8AAFF");
+          T(labs[n][0], x, y0 - 6 * u, fs, "#F5F1E8", "center"); T(labs[n][1], x, y0 + 8 * u, fs * 0.82, lit ? "#76E2C2" : "#C9CCD6", "center");
+          if (lit && cur >= 3 && n === 3) T("✓", x, y0 - 28 * u, 14 * u, "#76E2C2", "center");
+          obj(7, keys[n], x, y0 - 26 * u);
+        });
+        const p = settled === 7 ? clamp(((t - settleAt) % 4750) / 3800) : 1, rx = mix(xs[0], xs[3], p);
+        R(rx - 6 * u, y0 + 24 * u, 12 * u, 9 * u, "#F5F1E8", 2); R(rx - 6 * u, y0 + 22 * u, 5 * u, 3 * u, "#F5F1E8", 1);
         desk(ox + 22 * u, gy, u, t);
       }
     }
 
     // ---------- flight overlay (drawn offscreen, then composited) ----------
     function flight(f: number) {
+      if (W < 10 || H < 10) return;
       c = fx;
       const t = 3700 + f * 9600;
       const sA = Math.min(W / 36, H / 19), sB = W / 232, sC = W / 100;
@@ -441,22 +582,31 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
 
     // ---------- main frame ----------
     function frame(now: number) {
-      const s = curS >= 0 ? curS : sNow(), L = locate(s);
+      const s = curS >= 0 ? curS : sNow(), L = locate(s), q = L.q;
       c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const k in HP) delete HP[k];
       const u = clamp(H / 290, 0.85, 2.2), gy = H * 0.8, chx = W * (W > 700 ? 0.32 : 0.3), t = now;
-      let pan = SP[L.i], cdx = 0, vehicle = "", pose = "type", bag = false;
-      const tr = (a: number, b: number) => sm(seg(L.q, a, b));
-      if (L.k === "walk") { pan = mix(0, 1, tr(0.14, 0.86)); pose = L.q < 0.06 ? "read" : L.q < 0.14 ? "stand" : L.q < 0.88 ? "walk" : "type"; bag = L.q >= 0.1 && L.q < 0.88; }
-      else if (L.k === "bike") { pan = mix(1, 2, tr(0.13, 0.87)); if (L.q >= 0.13 && L.q < 0.87) vehicle = "bike"; }
+      const tr = (a: number, b: number) => sm(seg(q, a, b)), ARR = 1 - SETL;
+      let pan = SPN[L.i], cdx = 0, vehicle = "", vx = 0, rider = true, pose = "type", bag = false, showPerson = true, parkedTaxi = 0, zk = 1;
+      if (L.k === "walk") { pan = mix(SPN[0], SPN[1], tr(SETL, ARR)); pose = q < 0.06 ? "read" : q < SETL ? "stand" : q < ARR ? "walk" : "type"; bag = q >= 0.1 && q < ARR; }
       else if (L.k === "fly") {
-        pan = L.q < 0.3 ? mix(2, 2.5, tr(0.12, 0.3)) : L.q < 0.86 ? 2.5 : mix(2.5, 3, tr(0.86, 0.98));
-        vehicle = L.q >= 0.12 && L.q < 0.5 ? "car" : L.q >= 0.86 && L.q < 0.98 ? "taxi" : "";
-        pose = L.q >= 0.98 ? "read" : "type";
-      } else if (L.k === "stay") { pose = L.q < 0.14 ? "read" : L.q < 0.86 ? "walk" : "type"; cdx = tr(0.14, 0.86) * 0.2 * W; }
-      else { pan = mix(SP[L.i], SP[L.i + 1], tr(0.13, 0.87)); if (L.q >= 0.13 && L.q < 0.87) vehicle = "car"; }
+        pan = q < 0.5 ? mix(2, 2.5, tr(0.07, 0.17)) : mix(2.5, 3, tr(0.93, 0.99));
+        if (q < 0.07) pose = "type";
+        else if (q < 0.17) { vehicle = "teal"; showPerson = false; }
+        else if (q < 0.26) { vehicle = "teal"; rider = false; pose = q < 0.19 ? "stand" : "walk"; cdx = tr(0.19, 0.26) * 0.14 * W; bag = true; }
+        else if (q < 0.86) showPerson = false;
+        else if (q < 0.93) { pose = "phone"; if (q >= 0.9) { vehicle = "taxi"; rider = false; vx = (1 - tr(0.9, 0.93)) * 0.55 * W; } }
+        else if (q < 0.96) { vehicle = "taxi"; showPerson = false; }
+        else { pose = q < 0.99 ? "stand" : "read"; parkedTaxi = 1; }
+        const zc = chx + 0.2 * W - W / 2; void zc;
+        zk = q < 0.42 ? 1 - 0.45 * tr(0.28, 0.42) : q < 0.76 ? 0.55 : 0.55 + 0.45 * tr(0.76, 0.86);
+      } else if (L.k === "stay") { pan = mix(3, 3.25, tr(0.4, 0.6)); pose = q < 0.4 ? "read" : q < 0.6 ? "walk" : "type"; parkedTaxi = q < 0.5 ? 1 : 0; }
+      else { pan = mix(SPN[L.i], SPN[L.i + 1], tr(SETL, ARR)); if (q >= SETL && q < ARR) { vehicle = L.k; showPerson = false; } }
 
       const [s0, s1] = sky(pan); const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, s0); g.addColorStop(1, s1); c.fillStyle = g; c.fillRect(0, 0, W, H);
-      // layered backdrop: stars, far skyline, nearer skyline, each moving at its own parallax rate
+      const ax0 = chx + (2.5 - pan) * W;
+      c.save();
+      if (zk !== 1) { const zx = ax0 + 0.2 * W, zy = gy - 20 * u; c.translate(zx, zy); c.scale(zk, zk); c.translate(-zx, -zy); }
       c.fillStyle = "rgba(245,241,232,.55)";
       for (let n = 0; n < 40; n++) { const sp = W * 1.5, x = (((n * 211) % 1000) / 1000) * sp - pan * W * 0.05; c.fillRect((((x % sp) + sp) % sp) - W * 0.25, (((n * 97) % 100) / 100) * H * 0.5, 1.4, 1.4); }
       const layer = (par: number, base: number, col: string, hh: number, w0: number, seed: number) => {
@@ -464,36 +614,67 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         for (let n = st; n < st + cnt; n++) { const h = hh * (0.45 + ((n * seed + 70) % 7) / 10); c.fillRect(n * w0 + o, base - h, w0 - 3, h + 2); }
       };
       layer(0.25, gy - 6, "rgba(12,16,24,.28)", 120 * u, 46 * u, 5); layer(0.5, gy - 2, "rgba(12,16,24,.34)", 70 * u, 34 * u, 3);
-      R(0, gy, W, H - gy, "#0c1220"); R(0, gy, W, 4 * u, "#2a3558"); c.fillStyle = "#F5F1E8";
+      R(-2 * W, gy, 5 * W, H - gy + 400, "#0c1220"); R(-2 * W, gy, 5 * W, 4 * u, "#2a3558"); c.fillStyle = "#F5F1E8";
       const dash = 38 * u, doff = (-pan * W) % (dash * 2);
       for (let x = doff - dash * 2; x < W + dash; x += dash * 2) c.fillRect(x, gy + 0.55 * (H - gy), dash, 2.2);
-      const ax0 = chx + (2.5 - pan) * W;
+
+      // Airport: boarding on the way out, arrival on the way back. Same terminal, same camera.
       if (ax0 > -W && ax0 < W * 2) {
         c.save(); c.globalAlpha = 1 - sm(seg(pan, 2.72, 2.95));
-        R(ax0 - 0.05 * W, gy - 70 * u, 0.3 * W, 70 * u, "#2c3c64", 4); R(ax0, gy - 94 * u, 0.2 * W, 24 * u, "#364a7a", 4); pill("Airport · illustrative", ax0 + 0.1 * W, gy - 108 * u, 11 + u * 1.4, "#B8AAFF");
-        for (let n = 0; n < 5; n++) R(ax0 - 0.03 * W + n * 0.055 * W, gy - 56 * u, 0.035 * W, 22 * u, "rgba(245,241,232,.25)", 2);
-        drawPlane(c, ax0 + 0.32 * W, gy - 14 * u, 0, 2.6 * u); c.restore();
+        const arrival = L.k === "fly" && q > 0.5;
+        R(ax0 - 0.05 * W, gy - 74 * u, 0.3 * W, 74 * u, "#2c3c64", 4); R(ax0, gy - 98 * u, 0.2 * W, 24 * u, "#364a7a", 4); R(ax0 + 0.17 * W, gy - 124 * u, 8 * u, 50 * u, "#364a7a", 2); R(ax0 + 0.16 * W, gy - 132 * u, 12 * u, 10 * u, "#76E2C2", 2);
+        pill(arrival ? "Wichita airport · arrival" : "Airport · departure", ax0 + 0.1 * W, gy - 114 * u, 11 + u * 1.4, "#B8AAFF");
+        for (let n = 0; n < 5; n++) R(ax0 - 0.03 * W + n * 0.055 * W, gy - 58 * u, 0.035 * W, 24 * u, "rgba(245,241,232,.28)", 2);
+        R(ax0 + 0.25 * W, gy - 44 * u, 0.04 * W, 10 * u, "#36466a", 2);
+        let plx = ax0 + 0.34 * W, ply = gy - 14 * u, pla = 0, plv = true;
+        if (L.k === "fly") {
+          if (q >= 0.3 && q < 0.44) { const b = seg(q, 0.3, 0.44); plx += b * b * 0.55 * W; ply -= Math.pow(b, 2.2) * 70 * u; pla = -0.32 * Math.pow(b, 1.5); }
+          else if (q >= 0.44 && q < 0.8) plv = false;
+          else if (q >= 0.8 && q < 0.9) { const b = sm(seg(q, 0.8, 0.9)); plx -= (1 - b) * 0.45 * W; ply -= (1 - b) * 40 * u; pla = 0.18 * (1 - b); }
+        } else if (L.k === "walk" || L.k === "moto") plv = true;
+        if (plv) drawPlane(c, plx, ply, pla, 1.7 * u);
+        if (L.k === "fly" && q >= 0.17 && q < 0.3) { c.fillStyle = "#76E2C2"; c.fillRect(ax0 + 0.255 * W, gy - 38 * u, 0.03 * W, 2 * u); }
+        c.restore();
       }
-      for (let sc = 0; sc <= 6; sc++) { const ox = chx + (sc - pan) * W; if (ox > -W * 1.1 && ox < W * 1.6) sceneProps(sc, ox, gy, u, t, L, W, L.settled); }
-      const px = chx + cdx, ph = (pan * W + cdx) / (9 * u);
-      if (vehicle === "bike") bike(px, gy + 2 * u, u * 1.05, ph, t);
-      else if (vehicle === "car") car(px, gy + 3 * u, u * 1.05, ph, false, t);
-      else if (vehicle === "taxi") car(px, gy + 3 * u, u * 1.05, ph, true, t);
-      else person(px, gy + 2 * u, u * 1.1, pose, pose === "walk" ? ph : 0, bag, t);
-      if (L.k === "fly" && L.q > 0.4 && L.q < 0.9 && land.length) {
-        const al = sm(seg(L.q, 0.42, 0.52)) * (1 - sm(seg(L.q, 0.8, 0.88)));
-        if (al > 0.01) { flight(seg(L.q, 0.5, 0.8)); c.save(); c.setTransform(1, 0, 0, 1, 0, 0); c.globalAlpha = al; c.drawImage(offCv, 0, 0); c.restore(); c.setTransform(dpr, 0, 0, dpr, 0, 0); }
-      } else delete canvas.dataset.plane;
-      canvas.dataset.s = s.toFixed(2); canvas.dataset.pose = vehicle || pose;
+      for (let sc = 0; sc <= 6; sc++) { const ox = chx + (sc - pan) * W; if (ox > -W * 1.1 && ox < W * 1.6) {
+        // The terminal sits between Synchrony and Wichita, so those scenes yield to it while the camera is there.
+        const al = sc === 2 ? 1 - sm(seg(pan, 2.08, 2.3)) : sc === 3 ? sm(seg(pan, 2.62, 2.86)) : 1;
+        if (al < 0.02) continue; c.save(); c.globalAlpha = al; sceneProps(sc, ox, gy, u, t, L, W, L.settled); c.restore(); } }
+      const px = chx + cdx;
+      if (parkedTaxi) { const off = L.k === "fly" ? 0.1 * W * seg(q, 0.96, 0.99) : 0.1 * W; car(chx + (3 - pan) * W - off + (L.k === "fly" ? 0 : 0), gy + 3 * u, u * 1.05, 0, "taxi", t, false); }
+      const ph = (pan * W + cdx) / (9 * u);
+      if (vehicle) {
+        const vxp = (vehicle === "teal" && !rider ? chx : px) + vx;
+        if (vehicle === "moto") moto(vxp, gy + 2 * u, u * 1.05, ph, t);
+        else if (vehicle === "bus") bus(vxp, gy + 3 * u, u * 1.1, ph, t);
+        else car(vxp, gy + 3 * u, u * 1.05, ph, vehicle, t, rider && showPerson === false);
+        if (CAPTION[vehicle]) pill(CAPTION[vehicle], vxp, gy - (vehicle === "suv" ? 70 : vehicle === "bus" ? 66 : 56) * u, 9 + u, "#B8AAFF");
+      }
+      if (showPerson) person(px, gy + 2 * u, u * 1.1, pose, pose === "walk" ? ph : 0, bag, t);
+      if (pose === "phone" && showPerson) { c.save(); c.globalAlpha = 1; pill(q < 0.9 ? "Booking a taxi…" : "Taxi arriving", px, gy - 66 * u, 10 + u, "#F4C430"); c.restore(); }
+      c.restore();
 
-      if (L.active !== activeStop) {
-        activeStop = L.active; items.forEach((el, n) => el.classList.toggle("is-active", n === activeStop));
+      if (L.k === "fly" && q > 0.34 && q < 0.86 && land.length) {
+        const al = sm(seg(q, 0.34, 0.44)) * (1 - sm(seg(q, 0.76, 0.86)));
+        if (al > 0.01) {
+          flight(seg(q, 0.42, 0.78)); const ms = mix(1.3, 1, sm(seg(q, 0.34, 0.46)));
+          c.save(); c.setTransform(ms, 0, 0, ms, (1 - ms) * canvas.width / 2, (1 - ms) * canvas.height / 2); c.globalAlpha = al; c.drawImage(offCv, 0, 0); c.restore(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      } else delete canvas.dataset.plane;
+      canvas.dataset.s = s.toFixed(2); canvas.dataset.pose = vehicle || pose; canvas.dataset.veh = vehicle; canvas.dataset.leg = L.leg ? "1" : "";
+
+      if (L.active !== activeStop || L.leg !== legOn) {
+        activeStop = L.active; legOn = L.leg; items.forEach((el, n) => el.classList.toggle("is-active", !legOn && n === activeStop)); legCard.classList.toggle("is-active", legOn);
         chips.forEach((el, n) => (n === activeStop ? el.setAttribute("aria-current", "step") : el.removeAttribute("aria-current")));
         const nav = chips[activeStop]?.parentElement, ch = chips[activeStop];
         if (nav && ch) nav.scrollTo({ left: ch.offsetLeft - nav.clientWidth / 2 + ch.offsetWidth / 2, behavior: "smooth" });
       }
-      if (L.settled !== settledStop || arrive !== L.arrive) { settledStop = L.settled; arrive = L.arrive; items.forEach((el, n) => { el.classList.toggle("is-on", n === settledStop); el.classList.toggle("is-arrive", arrive && n === 3); }); }
-      root.style.setProperty("--p", String(s / TOTAL));
+      if (L.settled !== settledStop || arrive !== L.arrive) {
+        if (L.settled !== settledStop) { settleAt = now; hideTip(); }
+        settledStop = L.settled; arrive = L.arrive; items.forEach((el, n) => { el.classList.toggle("is-on", n === settledStop); el.classList.toggle("is-arrive", arrive && n === 3); });
+      }
+      syncHot();
+      root.style.setProperty("--p", String(s / TOTAL)); music.setProgress(s / TOTAL);
       hint.style.opacity = s < 0.15 ? "1" : "0";
     }
 
@@ -503,7 +684,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       if (playing) {
         const g = geometry(), dt = lastNow ? Math.min(now - lastNow, 60) : 16;
         if (Math.abs(pos - scrollY) > 2) pos = scrollY;
-        const nxt = (pos += (g.range / 78000) * dt);
+        const nxt = (pos += (g.range / 95000) * dt);
         if (nxt >= g.top + g.range - 1) { scrollTo({ top: g.top + g.range, behavior: "instant" }); setPlaying(false); } else scrollTo({ top: nxt, behavior: "instant" });
       }
       lastNow = now; frame(now); raf = requestAnimationFrame(loop);
@@ -527,7 +708,20 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       const n = chips.indexOf(document.activeElement as HTMLButtonElement); if (n < 0) return;
       chips[clamp(n + (k === "ArrowRight" ? 1 : -1), 0, chips.length - 1)].focus(); e.preventDefault();
     });
-    playBtn.addEventListener("click", () => setPlaying(!playing));
+    // Soundtrack: opt-in, quiet, follows the journey (plays while playing or being scrolled), ducks under the AI guide.
+    const musicBtn = $<HTMLButtonElement>("[data-music]"), music = createMusic();
+    let lastScroll = 0, hold = false, holdAt = 0;
+    const syncMusic = () => music.setActive(music.on && visible && !document.hidden && !hold && (playing || performance.now() - lastScroll < 2500));
+    musicBtn.addEventListener("click", async () => {
+      const v = !music.on; await music.setOn(v); hold = false; lastScroll = performance.now(); music.setProgress(curS >= 0 ? curS / TOTAL : sNow() / TOTAL);
+      musicBtn.setAttribute("aria-pressed", String(v)); musicBtn.textContent = v ? "Music on" : "Music off"; musicBtn.setAttribute("aria-label", `Journey soundtrack, ${v ? "on" : "off"}`); syncMusic();
+    });
+    addEventListener("snk:speech", (e) => music.setDuck(!!(e as CustomEvent).detail));
+    addEventListener("scroll", () => { if (performance.now() - holdAt < 600) return; lastScroll = performance.now(); hold = false; syncMusic(); }, { passive: true });
+    document.addEventListener("visibilitychange", syncMusic);
+    setInterval(syncMusic, 600);
+    root.addEventListener("jr:music-probe", () => { root.dataset.musicGain = music.gain.toFixed(3); root.dataset.musicState = music.state; });
+    playBtn.addEventListener("click", () => { if (playing) { hold = true; holdAt = performance.now(); } setPlaying(!playing); syncMusic(); });
     for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, (e) => { if (playing && !(e.target instanceof HTMLElement && e.target.closest("[data-play-journey]"))) setPlaying(false); }, { passive: true });
     document.addEventListener("visibilitychange", kick);
     new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "100px" }).observe(track);

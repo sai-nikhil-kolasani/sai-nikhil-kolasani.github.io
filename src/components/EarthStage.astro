@@ -14,7 +14,7 @@ const alts: Record<string, string> = {
 <section id="earth" class="earth-stage" aria-labelledby="earth-h" data-earth data-land={withBase("/data/land-110m.json")}>
   <div class="wrap earth-grid">
     <div class="earth-copy">
-      <p class="eyebrow-light">Explore</p>
+      <p class="eyebrow-light">02 · Explore the Earth</p>
       <h2 id="earth-h" class="earth-h">Turn the globe to choose a chapter</h2>
       <p class="earth-sub">Drag the globe, move the control, tap a label, or use the arrow keys. Landmarks and a few technology markers sit on the globe.</p>
       <div class="earth-card" aria-live="polite" data-earth-card>
@@ -48,7 +48,8 @@ const alts: Record<string, string> = {
 </section>
 
 <style is:global>
-  .earth-stage { --shift: 0; background: radial-gradient(ellipse at calc(70% - var(--shift) * 30%) 30%, #182235 0%, #0C1018 70%); color: #F5F1E8; padding: 3.5rem 0 4rem; position: relative; overflow: hidden; }
+  .earth-stage { --shift: 0; background: none; color: #F5F1E8; padding: 1rem 0 4rem; position: relative; overflow: hidden; z-index: 2; }
+  @media (min-width: 900px) { .earth-stage { margin-top: -32rem; padding-top: 0; pointer-events: none; overflow: visible; } .earth-stage .earth-grid > * { pointer-events: auto; } .earth-stage .earth-copy { margin-top: 33rem; } .earth-stage .earth-col { margin-top: 1rem; } .earth-stage .earth-grid { align-items: start; } }
   .earth-grid { display: grid; gap: 1.5rem; align-items: center; position: relative; }
   .earth-h { color: #F5F1E8 !important; font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 700; margin-bottom: .6rem; }
   .earth-sub { color: #C9CCD6; margin-bottom: 1.25rem; }
@@ -64,7 +65,7 @@ const alts: Record<string, string> = {
   @media (min-width: 900px) { .earth-grid { grid-template-columns: 1fr 1.1fr; gap: 3rem; } .earth-col { order: 2; max-width: 34rem; } }
   .earth-stage::before, .earth-stage::after { content: ""; position: absolute; inset: 0; pointer-events: none; }
   .earth-stage::before { background: radial-gradient(ellipse 45% 40% at 72% 40%, rgba(184,170,255, calc(.10 + var(--shift) * .16)), transparent 70%); }
-  .earth-stage::after { background: radial-gradient(ellipse 50% 35% at 30% 90%, rgba(118,226,194, calc(.04 + var(--shift) * .14)), transparent 70%); }
+  .earth-stage::after { background: none; }
   .earth-stage > * { position: relative; z-index: 1; }
   .earth-view::before { content: ""; position: absolute; inset: -6%; border-radius: 50%; pointer-events: none; z-index: -1; background: radial-gradient(circle, transparent 56%, rgba(90,150,255,.16) 62%, transparent 72%); }
   .earth-view { position: relative; aspect-ratio: 1; touch-action: pan-y; cursor: grab; border-radius: 1rem; }

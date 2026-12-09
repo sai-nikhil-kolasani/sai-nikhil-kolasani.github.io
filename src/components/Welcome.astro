@@ -8,16 +8,23 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
 <section class="hero" aria-labelledby="hero-h">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
+    <p class="hero-no" aria-hidden="true">01 · Meet SNK</p>
+    <h1 id="hero-h" class="hero-title">
+      <span class="mask"><span class="hero-meet">Meet SNK</span></span>
+      <span class="mask hero-name-mask"><span class="hero-name">{DISPLAY_NAME}</span></span>
+    </h1>
     <div class="hero-copy">
-      <h1 id="hero-h" class="hero-title">
-        <span class="hero-meet">Meet SNK</span>
-        <span class="hero-name">{DISPLAY_NAME}</span>
-      </h1>
       <p class="hero-role">{POSITIONING}</p>
       <div class="hero-actions">
-        <button type="button" class="btn hero-play" data-play>Play welcome</button>
-        <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide me</button>
-        <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
+        <figure class="hero-portrait">
+          <img src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" fetchpriority="high" />
+          <figcaption class="sr-only">Portrait of {DISPLAY_NAME}</figcaption>
+        </figure>
+        <div class="hero-btns">
+          <button type="button" class="btn hero-play" data-play>Play welcome</button>
+          <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide me</button>
+          <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
+        </div>
       </div>
 
       <div class="welcome" data-welcome hidden>
@@ -52,29 +59,26 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
         </div>
       </section>
     </div>
-
-    <figure class="hero-portrait">
-      <img src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" fetchpriority="high" />
-      <figcaption class="sr-only">Portrait of {DISPLAY_NAME}</figcaption>
-    </figure>
   </div>
   <script type="application/json" id="welcome-data" set:html={JSON.stringify({ text: WELCOME_TEXT, audio: WELCOME_AUDIO, chapters: CHAPTERS.map((c) => ({ label: c.label, href: c.href, guide: c.guide, audio: c.audio })) })} />
 </section>
 
 <style is:global>
-  .hero { position: relative; overflow: hidden; background: #0C1018; color: #F5F1E8; }
-  .hero-bg { position: absolute; inset: 0; background: radial-gradient(ellipse at 85% 20%, rgba(184,170,255,.22), transparent 55%), radial-gradient(ellipse at 5% 100%, rgba(118,226,194,.14), transparent 50%); }
-  .hero-grid { position: relative; display: grid; gap: 2rem; padding-top: 3rem; padding-bottom: 3rem; align-items: center; }
-  @media (min-width: 860px) { .hero-grid { grid-template-columns: 1.3fr .7fr; padding-top: 4.5rem; padding-bottom: 4.5rem; } }
-  .hero-portrait { margin: 0; order: -1; }
-  @media (min-width: 860px) { .hero-portrait { order: 2; } }
-  .hero-portrait img { display: block; width: 9rem; aspect-ratio: 1; height: auto; object-fit: cover; object-position: 50% 50%; border-radius: 50%; border: 2px solid rgba(184,170,255,.55); box-shadow: 0 0 0 6px rgba(184,170,255,.12), 0 20px 60px rgba(0,0,0,.5); animation: hero-reveal .6s cubic-bezier(.2,.7,.2,1) both; }
-  @media (min-width: 860px) { .hero-portrait img { width: 100%; max-width: 17rem; margin-left: auto; } }
-  .hero-title { margin: 0; color: #F5F1E8; display: flex; flex-direction: column; gap: .35rem; }
-  .hero-meet { font-size: clamp(2.8rem, 9vw, 5rem); font-weight: 800; letter-spacing: -.02em; line-height: 1; background: linear-gradient(90deg, #F5F1E8, #B8AAFF 70%); -webkit-background-clip: text; background-clip: text; color: transparent; }
-  .hero-name { font-size: clamp(1.3rem, 3.5vw, 1.9rem); font-weight: 600; color: #F5F1E8; }
-  .hero-role { margin: .9rem 0 0; font-size: 1.1rem; font-weight: 600; color: #76E2C2; }
-  .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-top: 1.5rem; }
+  .hero { position: relative; overflow: visible; background: transparent; color: #F5F1E8; z-index: 3; }
+  .hero-bg { display: none; }
+  .hero-grid { position: relative; display: grid; gap: 1rem; padding-top: 2.2rem; padding-bottom: 2.5rem; }
+  @media (min-width: 900px) { .hero-grid { padding-top: 3.2rem; padding-bottom: 0; min-height: 32rem; align-content: start; } .hero-copy { max-width: 36rem; } }
+  .hero-no { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #76E2C2; }
+  .mask { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
+  .hero-title { margin: 0; color: #F5F1E8; pointer-events: none; position: relative; z-index: 0; }
+  .hero-meet { display: block; white-space: nowrap; font-size: clamp(3.4rem, 17vw, 11.5rem); font-weight: 800; letter-spacing: -.045em; line-height: .92; background: linear-gradient(95deg, #F5F1E8 25%, #B8AAFF 85%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .hero-name { display: block; font-size: clamp(1.4rem, 4vw, 2.4rem); font-weight: 600; margin-top: .5rem; color: #F5F1E8; }
+  .hero-portrait { margin: 0; flex: none; }
+  .hero-portrait img { display: block; width: 5.5rem; height: 5.5rem; object-fit: cover; object-position: 50% 50%; border-radius: 50%; border: 2px solid rgba(184,170,255,.6); box-shadow: 0 0 0 5px rgba(184,170,255,.14), 0 14px 40px rgba(0,0,0,.5); animation: hero-reveal .6s cubic-bezier(.2,.7,.2,1) .5s both; }
+  @media (min-width: 900px) { .hero-portrait img { width: 7rem; height: 7rem; } }
+  .hero-role { margin: 0; font-size: 1.15rem; font-weight: 600; color: #76E2C2; max-width: 30rem; }
+  .hero-actions { display: flex; align-items: center; gap: 1rem; margin-top: 1.25rem; }
+  .hero-btns { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; }
   .hero .btn { background: #76E2C2; border-color: #76E2C2; color: #0C1018; min-height: 44px; cursor: pointer; }
   .hero .btn:hover { background: #B8AAFF; border-color: #B8AAFF; }
   .hero .btn-light { min-height: 44px; cursor: pointer; border-color: #B8AAFF; color: #F5F1E8; }
@@ -98,13 +102,14 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
   .guide p { color: #E4E1D8; }
   .guide-bar { margin-top: .75rem; }
   @keyframes hero-reveal { from { opacity: .4; transform: scale(.97); } to { opacity: 1; transform: none; } }
-  @keyframes line-up { from { opacity: 0; transform: translateY(105%); } to { opacity: 1; transform: none; } }
-  .hero-meet, .hero-name, .hero-role { animation: line-up .8s cubic-bezier(.2,.7,.2,1) both; }
-  .hero-meet { display: block; animation-delay: .1s; }
-  .hero-name { animation-delay: .28s; }
-  .hero-role { animation-delay: .46s; }
-  .hero-actions { animation: line-up .7s cubic-bezier(.2,.7,.2,1) .62s both; }
-  @media (prefers-reduced-motion: reduce) { .hero-portrait img, .hero-meet, .hero-name, .hero-role, .hero-actions { animation: none; } }
+  @keyframes line-up { from { transform: translateY(108%); } to { transform: none; } }
+  @keyframes fade-up { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
+  .hero-meet, .hero-name { animation: line-up .95s cubic-bezier(.2,.8,.2,1) both; }
+  .hero-meet { animation-delay: .1s; }
+  .hero-name { animation-delay: .38s; }
+  .hero-no, .hero-role, .hero-actions { animation: fade-up .8s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-no { animation-delay: 0s; } .hero-role { animation-delay: .6s; } .hero-actions { animation-delay: .78s; }
+  @media (prefers-reduced-motion: reduce) { .hero-portrait img, .hero-meet, .hero-name, .hero-no, .hero-role, .hero-actions { animation: none; } }
 </style>
 
 <script>
@@ -135,6 +140,7 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
     const sync = () => {
       const w = source === data.audio;
       const p = playing();
+      window.dispatchEvent(new CustomEvent("snk:speech", { detail: p }));
       pauseBtn.textContent = w && !ended && !p ? "Resume" : "Pause";
       pauseBtn.disabled = !w || ended;
       listen.textContent = p && !w ? "Pause" : !ended && !w ? "Resume" : ended && source !== data.audio && source ? "Replay" : "Listen";

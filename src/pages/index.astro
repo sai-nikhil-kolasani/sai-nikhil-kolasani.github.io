@@ -2,29 +2,25 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Welcome from "../components/Welcome.astro";
 import EarthStage from "../components/EarthStage.astro";
-import WorkTeaser from "../components/WorkTeaser.astro";
 import { withBase } from "../lib";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
-  <Welcome />
-  <EarthStage />
+  <div class="home-open">
+    <Welcome />
+    <EarthStage />
+  </div>
 
   <div class="e2w" data-e2w>
     <svg class="e2w-path" aria-hidden="true" focusable="false"><path data-e2w-path fill="none" /><path data-e2w-glow fill="none" /></svg>
     <span class="e2w-orb" data-e2w-orb aria-hidden="true"></span>
     <section class="section e2w-work" aria-labelledby="work-h">
-      <div class="wrap grid items-center gap-10 md:grid-cols-2">
-        <div>
-          <p class="eyebrow">Work</p>
-          <h2 id="work-h" class="h-section !mb-4" data-reveal>Migrations, delivery, and local-first AI</h2>
-          <p class="text-mute">Reusable tooling plans enterprise repository migrations, transfers Git history, and validates the destination before handoff to repository owners.</p>
-          <p class="mt-4 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
-        </div>
-        <WorkTeaser />
-      </div>
       <div class="wrap">
+        <header class="e2w-head" data-io>
+          <p class="sec-no sec-no-dark">03 · Discover my career</p>
+          <h2 id="work-h" class="e2w-title"><span class="mask"><span data-rise>One journey,</span></span> <span class="mask"><span data-rise style="--d:.12s">role by role</span></span></h2>
+        </header>
         <div class="jp" data-reveal>
           <p class="eyebrow">Career journey</p>
           <h3 class="jp-h">From Guntur to the United States, one role at a time</h3>
@@ -39,11 +35,14 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
           </ol>
           <p class="mt-5 font-semibold"><a class="jp-link" href={withBase("/projects/#experience")}>Explore my journey →</a></p>
         </div>
+
+        <p class="sec-no sec-no-gap">04 · Two featured projects</p>
+        <h2 class="e2w-title e2w-title-light" data-reveal>Built, shipped, and documented</h2>
         <ul class="case-previews">
           <li>
             <a class="case-card" href={withBase("/projects/ayyan-scribe/")}>
               <span class="case-img"><img src={withBase("/images/ayyan/demo-dashboard.png")} alt="Ayyan Scribe dashboard showing a local transcript" width="1900" height="874" loading="lazy" /></span>
-              <span class="case-body"><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes.</span><em>Read the case study →</em></span>
+              <span class="case-body"><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes, with no cloud account.</span><em>Read the case study →</em></span>
             </a>
           </li>
           <li>
@@ -53,6 +52,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
             </a>
           </li>
         </ul>
+        <p class="mt-8 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
       </div>
     </section>
   </div>
@@ -71,15 +71,25 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 </BaseLayout>
 
 <style is:global>
-  .e2w { position: relative; background: linear-gradient(#0C1018 0, #0C1018 3rem, #F5F1E8 14rem); margin-top: -1px; }
-  .e2w-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+  .home-open { position: relative; background: radial-gradient(ellipse 46% 40% at 76% 34%, rgba(110,150,255,.22), transparent 70%), radial-gradient(ellipse 40% 30% at 95% 0%, rgba(184,170,255,.20), transparent 70%), #0C1018; }
+  .sec-no { margin: 0 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #5a4fc4; }
+  .sec-no-gap { margin-top: 5rem; }
+  .sec-no-dark { color: #76E2C2; }
+  .e2w { position: relative; background: linear-gradient(#0C1018 0, #0C1018 7rem, #F5F1E8 34rem); }
+  .e2w-head { padding-top: 2rem; }
+  .e2w-title { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: #F5F1E8; margin: 0 0 3rem; }
+  .e2w-title .mask { display: inline-block; }
+  .e2w-title-light { color: #0C1018; margin: 0 0 1.75rem; }
+  [data-rise] { display: inline-block; transform: translateY(110%); transition: transform .9s cubic-bezier(.2,.8,.2,1) var(--d, 0s); }
+  .is-in [data-rise], [data-rise].is-in { transform: none; }
+  .e2w-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
   .e2w-path path { stroke-linecap: round; }
   .e2w-path [data-e2w-path] { stroke: rgba(118,226,194,.35); stroke-width: 2; stroke-dasharray: 3 7; }
   .e2w-path [data-e2w-glow] { stroke: #76E2C2; stroke-width: 3; filter: drop-shadow(0 0 6px #76E2C2); }
-  .e2w-orb { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; z-index: 2; pointer-events: none; background: radial-gradient(circle at 35% 30%, #F5F1E8, #76E2C2 45%, #2f8d77); box-shadow: 0 0 18px 6px rgba(118,226,194,.55); will-change: transform; }
-  .e2w-work { padding-top: 7rem; position: relative; border-top: 0; }
-  .stack-layer.is-lit { border-color: #76E2C2; box-shadow: 0 0 0 2px rgba(118,226,194,.55), 10px 14px 24px rgba(12,16,24,.14); }
-  .jp { margin-top: 2.5rem; padding: 1.5rem; border-radius: 1rem; background: #0C1018; color: #F5F1E8; }
+  .e2w-orb { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; z-index: 0; pointer-events: none; background: radial-gradient(circle at 35% 30%, #F5F1E8, #76E2C2 45%, #2f8d77); box-shadow: 0 0 18px 6px rgba(118,226,194,.55); will-change: transform; }
+  .e2w-work { padding-top: 3rem; position: relative; border-top: 0; }
+  .jp-route li.is-lit::before { background: #76E2C2; box-shadow: 0 0 14px 3px #76E2C2; }
+  .jp { position: relative; z-index: 2; margin-top: 0; box-shadow: 0 30px 70px rgba(12,16,24,.3); padding: 1.5rem; border-radius: 1rem; background: #0C1018; color: #F5F1E8; }
   .jp .eyebrow { color: #76E2C2; }
   .jp-h { color: #F5F1E8; font-size: clamp(1.3rem, 3.4vw, 2rem); font-weight: 800; line-height: 1.15; margin: .2rem 0 1.2rem; max-width: 28ch; }
   .jp-route { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid #76E2C2; display: grid; gap: .7rem; }
@@ -91,16 +101,19 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
   [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
   [data-reveal].is-in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
-  .case-previews { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
-  @media (min-width: 760px) { .case-previews { grid-template-columns: 1fr 1fr; gap: 1.75rem; } }
-  .case-card { display: flex; flex-direction: column; height: 100%; background: #0C1018; color: #F5F1E8; border-radius: 1rem; overflow: hidden; text-decoration: none; box-shadow: 0 18px 40px rgba(12,16,24,.22); }
+  .case-previews { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+  .case-card { position: relative; display: flex; flex-direction: column; background: #0C1018; color: #F5F1E8; border-radius: 1.1rem; overflow: hidden; text-decoration: none; box-shadow: 0 24px 60px rgba(12,16,24,.28); }
   .case-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #182235; }
-  .case-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .case-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
   .case-card:hover .case-img img, .case-card:focus-visible .case-img img { transform: scale(1.05); }
-  .case-body { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.25rem 1.25rem; }
-  .case-body strong { font-size: 1.35rem; }
-  .case-body span { color: #C9CEDA; }
-  .case-body em { font-style: normal; font-weight: 700; color: #76E2C2; margin-top: .4rem; }
+  .case-body { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.3rem 1.4rem; }
+  .case-body strong { font-size: clamp(1.5rem, 3.4vw, 2.2rem); letter-spacing: -.02em; line-height: 1.1; }
+  .case-body span { color: #D3D7E2; max-width: 36rem; }
+  .case-body em { font-style: normal; font-weight: 700; color: #76E2C2; margin-top: .5rem; }
+  @media (min-width: 900px) {
+    .case-img { aspect-ratio: 21 / 9; }
+    .case-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 4rem 2rem 1.8rem; background: linear-gradient(transparent, rgba(12,16,24,.96) 45%); }
+  }
   .case-card:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
   @media (prefers-reduced-motion: reduce) { .case-img img { transition: none; } .case-card:hover .case-img img { transform: none; } }
 </style>
@@ -111,20 +124,21 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
     if (!root || root.dataset.ready) return;
     root.dataset.ready = "1";
     const path = root.querySelector<SVGPathElement>("[data-e2w-path]")!, glow = root.querySelector<SVGPathElement>("[data-e2w-glow]")!, orb = root.querySelector<HTMLElement>("[data-e2w-orb]")!;
-    const layers = [...root.querySelectorAll<HTMLElement>(".stack-layer")];
+    const layers = [...root.querySelectorAll<HTMLElement>(".jp-route li")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rv = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    const rv = document.querySelectorAll<HTMLElement>("[data-reveal], [data-io]");
     if (reduced || !("IntersectionObserver" in window)) rv.forEach((e) => e.classList.add("is-in"));
     else { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.15 }); rv.forEach((e) => io.observe(e)); }
-    let len = 0;
+    let len = 0, endY = 600;
     const layout = () => {
       const rr = root.getBoundingClientRect(), first = layers[0]?.getBoundingClientRect();
+      const dot = { x: first ? first.left + (innerWidth >= 900 ? 5 : -17) : 0, y: first ? first.top + (innerWidth >= 900 ? -22 : 11) : 0 };
       if (!first) return;
-      const W = rr.width, x0 = W * 0.5, ex = Math.max(first.left - rr.left - 14, 8), ey = first.top - rr.top + first.height / 2;
+      const W = rr.width, x0 = W * 0.5, ex = Math.max(dot.x - rr.left, 8), ey = dot.y - rr.top;
       // Leaves the globe section centre-bottom, swings through the right margin, then enters the first layer from the left.
       const side = W - (W > 760 ? 18 : 7);
-      const d = `M ${x0} 0 C ${x0} ${ey * 0.25}, ${side} ${ey * 0.15}, ${side} ${ey * 0.5} S ${ex * 0.4} ${ey * 0.95}, ${ex} ${ey}`;
-      path.setAttribute("d", d); glow.setAttribute("d", d);
+      const d = `M ${x0} 0 C ${x0} ${ey * 0.2}, ${side} ${ey * 0.1}, ${side} ${ey * 0.45} S ${ex} ${ey * 0.7}, ${ex} ${ey}`;
+      endY = ey; path.setAttribute("d", d); glow.setAttribute("d", d);
       len = glow.getTotalLength();
       glow.style.strokeDasharray = `${len}`;
       update();
@@ -132,12 +146,12 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
     const update = () => {
       if (!len) return;
       const rr = root.getBoundingClientRect();
-      const p = reduced ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.62 - rr.top) / (rr.height * 0.55)));
+      const p = reduced ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.75 - rr.top) / (endY + innerHeight * 0.1)));
       glow.style.strokeDashoffset = `${len * (1 - p)}`;
       const pt = glow.getPointAtLength(len * p);
       orb.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
       orb.style.opacity = p > 0.005 ? "1" : "0";
-      layers.forEach((l, i) => l.classList.toggle("is-lit", p >= 0.9 + i * 0.02 || (reduced)));
+      layers.forEach((l, i) => l.classList.toggle("is-lit", p >= 0.93 || reduced));
     };
     layout();
     addEventListener("scroll", update, { passive: true });
