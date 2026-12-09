@@ -92,7 +92,7 @@ const areas = [
             <p class="em-dl"><a data-g-link href="#">Link</a></p>
           </div>
           <div class="em-bar">
-            <button type="button" class="em-btn" data-g-retry hidden>Try again</button>
+            <button type="button" class="em-btn em-retry" data-g-retry hidden>Retry this stage</button>
             <button type="button" class="em-btn" data-g-next hidden>Next stage</button>
             <button type="button" class="em-btn em-btn-ghost" data-g-exit>Exit game</button>
           </div>
@@ -184,10 +184,28 @@ const areas = [
   .em-quick { margin: 1.4rem 0 0; color: #AEB4C4; font-size: .95rem; }
   .em-quick a { color: #76E2C2; }
   .em[data-js] [data-detail][hidden] { display: none; }
+  /* Wrong answer: steady red pipeline, no flashing */
+  .em-map[data-alert] .em-card { border-color: #FF7A7A; box-shadow: 0 0 0 1px rgba(255,122,122,.35), 0 18px 50px -22px rgba(255,90,90,.5); }
+  .em-map[data-alert] .em-node, .em-map[data-alert] .em-area { border-color: #FF7A7A; background: #3a1a22; color: #fff; }
+  .em-map[data-alert] .em-edge.on, .em-map[data-alert] .em-glow.on { stroke: #FF7A7A; }
+  .em-say.bad { padding: .55rem .75rem; border-left: 4px solid #FF7A7A; background: rgba(255,122,122,.12); border-radius: .4rem; }
+  .em-retry { background: #FF7A7A; border-color: #FF7A7A; color: #20080c; padding: 0 1.4rem; box-shadow: 0 0 0 4px rgba(255,122,122,.25); }
+  .em-retry:hover { background: #ffa0a0; border-color: #ffa0a0; }
+  /* Correct answer: one green pulse through the completed step */
+  .em-map[data-pass] .em-node[data-state="ok"] { animation: em-pass .9s ease-out 1; }
+  @keyframes em-pass { 0% { box-shadow: 0 0 0 0 rgba(118,226,194,.9); } 100% { box-shadow: 0 0 0 14px rgba(118,226,194,0); } }
+  /* Release verified: one-time ring and rising sparks */
+  .em-verified { position: relative; display: inline-block; }
+  .em-verified::before { content: ""; position: absolute; left: 50%; top: 50%; width: 1em; height: 1em; margin: -.5em 0 0 -.5em; border-radius: 50%; border: 2px solid #76E2C2; opacity: 0; animation: em-ring 1.4s ease-out 1; pointer-events: none; }
+  .em-verified::after { content: "✦  ✧  ✦"; position: absolute; left: 0; right: 0; top: -1.1em; text-align: center; font-size: .6em; letter-spacing: .4em; color: #B8AAFF; opacity: 0; animation: em-spark 1.6s ease-out 1; pointer-events: none; }
+  @keyframes em-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(9); } }
+  @keyframes em-spark { 0% { opacity: 0; transform: translateY(.6em); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-.6em); } }
+  @media (prefers-reduced-motion: reduce) { .em-map[data-pass] .em-node { animation: none; } .em-verified::before, .em-verified::after { animation: none; display: none; } }
   @media (prefers-reduced-motion: reduce) { .em-edge.on { animation: none; } .em-node.is-hit { animation: none; } .em-card, .em-node, .em-area { transition: none; } }
 </style>
 
 <script>
+  import { sfx } from "../scripts/sfx";
   type Step = string[];
   type Tone = "" | "bad";
   const EDGES: Record<string, [string, string]> = {
@@ -351,7 +369,7 @@ const areas = [
       for (let i = 0; i < stage; i++) setState(STAGES[i].actions.find((a) => a.ok)!.nodes);
       setState(s.start); setRoute(s.steps, { loop: true, tone: "bad" });
       stepEl.textContent = `Stage ${stage + 1} of ${STAGES.length}`; titleEl.textContent = s.title; probEl.textContent = s.problem;
-      sayEl.textContent = ""; sayEl.className = "em-say"; afterEl.hidden = true; retryBtn.hidden = true; nextBtn.hidden = true;
+      map.removeAttribute("data-alert"); map.removeAttribute("data-pass"); sayEl.textContent = ""; sayEl.className = "em-say"; afterEl.hidden = true; retryBtn.hidden = true; nextBtn.hidden = true;
       actsEl.replaceChildren(...s.actions.map((a, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "em-act"; b.textContent = a.label; b.addEventListener("click", () => choose(i, b)); return b; }));
     }
     function choose(i: number, btn: HTMLButtonElement) {
@@ -359,19 +377,20 @@ const areas = [
       const s = STAGES[stage], a = s.actions[i];
       [...actsEl.children].forEach((b) => { (b as HTMLButtonElement).disabled = true; b.classList.toggle("is-picked", b === btn); });
       setState(a.nodes); setRoute(a.steps, { loop: false, tone: a.ok ? "" : "bad" });
-      sayEl.textContent = a.say; sayEl.className = `em-say ${a.ok ? "ok" : "bad"}`;
+      sayEl.textContent = a.ok ? a.say : `Check failed: ${a.say}`; sayEl.className = `em-say ${a.ok ? "ok" : "bad"}`;
       if (a.ok) {
+        map.setAttribute("data-pass", ""); sfx.play("ok");
         factEl.textContent = s.fact; linkEl.textContent = `${s.cta} →`; linkEl.href = withBase(s.href); afterEl.hidden = false;
         nextBtn.textContent = stage === STAGES.length - 1 ? "Verify the release" : "Next stage"; nextBtn.hidden = false; nextBtn.focus({ preventScroll: true });
-      } else { retryBtn.hidden = false; retryBtn.focus({ preventScroll: true }); }
+      } else { map.setAttribute("data-alert", ""); sfx.play("bad"); retryBtn.hidden = false; retryBtn.focus({ preventScroll: true }); }
       toPanel();
     }
     function finish() {
-      show("done"); clearStates(); setState({ source: "ok", build: "ok", test: "ok", k8s: "ok", helm: "ok", rke: "ok", env: "ok", cloud: "ok", mig: "ok", auto: "ok", diag: "ok", aws: "ok", gcp: "ok", onprem: "ok" });
+      show("done"); map.removeAttribute("data-alert"); map.removeAttribute("data-pass"); sfx.play("win"); clearStates(); setState({ source: "ok", build: "ok", test: "ok", k8s: "ok", helm: "ok", rke: "ok", env: "ok", cloud: "ok", mig: "ok", auto: "ok", diag: "ok", aws: "ok", gcp: "ok", onprem: "ok" });
       cards.forEach((c) => c.classList.add("is-on")); setRoute(FULL, { loop: false }); toPanel(); g("[data-g-done]").focus({ preventScroll: true });
     }
     function begin() { stage = 0; show("game"); loadStage(); toPanel(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); }
-    function exit() { show("explore"); clearStates(); cards.forEach((c) => c.classList.remove("is-on")); select(current || "cicd"); }
+    function exit() { map.removeAttribute("data-alert"); map.removeAttribute("data-pass"); show("explore"); clearStates(); cards.forEach((c) => c.classList.remove("is-on")); select(current || "cicd"); }
     g("[data-g-start]").addEventListener("click", begin);
     retryBtn.addEventListener("click", () => { loadStage(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); });
     nextBtn.addEventListener("click", () => { if (stage === STAGES.length - 1) finish(); else { stage++; loadStage(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); } });
