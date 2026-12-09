@@ -4,6 +4,7 @@ import Welcome from "../components/Welcome.astro";
 import PipelineLab from "../components/PipelineLab.astro";
 import EngineeringMap from "../components/EngineeringMap.astro";
 import { withBase } from "../lib";
+import { NEXT_PROJECTS } from "../next-projects";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 ---
 
@@ -54,6 +55,20 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
           </li>
         </ul>
         <p class="mt-8 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
+
+        <section class="nx" aria-labelledby="nx-h">
+          <h3 id="nx-h" class="nx-h">What I'm building next</h3>
+          <ul class="nx-list">
+            {NEXT_PROJECTS.map((p) => (
+              <li class="nx-item">
+                <div class="nx-top"><h4 class="nx-t">{p.title}</h4><span class="nx-badge">{p.status}</span></div>
+                <p class="nx-d">{p.description}</p>
+                {p.note && <p class="nx-n">{p.note}</p>}
+                {p.links.length > 0 && <p class="nx-l">{p.links.map((l) => <a href={l.href}>{l.label} →</a>)}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
       </div>
     </section>
   </div>
@@ -103,6 +118,17 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
   [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
   [data-reveal].is-in { opacity: 1; transform: none; }
   @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
+  .nx { margin-top: 3.5rem; padding-top: 1.6rem; border-top: 3px solid #0C1018; }
+  .nx-h { margin: 0 0 1rem; font-size: 1.35rem; letter-spacing: -.01em; color: #0C1018; }
+  .nx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .nx-list { grid-template-columns: 1fr 1fr; } }
+  .nx-item { padding: 1.1rem 1.2rem; border: 1.5px dashed #5a4fc4; border-radius: .9rem; background: rgba(255,255,255,.55); }
+  .nx-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .nx-t { margin: 0; font-size: 1.1rem; line-height: 1.25; color: #0C1018; }
+  .nx-badge { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; background: #0C1018; color: #F5F1E8; }
+  .nx-d { margin: .5rem 0 0; color: #2b3242; line-height: 1.55; }
+  .nx-n { margin: .6rem 0 0; font-size: .88rem; color: #4a5163; }
+  .nx-l { display: flex; gap: 1rem; margin: .6rem 0 0; font-weight: 700; }
   .case-previews { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
   .case-card { position: relative; display: flex; flex-direction: column; background: #0C1018; color: #F5F1E8; border-radius: 1.1rem; overflow: hidden; text-decoration: none; box-shadow: 0 24px 60px rgba(12,16,24,.28); }
   .case-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #182235; }
