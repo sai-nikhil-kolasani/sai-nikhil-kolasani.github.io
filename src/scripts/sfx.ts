@@ -43,11 +43,11 @@ function whenRunning(fn: (c: AudioContext) => void) {
 }
 
 let started = 0;
-function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number } = {}) {
+function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number; att?: number } = {}) {
   started++;
   const osc = track(c.createOscillator()), g = c.createGain(), dur = o.dur ?? 0.35;
   osc.type = o.type ?? "triangle"; osc.frequency.setValueAtTime(f, t);
-  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.6, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.6, t + (o.att ?? 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(g); g.connect(master!); osc.start(t); osc.stop(t + dur + 0.05);
 }
 function sweep(c: AudioContext, t: number, from: number, to: number, dur: number) {
@@ -60,7 +60,19 @@ function sweep(c: AudioContext, t: number, from: number, to: number, dur: number
 
 // Times follow the PipelineLab animation: steps at 0 / .25 / .5 s and the result at .8 s.
 const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
-  shimmer: (c, t, k) => { pluck(c, t, N.A4, { type: "triangle", dur: 0.45, gain: 0.5 * k }); [N.E5, N.A5, N.C6, N.G5, N.E5 * 4].forEach((f, i) => pluck(c, t + i * 0.045, f, { type: "sine", dur: 0.3 + i * 0.06, gain: (0.45 - i * 0.05) * k })); },
+  // Soft bloom for a click or tap on the name: a short band of air that rises and thins out, with three quiet partials.
+  shimmer: (c, t, k) => {
+    const len = Math.floor(c.sampleRate * 0.8), buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    const src = track(c.createBufferSource()), bp = c.createBiquadFilter(), g = c.createGain();
+    src.buffer = buf; bp.type = "bandpass"; bp.Q.value = 1.6;
+    bp.frequency.setValueAtTime(1500, t); bp.frequency.exponentialRampToValueAtTime(3600, t + 0.55);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.8 * k, t + 0.07); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.75);
+    src.connect(bp); bp.connect(g); g.connect(master!); src.start(t); src.stop(t + 0.8);
+    pluck(c, t + 0.01, N.A5, { type: "sine", dur: 0.6, gain: 0.42 * k, att: 0.05 });
+    pluck(c, t + 0.07, N.E5 * 2, { type: "sine", dur: 0.55, gain: 0.28 * k, att: 0.05 });
+    pluck(c, t + 0.13, N.C6, { type: "sine", dur: 0.5, gain: 0.2 * k, att: 0.05 });
+  },
   build: (c, t) => { [N.G3, N.C4, N.E4].forEach((f, i) => pluck(c, t + i * 0.25, f, { dur: 0.3, gain: 0.7 })); pluck(c, t + 0.8, N.C5, { dur: 0.5 }); pluck(c, t + 0.8, N.E5, { dur: 0.5, gain: 0.35 }); },
   test: (c, t) => { [N.E5, N.G5, N.A5].forEach((f, i) => pluck(c, t + i * 0.25, f, { type: "sine", dur: 0.18, gain: 0.5 })); pluck(c, t + 0.8, N.C6, { type: "sine", dur: 0.6, gain: 0.45 }); },
   deploy: (c, t) => { sweep(c, t, 300, 2400, 0.8); [N.C4, N.D4, N.E4, N.G4].forEach((f, i) => pluck(c, t + i * 0.2, f, { dur: 0.25, gain: 0.4 })); pluck(c, t + 0.8, N.G4, { dur: 0.7 }); pluck(c, t + 0.8, N.C5, { dur: 0.7, gain: 0.45 }); },
@@ -97,8 +109,8 @@ function endVoice() {
 }
 function fadeVoice() {
   if (!voice || !ctx) return;
-  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.16);
-  clearTimeout(killer); killer = window.setTimeout(endVoice, 1200);
+  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.22);
+  clearTimeout(killer); killer = window.setTimeout(endVoice, 1600);
 }
 
 export const sfx = {
@@ -120,11 +132,11 @@ export const sfx = {
       clearTimeout(killer);
       if (!voice) startVoice(ctx);
       const v = voice!, t = ctx.currentTime;
-      v.g.gain.setTargetAtTime(0.5 + i * 1.1, t, 0.05);
-      v.bp.frequency.setTargetAtTime(1500 + i * 2600, t, 0.05);
+      v.g.gain.setTargetAtTime(0.4 + 1.2 * i ** 1.4, t, 0.09);
+      v.bp.frequency.setTargetAtTime(1300 + i * 2800, t, 0.09);
       v.tone.frequency.setTargetAtTime(N.A5 * (1 + i * 0.35), t, 0.08);
       v.pan?.pan.setTargetAtTime(pan, t, 0.06);
-      clearTimeout(release); release = window.setTimeout(fadeVoice, 130);
+      clearTimeout(release); release = window.setTimeout(fadeVoice, 160);
     } catch { /* ignore */ }
   },
   touchEnd() { clearTimeout(release); fadeVoice(); },
