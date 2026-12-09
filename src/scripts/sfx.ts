@@ -1,6 +1,6 @@
 // Original synthesized cues for the pipeline and the Ship the Release game.
 // One palette: C major pentatonic, soft plucks, no samples, no network. Sound starts off.
-type Name = "build" | "test" | "deploy" | "observe" | "ok" | "bad" | "win" | "start" | "handoff" | "done" | "scan" | "connect" | "commit";
+type Name = "build" | "test" | "deploy" | "observe" | "ok" | "bad" | "win" | "start" | "handoff" | "done" | "scan" | "connect" | "commit" | "shimmer";
 
 const N: Record<string, number> = { C3: 130.81, G3: 196, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, A3: 220, E3: 164.81 };
 const BASE = 0.13;
@@ -35,7 +35,8 @@ function sweep(c: AudioContext, t: number, from: number, to: number, dur: number
 }
 
 // Times follow the PipelineLab animation: steps at 0 / .25 / .5 s and the result at .8 s.
-const CUES: Record<Name, (c: AudioContext, t: number) => void> = {
+const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
+  shimmer: (c, t, k) => { [N.E5, N.A5, N.C6, N.G5, N.E5 * 4].forEach((f, i) => pluck(c, t + i * 0.045, f, { type: "sine", dur: 0.28 + i * 0.05, gain: (0.2 - i * 0.025) * k })); },
   build: (c, t) => { [N.G3, N.C4, N.E4].forEach((f, i) => pluck(c, t + i * 0.25, f, { dur: 0.3, gain: 0.7 })); pluck(c, t + 0.8, N.C5, { dur: 0.5 }); pluck(c, t + 0.8, N.E5, { dur: 0.5, gain: 0.35 }); },
   test: (c, t) => { [N.E5, N.G5, N.A5].forEach((f, i) => pluck(c, t + i * 0.25, f, { type: "sine", dur: 0.18, gain: 0.5 })); pluck(c, t + 0.8, N.C6, { type: "sine", dur: 0.6, gain: 0.45 }); },
   deploy: (c, t) => { sweep(c, t, 300, 2400, 0.8); [N.C4, N.D4, N.E4, N.G4].forEach((f, i) => pluck(c, t + i * 0.2, f, { dur: 0.25, gain: 0.4 })); pluck(c, t + 0.8, N.G4, { dur: 0.7 }); pluck(c, t + 0.8, N.C5, { dur: 0.7, gain: 0.45 }); },
@@ -59,9 +60,9 @@ export const sfx = {
     else if (ctx && master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); } // silences cues already scheduled
     document.dispatchEvent(new CustomEvent("sfx:change", { detail: on }));
   },
-  play(name: Name) {
+  play(name: Name, strength = 1) {
     if (!enabled) return;
-    try { const c = ensure(); CUES[name](c, c.currentTime + 0.01); } catch { /* sound is optional and never blocks the page */ }
+    try { const c = ensure(); CUES[name](c, c.currentTime + 0.01, strength); } catch { /* sound is optional and never blocks the page */ }
   },
 };
 
