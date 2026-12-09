@@ -5,69 +5,51 @@ import { withBase } from "../lib";
 
 const india = [EDUCATION[1], EXPERIENCE[5], EXPERIENCE[4]];
 const us = [EDUCATION[0], EXPERIENCE[3], EXPERIENCE[2], EXPERIENCE[1], EXPERIENCE[0]];
-const landed = us[0];
 ---
 
 <section id="experience" class="journey mt-14" aria-labelledby="exp-h" data-journey data-land={withBase("/data/land-110m.json")} data-india={withBase("/data/india-50m.json")}>
   <h2 id="exp-h" class="mb-2 text-2xl font-bold">Experience and education</h2>
-  <p class="mb-8 max-w-2xl text-mute">One timeline in chronological order, from India to the United States.</p>
+  <p class="mb-6 max-w-2xl text-mute">One timeline in chronological order, from India to the United States.</p>
 
   <h3 class="journey-region"><span aria-hidden="true">●</span> India</h3>
-  <Timeline items={india} label="India timeline: education and early roles" />
+  <div class="jt">
+    <Timeline items={india} label="India timeline: education and early roles" line={false} />
 
-  <figure class="journey-card" aria-labelledby="journey-title">
-    <figcaption id="journey-title" class="journey-title">India → United States · Career journey</figcaption>
-    <div class="journey-frame" data-journey-view>
+    <div class="journey-frame" data-journey-view role="group" aria-label="Animated career journey from Guntur, Andhra Pradesh to Wichita State University. The route is illustrative.">
       <img class="journey-fallback" src={withBase("/globe/journey.svg")} alt="Raised map of India with Guntur, Andhra Pradesh marked as the departure point, and a dashed illustrative route arcing to Wichita, United States." width="800" height="500" loading="lazy" />
       <canvas class="journey-canvas" data-journey-canvas aria-hidden="true"></canvas>
-    </div>
-    <div class="journey-bar">
-      <p class="journey-note">Illustrative route. Not a flight path.</p>
+      <p class="journey-note">Illustrative route</p>
       <button type="button" class="journey-btn" data-journey-toggle aria-label="Pause journey animation" hidden>Pause</button>
     </div>
-    <div class="journey-landed" data-journey-landed>
-      <p class="journey-landed-k">Arrival · United States</p>
-      <p class="journey-landed-t">{landed.org} · U.S. chapter</p>
-      <p class="journey-landed-s">{landed.title} · {landed.period}</p>
-    </div>
-  </figure>
-  <div class="journey-link" data-journey-link aria-hidden="true"></div>
 
-  <h3 class="journey-region journey-region-us"><span aria-hidden="true">●</span> United States</h3>
-  <div id="us-timeline" data-journey-us>
-    <Timeline items={us} label="United States timeline: education and roles in chronological order" firstId="education" step />
+    <h3 class="journey-region journey-region-us"><span aria-hidden="true">●</span> United States</h3>
+    <div id="us-timeline" data-journey-us>
+      <Timeline items={us} label="United States timeline: education and roles in chronological order" firstId="education" step line={false} />
+    </div>
   </div>
 </section>
 
 <style is:global>
-  .journey-region { display: flex; align-items: center; gap: .5rem; margin: 2rem 0 1rem; font-size: 1.05rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5d4fc9; }
-  .journey-region-us { margin-top: 0; }
-  .journey-card { margin: 2.5rem auto 0; padding: 1rem 1rem 1.1rem; border-radius: 1.25rem; background: #0C1018; color: #F5F1E8; border: 1px solid #182235; max-width: 46rem; }
-  .journey-title { font-weight: 700; font-size: 1rem; text-align: center; margin-bottom: .6rem; color: #F5F1E8; }
-  .journey-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: .9rem; background: #0C1018; }
-  @media (min-width: 640px) { .journey-frame { aspect-ratio: 16 / 10; } }
+  .journey-region { display: flex; align-items: center; gap: .5rem; margin: 1.5rem 0 1rem 7rem; font-size: 1rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5d4fc9; }
+  .journey-region-us { margin: 1.1rem 0 1rem 7rem; }
+  /* One continuous timeline line runs through both lists and the scene (centre of the 6rem logo column). */
+  .jt { position: relative; }
+  .jt::before { content: ""; position: absolute; left: 3rem; top: 2rem; bottom: 2rem; width: 2px; margin-left: -1px; background: #9B8CF5; border-radius: 2px; }
+  .jt .tl-item { position: relative; border-radius: .9rem; transition: background-color .5s, outline-color .5s; outline: 2px solid transparent; outline-offset: 6px; }
+  .journey-frame { position: relative; z-index: 1; margin: 1.5rem 0 0; aspect-ratio: 1 / 1; overflow: hidden; border-radius: 1rem; background: #0C1018; box-shadow: 0 18px 40px -22px rgba(12,16,24,.6); }
+  @media (min-width: 640px) { .journey-frame { aspect-ratio: 16 / 9; } }
   .journey-fallback, .journey-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .journey-fallback { object-fit: contain; transition: opacity .4s; }
   .journey-frame.has-canvas .journey-fallback { opacity: 0; }
   .journey-canvas { opacity: 0; transition: opacity .4s; }
   .journey-frame.has-canvas .journey-canvas { opacity: 1; }
-  .journey-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .6rem; }
-  .journey-note { margin: 0; font-size: .75rem; color: #AEB4C4; }
-  .journey-btn { min-height: 44px; min-width: 5.5rem; padding: 0 1.1rem; border-radius: .6rem; border: 1px solid #36466a; background: transparent; color: #F5F1E8; font: inherit; font-weight: 600; cursor: pointer; }
+  .journey-note { position: absolute; z-index: 2; top: .75rem; left: 4.25rem; margin: 0; font-size: .75rem; color: #C9CCD6; }
+  .journey-btn { position: absolute; z-index: 2; top: .5rem; right: .5rem; min-height: 44px; min-width: 5.5rem; padding: 0 1.1rem; border-radius: .6rem; border: 1px solid #36466a; background: rgba(12,16,24,.8); color: #F5F1E8; font: inherit; font-weight: 600; cursor: pointer; }
   .journey-btn[hidden] { display: none; }
   .journey-btn:hover { border-color: #B8AAFF; }
   .journey-btn:focus-visible { outline: 3px solid #76E2C2; outline-offset: 2px; }
-  .journey-landed { margin-top: .6rem; padding: .8rem 1rem; border-radius: .8rem; background: #182235; border-left: 4px solid #76E2C2; transition: opacity .5s; }
-  .journey-landed-k { margin: 0; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #76E2C2; font-weight: 700; }
-  .journey-landed-t { margin: .15rem 0 0; font-weight: 700; color: #F5F1E8; }
-  .journey-landed-s { margin: 0; font-size: .9rem; color: #C9CCD6; }
-  .journey.js-journey .journey-landed:not(.is-on) { opacity: .4; }
-  .journey-link { width: 3px; height: 2.25rem; margin: 0 auto; background: linear-gradient(#36466a, #B8AAFF); border-radius: 2px; opacity: .5; transition: opacity .5s, box-shadow .5s; }
-  .journey-link.is-on { opacity: 1; box-shadow: 0 0 12px #76E2C2; background: linear-gradient(#76E2C2, #5d4fc9); }
-  [data-journey-us] .tl-item { transition: transform .5s; }
-  [data-journey-us] .tl-item.is-lit { transform: translateX(4px); }
-  [data-journey-us] .tl-item.is-lit > div > p:nth-child(2) { color: #5d4fc9; }
-  @media (prefers-reduced-motion: reduce) { .journey-landed, .journey-link, [data-journey-us] .tl-item { transition: none; } }
+  [data-journey-us] .tl-item.is-lit { background-color: #E5F8F1; outline-color: #76E2C2; }
+  @media (prefers-reduced-motion: reduce) { .jt .tl-item { transition: none; } }
 </style>
 
 <script>
@@ -84,6 +66,7 @@ const landed = us[0];
   const CTRL = { lon: -8, lat: 46 };
   const LOOP = 16400;
   const TILT = 0.6;
+  const LINE = "#9B8CF5";
 
   const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
   const sm = (v: number) => { v = clamp(v); return v * v * (3 - 2 * v); };
@@ -100,14 +83,15 @@ const landed = us[0];
     root.dataset.ready = "1";
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const frame = $("[data-journey-view]"), canvas = $<HTMLCanvasElement>("[data-journey-canvas]"), toggle = $<HTMLButtonElement>("[data-journey-toggle]");
-    const landedEl = $("[data-journey-landed]"), link = $("[data-journey-link]");
     const first = root.querySelector<HTMLElement>("[data-us-step='0']");
-    if (new URLSearchParams(location.search).get("journey") === "static" || reduced()) return;
+    const params = new URLSearchParams(location.search);
+    const still = params.get("journey") === "static" || reduced();
 
     let land: Poly[] = [], india: Poly[] = [];
     let W = 0, H = 0, dpr = 1, clock = 0, last = 0, raf = 0, paused = false, visible = false, ready = false, arrived = false;
     const ctx = canvas.getContext("2d")!;
-    const seekT = Number(new URLSearchParams(location.search).get("journeyT"));
+    const seekT = Number(params.get("journeyT"));
+    const lineX = () => parseFloat(getComputedStyle(document.documentElement).fontSize) * 3;
 
     const prep = (rings: Ring[]): Poly[] => rings.map((r) => {
       let x0 = 1e9, x1 = -1e9;
@@ -115,17 +99,23 @@ const landed = us[0];
       return { r, x0, x1 };
     });
 
+    // The arrival marker sits left of centre so the timeline can run down from it into the Wichita entry.
+    const anchorW = () => ({ x: Math.round(W * (W > 700 ? 0.3 : 0.36)), y: H - clamp(H * 0.24, 62, 110) });
+
     const camAt = (t: number) => {
-      const sA = W / 38, sB = W / 232, sC = W / 140;
-      const A = { lon: 80, lat: 20.5, ls: Math.log(sA) }, B = { lon: -9, lat: 31, ls: Math.log(sB) }, C = { lon: -66, lat: 34, ls: Math.log(sC) };
+      const sA = Math.min(W / 36, H / 19), sB = W / 232, sC = W / 100;
+      const wa = anchorW();
+      const A = { lon: 80, lat: 20.5, ls: Math.log(sA) }, B = { lon: -9, lat: 31, ls: Math.log(sB) };
+      const C = { lon: WICHITA.lon - (wa.x - W / 2) / sC, lat: WICHITA.lat - (H / 2 - wa.y) / (sC * TILT), ls: Math.log(sC) };
       const e1 = sm(seg(t, 4000, 8400)), e2 = sm(seg(t, 11000, 13200));
       const lon = mix(mix(A.lon, B.lon, e1), C.lon, e2), lat = mix(mix(A.lat, B.lat, e1), C.lat, e2), ls = mix(mix(A.ls, B.ls, e1), C.ls, e2);
       return { lon, lat, s: Math.exp(ls) };
     };
 
-    function draw(t: number) {
-      const cam = camAt(t), up = Math.round(clamp(cam.s * 0.9, 3, 14));
-      const k = clamp(W / 560, 0.7, 1.15);
+    function draw(tIn: number) {
+      const t = still ? 0 : tIn;
+      const cam = still ? { lon: -9, lat: 31, s: W / 250 } : camAt(t), up = Math.round(clamp(cam.s * 0.9, 3, 14));
+      const k = clamp(W / 560, 0.7, 1.15), X = lineX();
       const P = (lon: number, lat: number, z = 0): [number, number] => [W / 2 + (lon - cam.lon) * cam.s, H / 2 - (lat - cam.lat) * cam.s * TILT - z];
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#182235"); bg.addColorStop(1, "#0C1018");
@@ -157,39 +147,51 @@ const landed = us[0];
       ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = "#B6F5E2"; ctx.lineWidth = 1.2; ctx.stroke();
 
       const zmax = Math.min(76, W * 0.15);
-      const sPlane = t < 3800 ? 0 : t < 5200 ? 0.07 * Math.pow(sm(seg(t, 3800, 5200)), 1.5) : t < 11200 ? mix(0.07, 0.9, seg(t, 5200, 11200)) : mix(0.9, 1, sm(seg(t, 11200, 12800)));
+      const sPlane = still ? 1 : t < 3800 ? 0 : t < 5200 ? 0.07 * Math.pow(sm(seg(t, 3800, 5200)), 1.5) : t < 11200 ? mix(0.07, 0.9, seg(t, 5200, 11200)) : mix(0.9, 1, sm(seg(t, 11200, 12800)));
       const lift = (s: number) => up * (1 - sm(s * 3)) * (1 - s) + zmax * Math.pow(Math.sin(Math.PI * s), 0.75);
       const routePath = (s0: number, s1: number) => { ctx.beginPath(); for (let i = 0; i <= 70; i++) { const s = mix(s0, s1, i / 70), b = bez(s), [x, y] = P(b.lon, b.lat, lift(s)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
-      const showRoute = sm(seg(t, 3800, 5600)) * (1 - sm(seg(t, 14400, 15600)) * 0.6);
+      const showRoute = still ? 1 : sm(seg(t, 3800, 5600)) * (1 - sm(seg(t, 14400, 15600)) * 0.6);
       ctx.lineCap = "round";
       if (showRoute > 0) {
         ctx.save(); ctx.globalAlpha = showRoute; ctx.setLineDash([6, 7]); ctx.strokeStyle = "rgba(245,241,232,.55)"; ctx.lineWidth = 1.6; routePath(0, 1); ctx.stroke(); ctx.setLineDash([]);
-        ctx.strokeStyle = "#76E2C2"; ctx.lineWidth = 2.6; ctx.shadowColor = "#76E2C2"; ctx.shadowBlur = 8; routePath(0, sPlane); ctx.stroke(); ctx.restore();
+        if (!still) { ctx.strokeStyle = "#76E2C2"; ctx.lineWidth = 2.6; ctx.shadowColor = "#76E2C2"; ctx.shadowBlur = 8; routePath(0, sPlane); ctx.stroke(); }
+        ctx.restore();
       }
 
-      const pill = (text: string, x: number, y: number, accent: string, alpha = 1) => {
+      const pill = (text: string, x: number, y: number, accent: string, alpha = 1, align: "center" | "left" = "center") => {
         ctx.save(); ctx.globalAlpha = alpha; ctx.font = `700 ${Math.round(11 + k * 2)}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle";
         const w = ctx.measureText(text).width + 18, h = 24;
-        const bx = clamp(x - w / 2, 6, W - w - 6), by = clamp(y - h / 2, 6, H - h - 6);
+        const bx = clamp(align === "left" ? x : x - w / 2, 6, W - w - 6), by = clamp(y - h / 2, 6, H - h - 6);
         ctx.fillStyle = "rgba(12,16,24,.88)"; ctx.strokeStyle = accent; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(bx, by, w, h, 12); ctx.fill(); ctx.stroke();
         ctx.fillStyle = "#F5F1E8"; ctx.fillText(text, bx + 9, by + h / 2 + 0.5); ctx.restore();
       };
       const ring = (x: number, y: number, r: number, accent: string, a: number) => { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, 7); ctx.stroke(); ctx.restore(); };
+      // Orthogonal "circuit" trace that carries the timeline line into and out of the scene.
+      const trace = (pts: [number, number][], alpha: number, frac = 1, glow = false) => {
+        if (alpha <= 0.01 || frac <= 0) return;
+        let len = 0; for (let i = 1; i < pts.length; i++) len += Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]);
+        ctx.save(); ctx.globalAlpha = alpha; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.setLineDash([len * frac, len * 2]);
+        const draw1 = () => { ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]); for (let i = 1; i < pts.length - 1; i++) ctx.arcTo(pts[i][0], pts[i][1], pts[i + 1][0], pts[i + 1][1], 12); ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]); ctx.stroke(); };
+        ctx.strokeStyle = "rgba(12,16,24,.6)"; ctx.lineWidth = 6; draw1();
+        ctx.strokeStyle = LINE; ctx.lineWidth = 2; if (glow) { ctx.shadowColor = "#76E2C2"; ctx.shadowBlur = 12; } draw1();
+        ctx.restore();
+      };
 
       const [gx, gy] = P(GUNTUR.lon, GUNTUR.lat, up);
-      const gA = 1 - sm(seg(t, 5600, 7600));
+      const gA = still ? 1 : 1 - sm(seg(t, 5600, 7600));
+      const topA = still ? 1 : 1 - sm(seg(t, 3700, 5000));
+      trace(still ? [[X, -2], [X, H * 0.1], [gx, H * 0.1], [gx, gy - 12]] : [[X, -2], [X, gy], [gx - 8, gy]], topA);
       if (gA > 0.01) {
         const pulse = (t % 1600) / 1600;
         ring(gx, gy, 6 + pulse * 14, "#76E2C2", gA * (1 - pulse)); ring(gx, gy, 6, "#76E2C2", gA);
         ctx.save(); ctx.globalAlpha = gA; ctx.strokeStyle = "#F5F1E8"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - 30 * k); ctx.stroke(); ctx.restore();
         pill("Guntur, Andhra Pradesh", gx + 4, gy - 62 * k, "#76E2C2", gA);
         const [px, py] = P(PAD.lon, PAD.lat, up);
-        ctx.save(); ctx.globalAlpha = gA; ctx.strokeStyle = "rgba(12,16,24,.8)"; ctx.lineWidth = 5 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(px - 12 * k, py); ctx.lineTo(px + 12 * k, py); ctx.stroke();
-        ctx.strokeStyle = "#F5F1E8"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.restore();
+        if (!still) { ctx.save(); ctx.globalAlpha = gA; ctx.strokeStyle = "rgba(12,16,24,.8)"; ctx.lineWidth = 5 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(px - 12 * k, py - 12 * k); ctx.lineTo(px + 12 * k, py - 12 * k); ctx.stroke(); ctx.restore(); }
       }
 
       // character: stands, waves, then walks to the departure pad
-      const walk = sm(seg(t, 1800, 3800)), cA = 1 - sm(seg(t, 3600, 4000));
+      const walk = still ? 0 : sm(seg(t, 1800, 3800)), cA = still ? 1 : 1 - sm(seg(t, 3600, 4000));
       if (cA > 0.01) {
         const lon = mix(GUNTUR.lon, PAD.lon, walk), lat = mix(GUNTUR.lat, PAD.lat, walk), [cx, cy] = P(lon, lat, up);
         const moving = walk > 0 && walk < 1, ph = t / 110, sw = moving ? Math.sin(ph) * 4 : 0, bob = moving ? Math.abs(Math.sin(ph)) * 1.5 : Math.sin(t / 500) * 0.6;
@@ -207,7 +209,12 @@ const landed = us[0];
         ctx.restore();
       }
 
-      if (t >= 3700 && t < 15800) {
+      const wa = anchorW(), [wx, wy] = still ? P(WICHITA.lon, WICHITA.lat) : [wa.x, wa.y];
+      const ym = wy + (H - wy) * 0.5;
+      const botFrac = still ? 1 : sm(seg(t, 12700, 13500));
+      trace(still ? [[wx, wy + 8], [wx, ym], [X, ym], [X, H + 2]] : [[wx, wy + 8], [wx, ym], [X, ym], [X, H + 2]], still ? 1 : 1 - sm(seg(t, 15300, 16100)), botFrac, !still && t > 13400 && t < 15500);
+
+      if ((still || (t >= 3700 && t < 15800))) {
         const b = bez(sPlane), z = lift(sPlane), [x, y] = P(b.lon, b.lat, z), [gx0, gy0] = P(b.lon, b.lat, 0);
         const sA = Math.max(0, sPlane - 0.012), sB = Math.min(1, sPlane + 0.012), a = bez(sA), c = bez(sB);
         const [ax, ay] = P(a.lon, a.lat, lift(sA)), [cx2, cy2] = P(c.lon, c.lat, lift(sB));
@@ -218,24 +225,22 @@ const landed = us[0];
         canvas.dataset.plane = `${Math.round(x)},${Math.round(y)}`;
       } else delete canvas.dataset.plane;
 
-      const [wx, wy] = P(WICHITA.lon, WICHITA.lat);
-      const wA = sm(seg(t, 10200, 11400));
+      const wA = still ? 1 : sm(seg(t, 10200, 11400));
       if (wA > 0.01) {
         ring(wx, wy, 6, "#B8AAFF", wA);
-        if (t > 12600) { const r = ((t - 12600) % 1300) / 1300; ring(wx, wy, 6 + r * 26, "#B8AAFF", wA * (1 - r)); }
+        if (!still && t > 12600) { const r = ((t - 12600) % 1300) / 1300; ring(wx, wy, 6 + r * 26, "#B8AAFF", wA * (1 - r)); }
         ctx.save(); ctx.globalAlpha = wA; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(wx, wy, 3.4, 0, 7); ctx.fill(); ctx.restore();
-        pill("Wichita, United States", wx + 6, wy + 30 * k, "#B8AAFF", wA * (1 - sm(seg(t, 12500, 13000))));
-        const rv = sm(seg(t, 12600, 13300)) * (1 - sm(seg(t, 15000, 15700)));
-        if (rv > 0.01) pill("Wichita State University · U.S. chapter", wx + 20, wy - 40 * k, "#76E2C2", rv);
+        const lab = W > 520 ? "Wichita State University · U.S. chapter" : "Wichita State University";
+        const rv = still ? 1 : sm(seg(t, 12400, 13100)) * (1 - sm(seg(t, 15000, 15700)));
+        const pre = still ? 0 : 1 - sm(seg(t, 12400, 13000));
+        if (pre * wA > 0.01) pill("Wichita, United States", wx + 12, wy + 34 * k, "#B8AAFF", wA * pre, "left");
+        if (rv > 0.01) pill(lab, wx + 12, wy + 34 * k, "#76E2C2", rv, "left");
       }
 
-      const f = Math.max(sm(seg(t, 15300, 16400)), 1 - sm(seg(t, 0, 700)));
+      const f = still ? 0 : Math.max(sm(seg(t, 15300, 16400)), 1 - sm(seg(t, 0, 700)));
       if (f > 0.005) { ctx.fillStyle = `rgba(12,16,24,${f})`; ctx.fillRect(0, 0, W, H); }
-      const on = t >= 12400 && t < 15500;
-      if (on !== arrived) {
-        arrived = on;
-        landedEl.classList.toggle("is-on", on); link.classList.toggle("is-on", on); first?.classList.toggle("is-lit", on);
-      }
+      const on = still || (t >= 12600 && t < 15500);
+      if (on !== arrived) { arrived = on; first?.classList.toggle("is-lit", on); }
       canvas.dataset.t = String(Math.round(t));
     }
 
@@ -254,18 +259,20 @@ const landed = us[0];
       draw(clock % LOOP);
       raf = requestAnimationFrame(tick);
     };
-    const kick = () => { if (!raf && ready && visible && !paused) { last = 0; raf = requestAnimationFrame(tick); } };
+    const kick = () => { if (!still && !raf && ready && visible && !paused) { last = 0; raf = requestAnimationFrame(tick); } };
 
-    toggle.addEventListener("click", () => {
-      paused = !paused;
-      toggle.textContent = paused ? "Play" : "Pause";
-      toggle.setAttribute("aria-label", paused ? "Play journey animation" : "Pause journey animation");
-      root.dataset.journeyState = paused ? "paused" : "playing";
-      kick();
-    });
-    document.addEventListener("visibilitychange", kick);
+    if (!still) {
+      toggle.addEventListener("click", () => {
+        paused = !paused;
+        toggle.textContent = paused ? "Play" : "Pause";
+        toggle.setAttribute("aria-label", paused ? "Play journey animation" : "Pause journey animation");
+        root.dataset.journeyState = paused ? "paused" : "playing";
+        kick();
+      });
+      document.addEventListener("visibilitychange", kick);
+      new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "80px", threshold: 0.15 }).observe(frame);
+    }
     new ResizeObserver(size).observe(frame);
-    new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "80px", threshold: 0.15 }).observe(frame);
 
     Promise.all([fetch(root.dataset.land!).then((r) => r.json()), fetch(root.dataset.india!).then((r) => r.json())]).then(([lg, ig]) => {
       const rings: Ring[] = [];
@@ -275,7 +282,9 @@ const landed = us[0];
       }
       land = prep(rings); india = prep(ig.polygons);
       ready = true; size();
-      frame.classList.add("has-canvas"); root.classList.add("js-journey"); toggle.hidden = false;
+      frame.classList.add("has-canvas"); root.classList.add("js-journey");
+      if (still) { root.dataset.journeyState = "static"; draw(0); return; }
+      toggle.hidden = false;
       root.dataset.journeyState = "playing";
       if (seekT > 0) { clock = seekT; paused = true; root.dataset.journeyState = "paused"; toggle.textContent = "Play"; }
       draw(clock % LOOP); kick();

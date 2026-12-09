@@ -51,13 +51,15 @@ export function drawWorld(ctx: CanvasRenderingContext2D, g: Globe, activeId: str
     hits.push({ id: t.id, x, y, r: 16, top: y - 14, kind: "tech", title: t.name, sub: t.note });
   });
 
-  const order = LANDMARKS.map((m) => ({ m, f: frame(m.lat, m.lon) })).map((o) => ({ ...o, v: g.rot(o.f.up) })).filter((o) => o.v[2] > 0.04).sort((a, b) => a.v[2] - b.v[2]);
+  const order = LANDMARKS.map((m) => ({ m, f: frame(m.lat, m.lon) })).map((o) => ({ ...o, v: g.rot(o.f.up) })).filter((o) => o.v[2] > 0.1).sort((a, b) => a.v[2] - b.v[2]);
   for (const { m, f, v } of order) {
-    const a = Math.min(1, (v[2] - 0.04) * 5), cx = sx(v), cy = sy(v);
+    const a = Math.min(1, (v[2] - 0.1) * 5), cx = sx(v), cy = sy(v);
     const uv = v, ev = g.rot(f.east), nv = g.rot(f.north);
     // Lean the model toward the camera so it reads as a building rather than a roof near the disc centre.
     const u = norm([uv[0], uv[1] + 1.35 * Math.max(0, uv[2]), uv[2]]);
-    let e = norm([ev[0] - dot(ev, u) * u[0], ev[1] - dot(ev, u) * u[1], ev[2] - dot(ev, u) * u[2]]);
+    // The statue's arms must face the viewer; east-west arms would foreshorten to a pole near the limb.
+    const ref: V3 = m.id.includes("christ") ? [1, 0, 0] : ev;
+    let e = norm([ref[0] - dot(ref, u) * u[0], ref[1] - dot(ref, u) * u[1], ref[2] - dot(ref, u) * u[2]]);
     const n: V3 = [u[1] * e[2] - u[2] * e[1], u[2] * e[0] - u[0] * e[2], u[0] * e[1] - u[1] * e[0]];
     void nv;
     const hi = activeId === m.id;

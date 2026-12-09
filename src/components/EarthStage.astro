@@ -122,9 +122,16 @@ const alts: Record<string, string> = {
       return { lon: lerpLon(a.lon, b.lon, f), lat: a.lat + (b.lat - a.lat) * f, zoom: a.zoom + (b.zoom - a.zoom) * f };
     };
 
+    // Scroll-linked camera drift, added only when rendering; interactions read the view without it.
+    let off = { lon: 0, lat: 0, zoom: 0 };
+    const raw = () => ({ lon: globe!.view.lon - off.lon, lat: globe!.view.lat - off.lat, zoom: globe!.view.zoom - off.zoom });
     const apply = () => {
       const i = Math.round(t);
-      if (globe) { globe.setView(manual ? { lon: manual.lon, lat: manual.lat, zoom: manual.zoom ?? viewFor(t).zoom } : viewFor(t)); globe.render(); }
+      if (globe) {
+        const v = manual ? { lon: manual.lon, lat: manual.lat, zoom: manual.zoom ?? viewFor(t).zoom } : viewFor(t);
+        globe.setView({ lon: v.lon + off.lon, lat: v.lat + off.lat, zoom: v.zoom + off.zoom });
+        globe.render();
+      }
       thumb.style.left = (t / max) * 100 + "%";
       const tint = chapters[i].tint;
       root.style.setProperty("--earth-tint", hex(tint));
@@ -147,7 +154,7 @@ const alts: Record<string, string> = {
     const set = (v: number) => { cancelAnimationFrame(flyId); t = Math.max(0, Math.min(max, v)); manual = null; apply(); };
     let flyId = 0;
     const tween = (to: number, ms: number) => {
-      const from = t, cam0 = globe ? { ...globe.view } : viewFor(t), cam1 = CHAPTER_VIEWS[to];
+      const from = t, cam0 = globe ? raw() : viewFor(t), cam1 = CHAPTER_VIEWS[to];
       cancelAnimationFrame(flyId);
       if (reduced() || (from === to && !manual)) return set(to);
       const t0 = performance.now();
@@ -162,7 +169,7 @@ const alts: Record<string, string> = {
       flyId = requestAnimationFrame(step);
     };
     const flyTo = (lat: number, lon: number) => {
-      const cam0 = globe ? { ...globe.view } : viewFor(t), z = cam0.zoom, la = Math.max(-60, Math.min(60, lat * 0.85));
+      const cam0 = globe ? raw() : viewFor(t), z = cam0.zoom, la = Math.max(-60, Math.min(60, lat * 0.85));
       cancelAnimationFrame(flyId);
       if (reduced() || !globe) { manual = { lon, lat: la }; return apply(); }
       const t0 = performance.now();
@@ -206,7 +213,7 @@ const alts: Record<string, string> = {
     view.addEventListener("pointerdown", (e) => {
       if (!globe) return;
       cancelAnimationFrame(flyId);
-      g0 = { x: e.clientX, y: e.clientY, lon: globe.view.lon, lat: globe.view.lat, type: e.pointerType };
+      g0 = { x: e.clientX, y: e.clientY, lon: raw().lon, lat: raw().lat, type: e.pointerType };
       view.setPointerCapture(e.pointerId);
     });
     view.addEventListener("pointermove", (e) => {
@@ -233,10 +240,18 @@ const alts: Record<string, string> = {
       const d: Record<string, [number, number]> = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
       if (!(e.key in d)) return;
       e.preventDefault();
-      const cur = manual ?? globe.view;
+      const cur = manual ?? raw();
       manual = { lon: cur.lon + d[e.key][0], lat: Math.max(-80, Math.min(80, cur.lat + d[e.key][1])) };
       apply();
     });
+
+    const onScroll = () => {
+      if (reduced() || !globe) { if (off.lon || off.lat || off.zoom) { off = { lon: 0, lat: 0, zoom: 0 }; apply(); } return; }
+      const r = root.getBoundingClientRect(), p = Math.max(-1, Math.min(1, (innerHeight * 0.5 - (r.top + r.height / 2)) / innerHeight));
+      off = { lon: p * 14, lat: -p * 6, zoom: -Math.max(0, p) * 0.12 };
+      apply();
+    };
+    addEventListener("scroll", onScroll, { passive: true });
 
     apply();
 

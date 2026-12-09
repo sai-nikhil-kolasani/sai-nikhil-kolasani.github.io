@@ -11,6 +11,38 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
   <Welcome />
   <EarthStage />
 
+  <div class="e2w" data-e2w>
+    <svg class="e2w-path" aria-hidden="true" focusable="false"><path data-e2w-path fill="none" /><path data-e2w-glow fill="none" /></svg>
+    <span class="e2w-orb" data-e2w-orb aria-hidden="true"></span>
+    <section class="section e2w-work" aria-labelledby="work-h">
+      <div class="wrap grid items-center gap-10 md:grid-cols-2">
+        <div>
+          <p class="eyebrow">Work</p>
+          <h2 id="work-h" class="h-section !mb-4">Migrations, delivery, and local-first AI</h2>
+          <p class="text-mute">Reusable tooling plans enterprise repository migrations, transfers Git history, and validates the destination before handoff to repository owners.</p>
+          <p class="mt-4 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
+        </div>
+        <WorkTeaser />
+      </div>
+      <div class="wrap">
+        <ul class="case-previews">
+          <li>
+            <a class="case-card" href={withBase("/projects/ayyan-scribe/")}>
+              <span class="case-img"><img src={withBase("/images/ayyan/demo-dashboard.png")} alt="Ayyan Scribe dashboard showing a local transcript" width="1900" height="874" loading="lazy" /></span>
+              <span class="case-body"><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes.</span><em>Read the case study →</em></span>
+            </a>
+          </li>
+          <li>
+            <a class="case-card" href={withBase("/projects/macos-devops-workstation/")}>
+              <span class="case-img"><img src={withBase("/images/workstation/dry-run-card.png")} alt="Terminal dry run output from the macOS DevOps Workstation" width="1800" height="1125" loading="lazy" /></span>
+              <span class="case-body"><strong>macOS DevOps Workstation</strong><span>Audit, dry run, and validate a Mac setup from the terminal.</span><em>Read the case study →</em></span>
+            </a>
+          </li>
+        </ul>
+      </div>
+    </section>
+  </div>
+
   <section class="section" aria-labelledby="chapters-h">
     <div class="wrap">
       <p class="eyebrow">Chapters</p>
@@ -22,20 +54,67 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
       </ul>
     </div>
   </section>
-
-  <section class="section" aria-labelledby="work-h">
-    <div class="wrap grid items-center gap-10 md:grid-cols-2">
-      <div>
-        <p class="eyebrow">Work</p>
-        <h2 id="work-h" class="h-section !mb-4">Migrations, delivery, and local-first AI</h2>
-        <p class="text-mute">Reusable tooling plans enterprise repository migrations, transfers Git history, and validates the destination before handoff to repository owners.</p>
-        <ul class="mt-4 space-y-1 font-semibold">
-          <li><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></li>
-          <li><a href={withBase("/projects/ayyan-scribe/")}>Ayyan Scribe →</a></li>
-          <li><a href={withBase("/projects/macos-devops-workstation/")}>macOS DevOps Workstation →</a></li>
-        </ul>
-      </div>
-      <WorkTeaser />
-    </div>
-  </section>
 </BaseLayout>
+
+<style is:global>
+  .e2w { position: relative; background: linear-gradient(#0C1018 0, #0C1018 3rem, #F5F1E8 14rem); margin-top: -1px; }
+  .e2w-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 1; }
+  .e2w-path path { stroke-linecap: round; }
+  .e2w-path [data-e2w-path] { stroke: rgba(118,226,194,.35); stroke-width: 2; stroke-dasharray: 3 7; }
+  .e2w-path [data-e2w-glow] { stroke: #76E2C2; stroke-width: 3; filter: drop-shadow(0 0 6px #76E2C2); }
+  .e2w-orb { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; z-index: 2; pointer-events: none; background: radial-gradient(circle at 35% 30%, #F5F1E8, #76E2C2 45%, #2f8d77); box-shadow: 0 0 18px 6px rgba(118,226,194,.55); will-change: transform; }
+  .e2w-work { padding-top: 7rem; position: relative; border-top: 0; }
+  .stack-layer.is-lit { border-color: #76E2C2; box-shadow: 0 0 0 2px rgba(118,226,194,.55), 10px 14px 24px rgba(12,16,24,.14); }
+  .case-previews { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
+  @media (min-width: 760px) { .case-previews { grid-template-columns: 1fr 1fr; gap: 1.75rem; } }
+  .case-card { display: flex; flex-direction: column; height: 100%; background: #0C1018; color: #F5F1E8; border-radius: 1rem; overflow: hidden; text-decoration: none; box-shadow: 0 18px 40px rgba(12,16,24,.22); }
+  .case-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #182235; }
+  .case-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+  .case-card:hover .case-img img, .case-card:focus-visible .case-img img { transform: scale(1.05); }
+  .case-body { display: flex; flex-direction: column; gap: .3rem; padding: 1rem 1.25rem 1.25rem; }
+  .case-body strong { font-size: 1.35rem; }
+  .case-body span { color: #C9CEDA; }
+  .case-body em { font-style: normal; font-weight: 700; color: #76E2C2; margin-top: .4rem; }
+  .case-card:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .case-img img { transition: none; } .case-card:hover .case-img img { transform: none; } }
+</style>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-e2w]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const path = root.querySelector<SVGPathElement>("[data-e2w-path]")!, glow = root.querySelector<SVGPathElement>("[data-e2w-glow]")!, orb = root.querySelector<HTMLElement>("[data-e2w-orb]")!;
+    const layers = [...root.querySelectorAll<HTMLElement>(".stack-layer")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let len = 0;
+    const layout = () => {
+      const rr = root.getBoundingClientRect(), first = layers[0]?.getBoundingClientRect();
+      if (!first) return;
+      const W = rr.width, x0 = W * 0.5, ex = Math.max(first.left - rr.left - 14, 8), ey = first.top - rr.top + first.height / 2;
+      // Leaves the globe section centre-bottom, swings through the right margin, then enters the first layer from the left.
+      const side = W - (W > 760 ? 18 : 7);
+      const d = `M ${x0} 0 C ${x0} ${ey * 0.25}, ${side} ${ey * 0.15}, ${side} ${ey * 0.5} S ${ex * 0.4} ${ey * 0.95}, ${ex} ${ey}`;
+      path.setAttribute("d", d); glow.setAttribute("d", d);
+      len = glow.getTotalLength();
+      glow.style.strokeDasharray = `${len}`;
+      update();
+    };
+    const update = () => {
+      if (!len) return;
+      const rr = root.getBoundingClientRect();
+      const p = reduced ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.62 - rr.top) / (rr.height * 0.55)));
+      glow.style.strokeDashoffset = `${len * (1 - p)}`;
+      const pt = glow.getPointAtLength(len * p);
+      orb.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+      orb.style.opacity = p > 0.005 ? "1" : "0";
+      layers.forEach((l, i) => l.classList.toggle("is-lit", p >= 0.9 + i * 0.02 || (reduced)));
+    };
+    layout();
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", layout);
+    document.fonts?.ready.then(layout);
+    new ResizeObserver(layout).observe(root);
+  }
+  document.addEventListener("astro:page-load", init);
+</script>
