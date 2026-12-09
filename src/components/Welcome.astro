@@ -308,6 +308,9 @@ const L3 = splitLine("Kolasani");
   @keyframes nm-glint { from { background-position: 160% 0, 0 0, 0 0; } to { background-position: -60% 0, 0 0, 0 0; } }
   .js-motion .hero--lab .sc-pulse { animation-delay: 1.9s; }
   .js-motion .hero--lab .hero-thread .th-pulse { animation-delay: 2.3s; }
+  .hero--lab .hero-name { touch-action: pan-y; }
+  .hero--lab .hero-name .ch { pointer-events: auto; }
+  .hero--lab .hero-name .mask { padding-inline: .12em; margin-inline: -.12em; }
   .hero--lab .nm-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 </style>
 
@@ -413,5 +416,85 @@ const L3 = splitLine("Kolasani");
         setTimeout(() => { el!.style.filter = ""; }, 1050);
       }, 1000 + i * 320);
     });
+  }
+</script>
+
+<script>
+  // Soft-gel pointer reaction: each letter is a damped spring that bends (skews about its baseline) with pointer travel,
+  // and gets a short-lived SVG edge distortion. The loop stops, and all inline styles are cleared, once the letters settle.
+  const name = document.querySelector<HTMLElement>(".hero--lab .hero-name");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const els = name ? [...name.querySelectorAll<HTMLElement>(".ch")] : [];
+  if (name && !calm && els.length) {
+    const NS = "http://www.w3.org/2000/svg";
+    const svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("class", "nm-defs"); svg.setAttribute("width", "0"); svg.setAttribute("height", "0"); svg.setAttribute("aria-hidden", "true");
+    const disp: SVGElement[] = [];
+    els.forEach((_, i) => {
+      const f = document.createElementNS(NS, "filter");
+      f.setAttribute("id", `nm-gel-${i}`); f.setAttribute("x", "-35%"); f.setAttribute("y", "-20%"); f.setAttribute("width", "170%"); f.setAttribute("height", "140%");
+      f.setAttribute("color-interpolation-filters", "sRGB");
+      const t = document.createElementNS(NS, "feTurbulence");
+      t.setAttribute("type", "fractalNoise"); t.setAttribute("baseFrequency", "0.014 0.03"); t.setAttribute("numOctaves", "1"); t.setAttribute("seed", String(i + 3)); t.setAttribute("result", "n");
+      const d = document.createElementNS(NS, "feDisplacementMap");
+      d.setAttribute("in", "SourceGraphic"); d.setAttribute("in2", "n"); d.setAttribute("scale", "0"); d.setAttribute("xChannelSelector", "R"); d.setAttribute("yChannelSelector", "G");
+      f.append(t, d); svg.append(f); disp.push(d);
+    });
+    document.body.append(svg);
+
+    const MAX = 16;
+    const bend = els.map(() => 0), vel = els.map(() => 0), on = els.map(() => false);
+    let raf = 0, last = 0, lx = NaN, ly = NaN;
+    const clamp = (v: number, m: number) => Math.max(-m, Math.min(m, v));
+
+    const frame = (now: number) => {
+      const dt = Math.min(2, (now - last) / 16.7 || 1); last = now;
+      let live = false;
+      els.forEach((el, i) => {
+        vel[i] += (-0.2 * bend[i] - 0.14 * vel[i]) * dt;
+        bend[i] = clamp(bend[i] + vel[i] * dt, MAX);
+        const mag = Math.abs(bend[i]), v = Math.abs(vel[i]);
+        if (mag < 0.04 && v < 0.04) {
+          if (on[i]) { el.style.transform = ""; el.style.filter = ""; on[i] = false; }
+          bend[i] = 0; vel[i] = 0; return;
+        }
+        live = true; on[i] = true;
+        const k = Math.min(1, mag / MAX + v / 6);
+        el.style.transform = `skewX(${-bend[i]}deg) scale(${1 + mag * 0.004}, ${1 - mag * 0.005})`;
+        el.style.filter = `url(#nm-gel-${i})`;
+        disp[i].setAttribute("scale", String((k * 15).toFixed(2)));
+      });
+      raf = live ? requestAnimationFrame(frame) : 0;
+    };
+    const kick = () => { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } };
+
+    const push = (x: number, y: number, dx: number) => {
+      const imp = clamp(dx, 34) * 0.11;
+      els.forEach((el, i) => {
+        const r = el.getBoundingClientRect();
+        const ex = (x - (r.left + r.width / 2)) / (r.width * 0.9), ey = (y - (r.top + r.height / 2)) / (r.height * 0.8);
+        const w = Math.exp(-(ex * ex + ey * ey * 0.5));
+        if (w > 0.06) vel[i] += imp * w;
+      });
+      kick();
+    };
+
+    setTimeout(() => {
+      name.addEventListener("pointermove", (e) => {
+        if (!Number.isNaN(lx)) { const dx = e.clientX - lx; if (Math.abs(dx) > 0.5) push(e.clientX, e.clientY, dx); }
+        lx = e.clientX; ly = e.clientY;
+      });
+      name.addEventListener("pointerleave", () => { lx = NaN; ly = NaN; });
+      name.addEventListener("pointerdown", (e) => {
+        lx = e.clientX; ly = e.clientY;
+        if (e.pointerType === "mouse") return;
+        const i = els.indexOf((e.target as HTMLElement).closest(".ch") as HTMLElement);
+        if (i < 0) return;
+        vel[i] += 11;
+        if (els[i - 1]) vel[i - 1] -= 4;
+        if (els[i + 1]) vel[i + 1] -= 4;
+        kick();
+      });
+    }, 2800);
   }
 </script>
