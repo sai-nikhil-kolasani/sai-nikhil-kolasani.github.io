@@ -530,7 +530,12 @@ const L3 = splitLine("Kolasani");
       let ptr = { x: 0, y: 0, in: false, vx: 0, vy: 0, t: 0 };
       // A shallow 3D volume drawn back to front: 0 back wall, 1-2 dark indigo sides, 3-8 the lit front face
       // (lighter at the top, deeper below), 9 a violet edge light. The lilac glow near the pointer is drawn separately.
-      const palette = ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
+      // Local preview variant: add ?palette=teal to the URL. Indigo stays the default.
+      const teal = new URLSearchParams(location.search).get("palette") === "teal";
+      const palette = teal
+        ? ["#041f22", "#062d30", "#062d30", "#0d5650", "#0b4d48", "#0a4642", "#094340", "#083f3c", "#083f3c", "#14776c"]
+        : ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
+      const hot = teal ? "139,232,198" : "214,196,255";
       let heat = new Float32Array(0);
 
       const build = () => {
@@ -608,7 +613,7 @@ const L3 = splitLine("Kolasani");
         }
         // Brief lilac highlight on dots the pointer just touched; it fades as the dots return.
         for (const [lo, hi, a] of [[0.08, 0.35, 0.35], [0.35, 0.7, 0.65], [0.7, 2, 0.95]] as const) {
-          ctx.fillStyle = `rgba(214,196,255,${a})`; ctx.beginPath(); let any = false;
+          ctx.fillStyle = `rgba(${hot},${a})`; ctx.beginPath(); let any = false;
           for (let i = 0; i < n; i++) if (heat[i] > lo && heat[i] <= hi) { any = true; const r = rad[i] * sc(pz[i]); ctx.moveTo(px[i] + qx * pz[i] + r, py[i] + qy * pz[i]); ctx.arc(px[i] + qx * pz[i], py[i] + qy * pz[i], r, 0, 6.2832); }
           if (any) ctx.fill();
         }
