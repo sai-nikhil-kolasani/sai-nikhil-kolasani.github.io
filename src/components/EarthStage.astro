@@ -1,6 +1,7 @@
 ---
 import { CHAPTERS } from "../chapters";
 import { withBase } from "../lib";
+import { LANDMARKS } from "../landmarks";
 const fallback = Object.fromEntries(CHAPTERS.map((c) => [c.id, withBase(`/globe/${c.id}.svg`)]));
 const alts: Record<string, string> = {
   about: "Earth with India marked, lit from the left with a shadow side on the right.",
@@ -15,7 +16,7 @@ const alts: Record<string, string> = {
     <div class="earth-copy">
       <p class="eyebrow-light">Explore</p>
       <h2 id="earth-h" class="earth-h">Turn the globe to choose a chapter</h2>
-      <p class="earth-sub">Drag the globe, move the control, tap a label, or use the arrow keys. India and the United States are marked.</p>
+      <p class="earth-sub">Drag the globe, move the control, tap a label, or use the arrow keys. Landmarks and a few technology markers sit on the globe.</p>
       <div class="earth-card" aria-live="polite" data-earth-card>
         <p class="earth-card-eyebrow" data-earth-eyebrow></p>
         <h3 class="earth-card-title" data-earth-title></h3>
@@ -29,7 +30,10 @@ const alts: Record<string, string> = {
         <img class="earth-fallback" data-earth-img src={fallback.about} alt={alts.about} width="640" height="640" fetchpriority="high" />
         <div class="earth-host" data-earth-host></div>
       </div>
-      <p class="earth-note">Illustrative network points and routes.</p>
+      <p class="earth-note" data-earth-live aria-live="polite">Illustrative network points, routes and technology markers. Select a landmark to see its name.</p>
+      <div class="earth-lm" role="group" aria-label="Landmarks. Select one to turn the globe to it.">
+        {LANDMARKS.map((m) => <button type="button" data-earth-lm={m.id}>{m.name}</button>)}
+      </div>
       <div class="earth-track" data-earth-track>
         <div class="earth-rail" aria-hidden="true"></div>
         <div class="earth-thumb" role="slider" tabindex="0" aria-label="Chapter" aria-orientation="horizontal"
@@ -70,6 +74,10 @@ const alts: Record<string, string> = {
   .earth-thumb { position: absolute; top: 6px; width: 32px; height: 32px; margin-left: -16px; border-radius: 50%; background: #B8AAFF; border: 3px solid #F5F1E8; box-shadow: 0 0 0 4px rgba(184,170,255,.25); cursor: grab; }
   .earth-thumb:active { cursor: grabbing; }
   .earth-thumb:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  .earth-lm { display: flex; flex-wrap: wrap; justify-content: center; gap: .35rem; margin: .1rem 0 .4rem; }
+  .earth-lm button { min-height: 36px; padding: 0 .65rem; border-radius: 999px; border: 1px solid #36466a; background: rgba(24,34,53,.7); color: #C9CCD6; font: inherit; font-size: .78rem; cursor: pointer; }
+  .earth-lm button:hover, .earth-lm button[aria-pressed="true"] { border-color: #F5F1E8; color: #F5F1E8; }
+  .earth-lm button:focus-visible { outline: 2px solid #76E2C2; outline-offset: 2px; }
   .earth-labels { display: grid; grid-template-columns: repeat(4, 1fr); gap: .25rem; margin-top: .25rem; }
   .earth-labels button { min-height: 44px; background: transparent; border: 0; border-radius: .4rem; color: #C9CCD6; font: inherit; font-size: .9rem; font-weight: 600; cursor: pointer; }
   .earth-labels button[aria-current="true"] { color: #76E2C2; }
@@ -79,6 +87,8 @@ const alts: Record<string, string> = {
 
 <script>
   import { CHAPTER_VIEWS, INDIA, USA, NODES, ROUTES, lerpLon } from "../geo";
+  import { LANDMARKS, TECH } from "../landmarks";
+  import type { Hit } from "../scripts/landmarks3d";
   type Ch = { id: string; label: string; href: string; tint: [number, number, number]; preview: string; points: string[] };
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
   const hex = (t: number[]) => "#" + t.map((v) => Math.round(v * 255).toString(16).padStart(2, "0")).join("");
@@ -95,7 +105,17 @@ const alts: Record<string, string> = {
     const stops = [...root.querySelectorAll<HTMLButtonElement>("[data-earth-stop]")];
     const max = chapters.length - 1;
     let t = 0, shown = -1, globe: import("../scripts/globe").Globe | null = null;
-    let manual: { lon: number; lat: number } | null = null;
+    let manual: { lon: number; lat: number; zoom?: number } | null = null;
+    let active: string | null = null, hits: Hit[] = [], pinned = false;
+    const live = $("[data-earth-live]"), lmBtns = [...root.querySelectorAll<HTMLButtonElement>("[data-earth-lm]")];
+    const idleText = live.textContent!;
+    const setActive = (id: string | null, pin = false) => {
+      active = id; pinned = id ? pin : false;
+      const lm = LANDMARKS.find((m) => m.id === id), te = TECH.find((m) => m.id === id);
+      live.textContent = lm ? `${lm.name}, ${lm.place}` : te ? `${te.name} marker. ${te.note} metaphor for my work.` : idleText;
+      lmBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.earthLm === id)));
+      globe?.render();
+    };
 
     const viewFor = (v: number) => {
       const a = CHAPTER_VIEWS[Math.floor(v)], b = CHAPTER_VIEWS[Math.min(Math.ceil(v), max)], f = v - Math.floor(v);
@@ -104,7 +124,7 @@ const alts: Record<string, string> = {
 
     const apply = () => {
       const i = Math.round(t);
-      if (globe) { globe.setView(manual ? { ...manual, zoom: viewFor(t).zoom } : viewFor(t)); globe.render(); }
+      if (globe) { globe.setView(manual ? { lon: manual.lon, lat: manual.lat, zoom: manual.zoom ?? viewFor(t).zoom } : viewFor(t)); globe.render(); }
       thumb.style.left = (t / max) * 100 + "%";
       const tint = chapters[i].tint;
       root.style.setProperty("--earth-tint", hex(tint));
@@ -124,14 +144,41 @@ const alts: Record<string, string> = {
         img.src = data.fallback[c.id]; img.alt = data.alts[c.id];
       }
     };
-    const set = (v: number) => { t = Math.max(0, Math.min(max, v)); manual = null; apply(); };
+    const set = (v: number) => { cancelAnimationFrame(flyId); t = Math.max(0, Math.min(max, v)); manual = null; apply(); };
+    let flyId = 0;
     const tween = (to: number, ms: number) => {
-      const from = t;
-      if (reduced() || from === to) return set(to);
+      const from = t, cam0 = globe ? { ...globe.view } : viewFor(t), cam1 = CHAPTER_VIEWS[to];
+      cancelAnimationFrame(flyId);
+      if (reduced() || (from === to && !manual)) return set(to);
       const t0 = performance.now();
-      const step = (now: number) => { const k = Math.min((now - t0) / ms, 1); set(from + (to - from) * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); };
-      requestAnimationFrame(step);
+      const step = (now: number) => {
+        const k = Math.min((now - t0) / ms, 1), e = 1 - Math.pow(1 - k, 3);
+        t = from + (to - from) * e;
+        manual = { lon: lerpLon(cam0.lon, cam1.lon, e), lat: cam0.lat + (cam1.lat - cam0.lat) * e, zoom: cam0.zoom + (cam1.zoom - cam0.zoom) * e - 0.05 * Math.sin(Math.PI * k) };
+        if (k >= 1) { t = to; manual = null; }
+        apply();
+        if (k < 1) flyId = requestAnimationFrame(step);
+      };
+      flyId = requestAnimationFrame(step);
     };
+    const flyTo = (lat: number, lon: number) => {
+      const cam0 = globe ? { ...globe.view } : viewFor(t), z = cam0.zoom, la = Math.max(-60, Math.min(60, lat * 0.85));
+      cancelAnimationFrame(flyId);
+      if (reduced() || !globe) { manual = { lon, lat: la }; return apply(); }
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const k = Math.min((now - t0) / 650, 1), e = 1 - Math.pow(1 - k, 3);
+        manual = { lon: lerpLon(cam0.lon, lon, e), lat: cam0.lat + (la - cam0.lat) * e, zoom: z + (1.12 - z) * e };
+        apply();
+        if (k < 1) flyId = requestAnimationFrame(step);
+      };
+      flyId = requestAnimationFrame(step);
+    };
+    lmBtns.forEach((b) => {
+      const m = LANDMARKS.find((x) => x.id === b.dataset.earthLm)!;
+      b.addEventListener("click", () => { flyTo(m.lat, m.lon); setActive(m.id, true); });
+      b.addEventListener("focus", () => setActive(m.id, true));
+    });
 
     // chapter control
     let drag = false;
@@ -150,12 +197,20 @@ const alts: Record<string, string> = {
 
     // direct rotation: dragging the globe turns it under the pointer
     let g0: { x: number; y: number; lon: number; lat: number; type: string } | null = null;
+    const hitAt = (e: PointerEvent) => {
+      const r = view.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top, pad = e.pointerType === "touch" ? 10 : 0;
+      let best: Hit | null = null, bd = 1e9;
+      for (const h of hits) { const d = Math.hypot(h.x - x, h.y - y); if (d < h.r + pad && d < bd) { best = h; bd = d; } }
+      return best;
+    };
     view.addEventListener("pointerdown", (e) => {
       if (!globe) return;
+      cancelAnimationFrame(flyId);
       g0 = { x: e.clientX, y: e.clientY, lon: globe.view.lon, lat: globe.view.lat, type: e.pointerType };
       view.setPointerCapture(e.pointerId);
     });
     view.addEventListener("pointermove", (e) => {
+      if (!g0 && e.pointerType === "mouse" && globe && !pinned) { const h = hitAt(e); view.style.cursor = h ? "pointer" : ""; if ((h?.id ?? null) !== active) setActive(h?.id ?? null); }
       if (!g0 || !globe) return;
       const k = 57.3 / globe.radius;
       manual = {
@@ -164,10 +219,17 @@ const alts: Record<string, string> = {
       };
       apply();
     });
-    const up = () => { g0 = null; };
-    view.addEventListener("pointerup", up); view.addEventListener("pointercancel", up);
+    view.addEventListener("pointerup", (e) => {
+      const moved = g0 ? Math.hypot(e.clientX - g0.x, e.clientY - g0.y) : 99;
+      g0 = null;
+      if (moved < 6) { const h = hitAt(e); if (h && !(pinned && active === h.id)) setActive(h.id, true); else setActive(null); }
+    });
+    view.addEventListener("pointercancel", () => { g0 = null; });
+    view.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse" && !pinned && active) setActive(null); });
     view.addEventListener("keydown", (e) => {
       if (!globe) return;
+      cancelAnimationFrame(flyId);
+      if (e.key === "Escape") setActive(null);
       const d: Record<string, [number, number]> = { ArrowLeft: [-12, 0], ArrowRight: [12, 0], ArrowUp: [0, 10], ArrowDown: [0, -10] };
       if (!(e.key in d)) return;
       e.preventDefault();
@@ -183,7 +245,7 @@ const alts: Record<string, string> = {
     const io = new IntersectionObserver((es) => {
       if (!es.some((x) => x.isIntersecting)) return;
       io.disconnect();
-      Promise.all([import("../scripts/globe"), import("../scripts/overlay")]).then(async ([G, O]) => {
+      Promise.all([import("../scripts/globe"), import("../scripts/overlay"), import("../scripts/landmarks3d")]).then(async ([G, O, W]) => {
         globe = await G.createGlobe(host, viewFor(t), root.dataset.land!);
         if (!globe) return;
         globe.onDraw((ctx, g) => {
@@ -205,6 +267,9 @@ const alts: Record<string, string> = {
             G.dot(ctx, q.x, q.y, hi ? 5 : 4, k ? "rgba(184,170,255,1)" : "rgba(118,226,194,1)", hi ? 5 : 3.5);
             G.pill(ctx, m.name, q.x + (q.x > g.w * 0.62 ? -16 : 16), q.y - 18, a, accent, q.x > g.w * 0.62 ? "left" : "right");
           });
+          hits = W.drawWorld(ctx, g, active);
+          const h = hits.find((x) => x.id === active);
+          if (h) G.pill(ctx, `${h.title} · ${h.sub}`, h.x, Math.max(16, h.top - 16), 1, "#F5F1E8", "center");
         });
         view.classList.add("has-gl");
         apply();

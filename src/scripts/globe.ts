@@ -6,6 +6,7 @@ export type Globe = {
   setView(v: Partial<View>): void;
   render(): void;
   project(lat: number, lon: number, h?: number): Projected;
+  rot(v: [number, number, number]): [number, number, number];
   onDraw(cb: (ctx: CanvasRenderingContext2D, g: Globe) => void): void;
   destroy(): void;
 };
@@ -123,6 +124,11 @@ export async function createGlobe(host: HTMLElement, initial: View, landUrl: str
       const y2 = wy * c - z1 * s, z2 = wy * s + z1 * c;
       return { x: g.w / 2 + x1 * g.radius, y: g.h / 2 - y2 * g.radius, z: z2, visible: z2 > 0 };
     },
+    rot(v) {
+      const w = g.view, cl = Math.cos(w.lon * rad), sl = Math.sin(w.lon * rad), c = Math.cos(w.lat * rad), s = Math.sin(w.lat * rad);
+      const x1 = v[0] * cl - v[2] * sl, z1 = v[0] * sl + v[2] * cl;
+      return [x1, v[1] * c - z1 * s, v[1] * s + z1 * c];
+    },
     onDraw(cb) { draws.push(cb); },
     render() { if (!raf) raf = requestAnimationFrame(frame); },
     destroy() { if (raf) cancelAnimationFrame(raf); gl.getExtension("WEBGL_lose_context")?.loseContext(); glc.remove(); ov.remove(); },
@@ -146,11 +152,12 @@ export async function createGlobe(host: HTMLElement, initial: View, landUrl: str
   return g;
 }
 
-export function pill(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, alpha: number, accent: string, side: "left" | "right" = "right") {
+export function pill(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, alpha: number, accent: string, side: "left" | "right" | "center" = "right") {
   ctx.save(); ctx.globalAlpha = alpha;
   ctx.font = "700 13px Inter, system-ui, sans-serif"; ctx.textBaseline = "middle";
   const w = ctx.measureText(text).width + 18, h = 24;
   if (side === "left") x -= w;
+  if (side === "center") x = Math.max(4, Math.min(ctx.canvas.clientWidth - w - 4, x - w / 2));
   ctx.fillStyle = "rgba(12,16,24,.82)"; ctx.strokeStyle = accent; ctx.lineWidth = 1.2;
   ctx.beginPath(); ctx.roundRect(x, y - h / 2, w, h, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = "#F5F1E8"; ctx.fillText(text, x + 9, y + .5); ctx.restore();

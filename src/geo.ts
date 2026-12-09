@@ -1,5 +1,5 @@
 export type LL = { lat: number; lon: number };
-export const INDIA = { name: "India", lat: 20.6, lon: 79 };
+export const INDIA = { name: "India", lat: 17.5, lon: 79.5 };
 export const USA = { name: "United States", lat: 37.7, lon: -97.3 };
 
 // Illustrative points and routes only. They do not describe real infrastructure.
@@ -12,10 +12,10 @@ export const NODES: LL[] = [
 export const ROUTES: [number, number][] = [[0, 8], [8, 3], [3, 2], [2, 9], [9, 1], [1, 10], [0, 4], [4, 5], [4, 6], [2, 7], [3, 11], [9, 12]];
 
 export const CHAPTER_VIEWS = [
-  { id: "about", lat: 20, lon: 62, zoom: 1.05 },
-  { id: "experience", lat: 34, lon: -92, zoom: 1.05 },
+  { id: "about", lat: 31, lon: 68, zoom: 1.08 },
+  { id: "experience", lat: 28, lon: -92, zoom: 1.05 },
   { id: "work", lat: 30, lon: -28, zoom: 0.95 },
-  { id: "contact", lat: 24, lon: 30, zoom: 0.95 },
+  { id: "contact", lat: 30, lon: 28, zoom: 1.0 },
 ];
 export const OVERVIEW = { lat: 55, lon: -12, zoom: 0.98 };
 

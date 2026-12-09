@@ -8,7 +8,7 @@ const us = [EDUCATION[0], EXPERIENCE[3], EXPERIENCE[2], EXPERIENCE[1], EXPERIENC
 const landed = us[0];
 ---
 
-<section id="experience" class="journey mt-14" aria-labelledby="exp-h" data-journey data-land={withBase("/data/land-110m.json")}>
+<section id="experience" class="journey mt-14" aria-labelledby="exp-h" data-journey data-land={withBase("/data/land-110m.json")} data-india={withBase("/data/india-50m.json")}>
   <h2 id="exp-h" class="mb-2 text-2xl font-bold">Experience and education</h2>
   <p class="mb-8 max-w-2xl text-mute">One timeline in chronological order, from India to the United States.</p>
 
@@ -17,25 +17,23 @@ const landed = us[0];
 
   <figure class="journey-card" aria-labelledby="journey-title">
     <figcaption id="journey-title" class="journey-title">India → United States · Career journey</figcaption>
-    <div class="journey-view" data-journey-view>
-      <img class="journey-fallback" src={withBase("/globe/journey.svg")} alt="Earth with a dashed illustrative route from India to the United States, with a small plane at the United States." width="640" height="640" loading="lazy" />
-      <div class="journey-host" data-journey-host></div>
+    <div class="journey-frame" data-journey-view>
+      <img class="journey-fallback" src={withBase("/globe/journey.svg")} alt="Raised map of India with Guntur, Andhra Pradesh marked as the departure point, and a dashed illustrative route arcing to Wichita, United States." width="800" height="500" loading="lazy" />
+      <canvas class="journey-canvas" data-journey-canvas aria-hidden="true"></canvas>
     </div>
-    <p class="journey-note">Illustrative route. Not a flight path.</p>
-    <div class="journey-controls" data-journey-controls hidden>
-      <button type="button" class="journey-btn journey-play" data-journey-play>Play journey</button>
-      <button type="button" class="journey-btn" data-journey-replay hidden>Replay</button>
-      <button type="button" class="journey-btn" data-journey-skip>Skip</button>
+    <div class="journey-bar">
+      <p class="journey-note">Illustrative route. Not a flight path.</p>
+      <button type="button" class="journey-btn" data-journey-toggle aria-label="Pause journey animation" hidden>Pause</button>
     </div>
     <div class="journey-landed" data-journey-landed>
-      <p class="journey-landed-k">Landed · United States</p>
-      <p class="journey-landed-t">{landed.org}</p>
+      <p class="journey-landed-k">Arrival · United States</p>
+      <p class="journey-landed-t">{landed.org} · U.S. chapter</p>
       <p class="journey-landed-s">{landed.title} · {landed.period}</p>
     </div>
-    <p class="sr-only" role="status" aria-live="polite" data-journey-status></p>
   </figure>
+  <div class="journey-link" data-journey-link aria-hidden="true"></div>
 
-  <h3 class="journey-region"><span aria-hidden="true">●</span> United States</h3>
+  <h3 class="journey-region journey-region-us"><span aria-hidden="true">●</span> United States</h3>
   <div id="us-timeline" data-journey-us>
     <Timeline items={us} label="United States timeline: education and roles in chronological order" firstId="education" step />
   </div>
@@ -43,142 +41,245 @@ const landed = us[0];
 
 <style is:global>
   .journey-region { display: flex; align-items: center; gap: .5rem; margin: 2rem 0 1rem; font-size: 1.05rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #5d4fc9; }
-  .journey-card { margin: 2.5rem 0 0; padding: 1rem 1rem 1.1rem; border-radius: 1.25rem; background: #0C1018; color: #F5F1E8; border: 1px solid #182235; max-width: 34rem; margin-inline: auto; }
-  .journey-title { font-weight: 700; font-size: 1rem; text-align: center; margin-bottom: .25rem; color: #F5F1E8; }
-  .journey-view { position: relative; aspect-ratio: 1; max-width: 26rem; margin: 0 auto; }
-  .journey-fallback, .journey-host { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .journey-region-us { margin-top: 0; }
+  .journey-card { margin: 2.5rem auto 0; padding: 1rem 1rem 1.1rem; border-radius: 1.25rem; background: #0C1018; color: #F5F1E8; border: 1px solid #182235; max-width: 46rem; }
+  .journey-title { font-weight: 700; font-size: 1rem; text-align: center; margin-bottom: .6rem; color: #F5F1E8; }
+  .journey-frame { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: .9rem; background: #0C1018; }
+  @media (min-width: 640px) { .journey-frame { aspect-ratio: 16 / 10; } }
+  .journey-fallback, .journey-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .journey-fallback { object-fit: contain; transition: opacity .4s; }
-  .journey-view.has-gl .journey-fallback { opacity: 0; }
-  .journey-note { text-align: center; font-size: .75rem; color: #AEB4C4; margin: 0 0 .6rem; }
-  .journey-controls { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; }
-  .journey-controls[hidden], .journey-btn[hidden] { display: none; }
-  .journey-btn { min-height: 44px; padding: 0 1.1rem; border-radius: .6rem; border: 1px solid #36466a; background: transparent; color: #F5F1E8; font: inherit; font-weight: 600; cursor: pointer; }
+  .journey-frame.has-canvas .journey-fallback { opacity: 0; }
+  .journey-canvas { opacity: 0; transition: opacity .4s; }
+  .journey-frame.has-canvas .journey-canvas { opacity: 1; }
+  .journey-bar { display: flex; align-items: center; justify-content: space-between; gap: .75rem; margin-top: .6rem; }
+  .journey-note { margin: 0; font-size: .75rem; color: #AEB4C4; }
+  .journey-btn { min-height: 44px; min-width: 5.5rem; padding: 0 1.1rem; border-radius: .6rem; border: 1px solid #36466a; background: transparent; color: #F5F1E8; font: inherit; font-weight: 600; cursor: pointer; }
+  .journey-btn[hidden] { display: none; }
   .journey-btn:hover { border-color: #B8AAFF; }
   .journey-btn:focus-visible { outline: 3px solid #76E2C2; outline-offset: 2px; }
-  .journey-play { background: #76E2C2; border-color: #76E2C2; color: #0C1018; }
-  .journey-landed { margin-top: .9rem; padding: .8rem 1rem; border-radius: .8rem; background: #182235; border-left: 4px solid #76E2C2; transition: opacity .6s, transform .6s; }
+  .journey-landed { margin-top: .6rem; padding: .8rem 1rem; border-radius: .8rem; background: #182235; border-left: 4px solid #76E2C2; transition: opacity .5s; }
   .journey-landed-k { margin: 0; font-size: .7rem; letter-spacing: .12em; text-transform: uppercase; color: #76E2C2; font-weight: 700; }
   .journey-landed-t { margin: .15rem 0 0; font-weight: 700; color: #F5F1E8; }
   .journey-landed-s { margin: 0; font-size: .9rem; color: #C9CCD6; }
-  .journey.js-journey .journey-landed:not(.is-on) { opacity: 0; transform: translateY(8px); }
-  [data-journey-us] .tl-item { transition: transform .5s, opacity .5s; }
-  [data-journey-us] .tl-item.is-lit > div > p:nth-child(2) { color: #5d4fc9; }
+  .journey.js-journey .journey-landed:not(.is-on) { opacity: .4; }
+  .journey-link { width: 3px; height: 2.25rem; margin: 0 auto; background: linear-gradient(#36466a, #B8AAFF); border-radius: 2px; opacity: .5; transition: opacity .5s, box-shadow .5s; }
+  .journey-link.is-on { opacity: 1; box-shadow: 0 0 12px #76E2C2; background: linear-gradient(#76E2C2, #5d4fc9); }
+  [data-journey-us] .tl-item { transition: transform .5s; }
   [data-journey-us] .tl-item.is-lit { transform: translateX(4px); }
-  @media (prefers-reduced-motion: reduce) { .journey-landed, [data-journey-us] .tl-item { transition: none; } }
+  [data-journey-us] .tl-item.is-lit > div > p:nth-child(2) { color: #5d4fc9; }
+  @media (prefers-reduced-motion: reduce) { .journey-landed, .journey-link, [data-journey-us] .tl-item { transition: none; } }
 </style>
 
 <script>
-  import { INDIA, USA, NODES, ROUTES, OVERVIEW, slerp } from "../geo";
+  import { drawPlane } from "../scripts/overlay";
+
+  type Ring = number[][];
+  type Poly = { r: Ring; x0: number; x1: number };
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const DUR = 7000;
-  const ease = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+  // Scene coordinates are longitude / latitude. Guntur departs, Wichita is the arrival. The route is illustrative.
+  const GUNTUR = { lon: 80.44, lat: 16.31 };
+  const PAD = { lon: 78.4, lat: 17.7 };
+  const WICHITA = { lon: -97.34, lat: 37.69 };
+  const CTRL = { lon: -8, lat: 46 };
+  const LOOP = 16400;
+  const TILT = 0.6;
+
+  const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const sm = (v: number) => { v = clamp(v); return v * v * (3 - 2 * v); };
+  const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  const bez = (s: number) => {
+    const u = 1 - s;
+    return { lon: u * u * PAD.lon + 2 * u * s * CTRL.lon + s * s * WICHITA.lon, lat: u * u * PAD.lat + 2 * u * s * CTRL.lat + s * s * WICHITA.lat };
+  };
 
   function init() {
     const root = document.querySelector<HTMLElement>("[data-journey]");
     if (!root || root.dataset.ready) return;
     root.dataset.ready = "1";
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-    const view = $("[data-journey-view]"), host = $("[data-journey-host]");
-    const controls = $("[data-journey-controls]"), playB = $("[data-journey-play]"), replayB = $("[data-journey-replay]"), skipB = $("[data-journey-skip]");
-    const landedEl = $("[data-journey-landed]"), status = $("[data-journey-status]");
-    const steps = [...root.querySelectorAll<HTMLElement>("[data-us-step]")];
-    const forceStatic = new URLSearchParams(location.search).get("earth") === "static" || reduced();
-    if (forceStatic) return;
+    const frame = $("[data-journey-view]"), canvas = $<HTMLCanvasElement>("[data-journey-canvas]"), toggle = $<HTMLButtonElement>("[data-journey-toggle]");
+    const landedEl = $("[data-journey-landed]"), link = $("[data-journey-link]");
+    const first = root.querySelector<HTMLElement>("[data-us-step='0']");
+    if (new URLSearchParams(location.search).get("journey") === "static" || reduced()) return;
 
-    let globe: import("../scripts/globe").Globe | null = null;
-    let G: typeof import("../scripts/globe"), O: typeof import("../scripts/overlay");
-    let s = 0, raf = 0, timers: number[] = [], state: "idle" | "flying" | "landed" = "idle";
-    let ringT = 0;
+    let land: Poly[] = [], india: Poly[] = [];
+    let W = 0, H = 0, dpr = 1, clock = 0, last = 0, raf = 0, paused = false, visible = false, ready = false, arrived = false;
+    const ctx = canvas.getContext("2d")!;
+    const seekT = Number(new URLSearchParams(location.search).get("journeyT"));
 
-    const camAt = (p: number) => {
-      const e = ease(p), pos = slerp(INDIA, USA, e);
-      const bell = Math.sin(Math.PI * p);
-      return { lon: INDIA.lon + (USA.lon - INDIA.lon) * e, lat: pos.lat * 0.55 + (INDIA.lat + (USA.lat - INDIA.lat) * e) * 0.45 + bell * 14, zoom: 1.1 - 0.12 * bell + (p > 0.85 ? (p - 0.85) * -0.4 : 0) };
+    const prep = (rings: Ring[]): Poly[] => rings.map((r) => {
+      let x0 = 1e9, x1 = -1e9;
+      for (const [x] of r) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); }
+      return { r, x0, x1 };
+    });
+
+    const camAt = (t: number) => {
+      const sA = W / 38, sB = W / 232, sC = W / 140;
+      const A = { lon: 80, lat: 20.5, ls: Math.log(sA) }, B = { lon: -9, lat: 31, ls: Math.log(sB) }, C = { lon: -66, lat: 34, ls: Math.log(sC) };
+      const e1 = sm(seg(t, 4000, 8400)), e2 = sm(seg(t, 11000, 13200));
+      const lon = mix(mix(A.lon, B.lon, e1), C.lon, e2), lat = mix(mix(A.lat, B.lat, e1), C.lat, e2), ls = mix(mix(A.ls, B.ls, e1), C.ls, e2);
+      return { lon, lat, s: Math.exp(ls) };
     };
-    const place = () => {
-      if (!globe) return;
-      if (state === "idle") globe.setView(OVERVIEW);
-      else if (state === "landed") globe.setView({ lat: 36, lon: USA.lon + 6, zoom: 1.02 });
-      else globe.setView(camAt(s));
-      globe.render();
-    };
-    const lightUp = () => {
-      timers.forEach(clearTimeout); timers = [];
-      steps.forEach((el, i) => timers.push(window.setTimeout(() => el.classList.add("is-lit"), 250 + i * 320)));
-    };
-    const reset = () => { timers.forEach(clearTimeout); timers = []; steps.forEach((el) => el.classList.remove("is-lit")); landedEl.classList.remove("is-on"); };
-    const land = (announce = true) => {
-      cancelAnimationFrame(raf);
-      state = "landed"; s = 1; ringT = performance.now();
-      landedEl.classList.add("is-on"); lightUp();
-      playB.hidden = true; replayB.hidden = false; skipB.hidden = true; replayB.focus({ preventScroll: true });
-      if (announce) status.textContent = "Landed in the United States. Wichita State University milestone revealed, followed by the U.S. education and roles.";
-      place(); pulse();
-    };
-    const pulse = () => {
-      if (state !== "landed" || !globe) return;
-      globe.render();
-      if (performance.now() - ringT < 2400) raf = requestAnimationFrame(pulse);
-    };
-    const fly = () => {
-      cancelAnimationFrame(raf); reset();
-      state = "flying"; s = 0; status.textContent = "Journey started: taking off from India.";
-      playB.hidden = true; replayB.hidden = true; skipB.hidden = false;
-      const t0 = performance.now();
-      const tick = (now: number) => {
-        s = Math.min(1, (now - t0) / DUR);
-        place();
-        if (s < 1) raf = requestAnimationFrame(tick); else land();
+
+    function draw(t: number) {
+      const cam = camAt(t), up = Math.round(clamp(cam.s * 0.9, 3, 14));
+      const k = clamp(W / 560, 0.7, 1.15);
+      const P = (lon: number, lat: number, z = 0): [number, number] => [W / 2 + (lon - cam.lon) * cam.s, H / 2 - (lat - cam.lat) * cam.s * TILT - z];
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bg = ctx.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#182235"); bg.addColorStop(1, "#0C1018");
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+      ctx.strokeStyle = "rgba(184,170,255,.08)"; ctx.lineWidth = 1; ctx.beginPath();
+      const step = cam.s > 6 ? 5 : 15;
+      for (let lo = -180; lo <= 180; lo += step) { const [x] = P(lo, 0); if (x > -10 && x < W + 10) { const [, y0] = P(lo, 80), [, y1] = P(lo, -60); ctx.moveTo(x, y0); ctx.lineTo(x, y1); } }
+      for (let la = -60; la <= 80; la += step) { const [, y] = P(0, la); if (y > -10 && y < H + 10) { ctx.moveTo(0, y); ctx.lineTo(W, y); } }
+      ctx.stroke();
+
+      const path = (polys: Poly[], z: number) => {
+        ctx.beginPath();
+        for (const p of polys) {
+          const [xa] = P(p.x0, 0), [xb] = P(p.x1, 0);
+          if (xb < -40 || xa > W + 40) continue;
+          p.r.forEach(([lo, la], i) => { const [x, y] = P(lo, la, z); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); });
+          ctx.closePath();
+        }
       };
+
+      path(land, 0); ctx.fillStyle = "#223553"; ctx.fill(); ctx.strokeStyle = "rgba(184,170,255,.28)"; ctx.lineWidth = 0.8; ctx.stroke();
+
+      // raised India: stacked layers form the side walls, then the lit top face
+      path(india, 0); ctx.fillStyle = "rgba(0,0,0,.45)"; ctx.save(); ctx.translate(5, 6); ctx.fill(); ctx.restore();
+      for (let z = 1; z <= up; z++) { path(india, z); ctx.fillStyle = z < up * 0.5 ? "#17413f" : "#1E5A52"; ctx.fill(); }
+      path(india, up);
+      const [, yT] = P(80, 36, up), [, yB] = P(80, 8, up), tg = ctx.createLinearGradient(0, yT, 0, yB); tg.addColorStop(0, "#5DD5B7"); tg.addColorStop(1, "#2E8F7C");
+      ctx.fillStyle = tg; ctx.fill(); ctx.strokeStyle = "#B6F5E2"; ctx.lineWidth = 1.2; ctx.stroke();
+
+      const zmax = Math.min(76, W * 0.15);
+      const sPlane = t < 3800 ? 0 : t < 5200 ? 0.07 * Math.pow(sm(seg(t, 3800, 5200)), 1.5) : t < 11200 ? mix(0.07, 0.9, seg(t, 5200, 11200)) : mix(0.9, 1, sm(seg(t, 11200, 12800)));
+      const lift = (s: number) => up * (1 - sm(s * 3)) * (1 - s) + zmax * Math.pow(Math.sin(Math.PI * s), 0.75);
+      const routePath = (s0: number, s1: number) => { ctx.beginPath(); for (let i = 0; i <= 70; i++) { const s = mix(s0, s1, i / 70), b = bez(s), [x, y] = P(b.lon, b.lat, lift(s)); i ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } };
+      const showRoute = sm(seg(t, 3800, 5600)) * (1 - sm(seg(t, 14400, 15600)) * 0.6);
+      ctx.lineCap = "round";
+      if (showRoute > 0) {
+        ctx.save(); ctx.globalAlpha = showRoute; ctx.setLineDash([6, 7]); ctx.strokeStyle = "rgba(245,241,232,.55)"; ctx.lineWidth = 1.6; routePath(0, 1); ctx.stroke(); ctx.setLineDash([]);
+        ctx.strokeStyle = "#76E2C2"; ctx.lineWidth = 2.6; ctx.shadowColor = "#76E2C2"; ctx.shadowBlur = 8; routePath(0, sPlane); ctx.stroke(); ctx.restore();
+      }
+
+      const pill = (text: string, x: number, y: number, accent: string, alpha = 1) => {
+        ctx.save(); ctx.globalAlpha = alpha; ctx.font = `700 ${Math.round(11 + k * 2)}px Inter, system-ui, sans-serif`; ctx.textBaseline = "middle";
+        const w = ctx.measureText(text).width + 18, h = 24;
+        const bx = clamp(x - w / 2, 6, W - w - 6), by = clamp(y - h / 2, 6, H - h - 6);
+        ctx.fillStyle = "rgba(12,16,24,.88)"; ctx.strokeStyle = accent; ctx.lineWidth = 1.3; ctx.beginPath(); ctx.roundRect(bx, by, w, h, 12); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#F5F1E8"; ctx.fillText(text, bx + 9, by + h / 2 + 0.5); ctx.restore();
+      };
+      const ring = (x: number, y: number, r: number, accent: string, a: number) => { ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = accent; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.ellipse(x, y, r, r * 0.55, 0, 0, 7); ctx.stroke(); ctx.restore(); };
+
+      const [gx, gy] = P(GUNTUR.lon, GUNTUR.lat, up);
+      const gA = 1 - sm(seg(t, 5600, 7600));
+      if (gA > 0.01) {
+        const pulse = (t % 1600) / 1600;
+        ring(gx, gy, 6 + pulse * 14, "#76E2C2", gA * (1 - pulse)); ring(gx, gy, 6, "#76E2C2", gA);
+        ctx.save(); ctx.globalAlpha = gA; ctx.strokeStyle = "#F5F1E8"; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.moveTo(gx, gy); ctx.lineTo(gx, gy - 30 * k); ctx.stroke(); ctx.restore();
+        pill("Guntur, Andhra Pradesh", gx + 4, gy - 62 * k, "#76E2C2", gA);
+        const [px, py] = P(PAD.lon, PAD.lat, up);
+        ctx.save(); ctx.globalAlpha = gA; ctx.strokeStyle = "rgba(12,16,24,.8)"; ctx.lineWidth = 5 * k; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(px - 12 * k, py); ctx.lineTo(px + 12 * k, py); ctx.stroke();
+        ctx.strokeStyle = "#F5F1E8"; ctx.lineWidth = 1; ctx.setLineDash([4, 4]); ctx.stroke(); ctx.restore();
+      }
+
+      // character: stands, waves, then walks to the departure pad
+      const walk = sm(seg(t, 1800, 3800)), cA = 1 - sm(seg(t, 3600, 4000));
+      if (cA > 0.01) {
+        const lon = mix(GUNTUR.lon, PAD.lon, walk), lat = mix(GUNTUR.lat, PAD.lat, walk), [cx, cy] = P(lon, lat, up);
+        const moving = walk > 0 && walk < 1, ph = t / 110, sw = moving ? Math.sin(ph) * 4 : 0, bob = moving ? Math.abs(Math.sin(ph)) * 1.5 : Math.sin(t / 500) * 0.6;
+        ctx.save(); ctx.globalAlpha = cA; ctx.translate(cx, cy); ctx.scale(k * 1.15, k * 1.15);
+        ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.beginPath(); ctx.ellipse(0, 1, 7, 2.6, 0, 0, 7); ctx.fill();
+        ctx.lineCap = "round"; ctx.strokeStyle = "#2A3350"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(-1.5, -9 - bob); ctx.lineTo(-1.5 + sw, 0); ctx.moveTo(1.8, -9 - bob); ctx.lineTo(1.8 - sw, 0); ctx.stroke();
+        ctx.fillStyle = "#76E2C2"; ctx.beginPath(); ctx.roundRect(1.5, -19 - bob, 6, 10, 2); ctx.fill();
+        ctx.fillStyle = "#B8AAFF"; ctx.beginPath(); ctx.roundRect(-4, -20 - bob, 8, 12, 3); ctx.fill();
+        ctx.strokeStyle = "#B8AAFF"; ctx.lineWidth = 2.6; ctx.beginPath(); ctx.moveTo(-3, -17 - bob);
+        if (!moving && walk === 0 && t > 600 && t < 1700) ctx.lineTo(-8, -24 - bob + Math.sin(t / 90) * 1.5); else ctx.lineTo(-6 - sw * 0.4, -11 - bob);
+        ctx.stroke();
+        ctx.fillStyle = "#E8B48A"; ctx.beginPath(); ctx.arc(0, -25 - bob, 4.4, 0, 7); ctx.fill();
+        ctx.fillStyle = "#2B2118"; ctx.beginPath(); ctx.arc(0, -26.4 - bob, 4.5, Math.PI, 0); ctx.fill();
+        ctx.restore();
+      }
+
+      if (t >= 3700 && t < 15800) {
+        const b = bez(sPlane), z = lift(sPlane), [x, y] = P(b.lon, b.lat, z), [gx0, gy0] = P(b.lon, b.lat, 0);
+        const sA = Math.max(0, sPlane - 0.012), sB = Math.min(1, sPlane + 0.012), a = bez(sA), c = bez(sB);
+        const [ax, ay] = P(a.lon, a.lat, lift(sA)), [cx2, cy2] = P(c.lon, c.lat, lift(sB));
+        const ang = sPlane < 0.002 && t < 4200 ? Math.PI : Math.atan2(cy2 - ay, cx2 - ax);
+        const alt = clamp(Math.pow(Math.sin(Math.PI * sPlane), 0.75));
+        ctx.save(); ctx.globalAlpha = 0.28 * (1 - alt * 0.6); ctx.fillStyle = "#000"; ctx.beginPath(); ctx.ellipse(gx0, gy0, 7 * k, 2.6 * k, 0, 0, 7); ctx.fill(); ctx.restore();
+        ctx.save(); ctx.shadowColor = "rgba(118,226,194,.8)"; ctx.shadowBlur = 10 * alt; drawPlane(ctx, x, y, ang, k * (0.95 + alt * 0.55)); ctx.restore();
+        canvas.dataset.plane = `${Math.round(x)},${Math.round(y)}`;
+      } else delete canvas.dataset.plane;
+
+      const [wx, wy] = P(WICHITA.lon, WICHITA.lat);
+      const wA = sm(seg(t, 10200, 11400));
+      if (wA > 0.01) {
+        ring(wx, wy, 6, "#B8AAFF", wA);
+        if (t > 12600) { const r = ((t - 12600) % 1300) / 1300; ring(wx, wy, 6 + r * 26, "#B8AAFF", wA * (1 - r)); }
+        ctx.save(); ctx.globalAlpha = wA; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(wx, wy, 3.4, 0, 7); ctx.fill(); ctx.restore();
+        pill("Wichita, United States", wx + 6, wy + 30 * k, "#B8AAFF", wA * (1 - sm(seg(t, 12500, 13000))));
+        const rv = sm(seg(t, 12600, 13300)) * (1 - sm(seg(t, 15000, 15700)));
+        if (rv > 0.01) pill("Wichita State University · U.S. chapter", wx + 20, wy - 40 * k, "#76E2C2", rv);
+      }
+
+      const f = Math.max(sm(seg(t, 15300, 16400)), 1 - sm(seg(t, 0, 700)));
+      if (f > 0.005) { ctx.fillStyle = `rgba(12,16,24,${f})`; ctx.fillRect(0, 0, W, H); }
+      const on = t >= 12400 && t < 15500;
+      if (on !== arrived) {
+        arrived = on;
+        landedEl.classList.toggle("is-on", on); link.classList.toggle("is-on", on); first?.classList.toggle("is-lit", on);
+      }
+      canvas.dataset.t = String(Math.round(t));
+    }
+
+    const size = () => {
+      const r = frame.getBoundingClientRect();
+      if (!r.width) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      if (ready) draw(clock % LOOP);
+    };
+    const tick = (now: number) => {
+      raf = 0;
+      if (!visible || paused || document.hidden) { last = 0; return; }
+      if (last) clock += Math.min(now - last, 100);
+      last = now;
+      draw(clock % LOOP);
       raf = requestAnimationFrame(tick);
     };
-    playB.addEventListener("click", fly);
-    replayB.addEventListener("click", fly);
-    skipB.addEventListener("click", () => { reset(); land(); });
+    const kick = () => { if (!raf && ready && visible && !paused) { last = 0; raf = requestAnimationFrame(tick); } };
 
-    const io = new IntersectionObserver((es) => {
-      if (!es.some((x) => x.isIntersecting)) return;
-      io.disconnect();
-      Promise.all([import("../scripts/globe"), import("../scripts/overlay")]).then(async ([g, o]) => {
-        G = g; O = o;
-        globe = await G.createGlobe(host, OVERVIEW, root.dataset.land!);
-        if (!globe) return;
-        globe.onDraw((ctx, gl) => {
-          ctx.lineCap = "round";
-          ctx.lineWidth = 1; ctx.strokeStyle = "rgba(118,226,194,.28)";
-          for (const [i, j] of ROUTES) O.strokeArc(ctx, gl, NODES[i], NODES[j], 0, 1, 0.07);
-          ctx.setLineDash([5, 6]); ctx.lineWidth = 1.6; ctx.strokeStyle = "rgba(245,241,232,.6)";
-          O.strokeArc(ctx, gl, INDIA, USA, 0, 1, 0.16, 80); ctx.setLineDash([]);
-          if (state !== "idle") { ctx.lineWidth = 2.6; ctx.strokeStyle = "#76E2C2"; O.strokeArc(ctx, gl, INDIA, USA, 0, state === "landed" ? 1 : s, 0.16, 80); }
-          [INDIA, USA].forEach((m, k) => {
-            const q = gl.project(m.lat, m.lon);
-            if (!q.visible || q.z < 0.08) return;
-            const accent = k ? "#B8AAFF" : "#76E2C2", a = Math.min(1, (q.z - 0.04) * 4);
-            ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = accent; ctx.lineWidth = 1.6;
-            ctx.beginPath(); ctx.arc(q.x, q.y, 9, 0, 7); ctx.stroke();
-            if (k && state === "landed") { const r = ((performance.now() - ringT) % 1200) / 1200; ctx.globalAlpha = a * (1 - r); ctx.beginPath(); ctx.arc(q.x, q.y, 9 + r * 26, 0, 7); ctx.stroke(); }
-            ctx.restore();
-            G.dot(ctx, q.x, q.y, 4, k ? "rgba(184,170,255,1)" : "rgba(118,226,194,1)", 4);
-            G.pill(ctx, m.name, q.x + (q.x > gl.w * 0.6 ? -14 : 14), q.y - 16, a, accent, q.x > gl.w * 0.6 ? "left" : "right");
-          });
-          // plane: parked at India (idle), flying, or parked at the US marker
-          const sp = state === "idle" ? 0 : s;
-          const p = O.arcAt(INDIA, USA, sp, 0.16), p2 = O.arcAt(INDIA, USA, Math.min(1, sp + 0.02), 0.16), p0 = O.arcAt(INDIA, USA, Math.max(0, sp - 0.02), 0.16);
-          const a1 = gl.project(p.lat, p.lon, p.h), a2 = gl.project(p2.lat, p2.lon, p2.h), a0 = gl.project(p0.lat, p0.lon, p0.h);
-          if (a1.visible) {
-            const ang = state === "idle" || sp === 0 ? -0.5 : Math.atan2(a2.y - a0.y, a2.x - a0.x);
-            const alt = p.h / 0.16;
-            if (alt > 0.02) { ctx.fillStyle = "rgba(0,0,0,.25)"; const g0 = gl.project(p.lat, p.lon, 0); ctx.beginPath(); ctx.ellipse(g0.x, g0.y, 6, 2.5, 0, 0, 7); ctx.fill(); }
-            O.drawPlane(ctx, a1.x, a1.y, ang, 0.9 + alt * 0.6);
-          }
-        });
-        view.classList.add("has-gl");
-        root.classList.add("js-journey");
-        controls.hidden = false;
-        place();
-      }).catch(() => {});
-    }, { rootMargin: "200px" });
-    io.observe(view);
+    toggle.addEventListener("click", () => {
+      paused = !paused;
+      toggle.textContent = paused ? "Play" : "Pause";
+      toggle.setAttribute("aria-label", paused ? "Play journey animation" : "Pause journey animation");
+      root.dataset.journeyState = paused ? "paused" : "playing";
+      kick();
+    });
+    document.addEventListener("visibilitychange", kick);
+    new ResizeObserver(size).observe(frame);
+    new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "80px", threshold: 0.15 }).observe(frame);
+
+    Promise.all([fetch(root.dataset.land!).then((r) => r.json()), fetch(root.dataset.india!).then((r) => r.json())]).then(([lg, ig]) => {
+      const rings: Ring[] = [];
+      for (const g of lg.geometries) {
+        const polys = (g.type === "Polygon" ? [g.coordinates] : g.coordinates) as Ring[][];
+        for (const p of polys) if (p[0].every(([, la]) => la > -58)) rings.push(p[0]);
+      }
+      land = prep(rings); india = prep(ig.polygons);
+      ready = true; size();
+      frame.classList.add("has-canvas"); root.classList.add("js-journey"); toggle.hidden = false;
+      root.dataset.journeyState = "playing";
+      if (seekT > 0) { clock = seekT; paused = true; root.dataset.journeyState = "paused"; toggle.textContent = "Play"; }
+      draw(clock % LOOP); kick();
+    }).catch(() => {});
   }
   document.addEventListener("astro:page-load", init);
   if (document.readyState !== "loading") init();
