@@ -520,14 +520,17 @@ const L3 = splitLine("Kolasani");
     const ctx = canvas.getContext("2d");
     if (ctx && letters.length) {
       const coarse = matchMedia("(pointer: coarse)").matches;
-      const PAD = 60;
+      const PAD = 60, DEPTH = 14, ZMAX = 80;
       const BUCKETS = 10;
-      let n = 0, px = new Float32Array(0), py = px, vx = px, vy = px, hx = px, hy = px;
+      let n = 0, px = new Float32Array(0), py = px, pz = px, vx = px, vy = px, vz = px, hx = px, hy = px, hz = px, rz = px;
       let bucket = new Uint8Array(0), rad = px;
+      let bStart = new Int32Array(BUCKETS + 1);
+      const par = { x: 0, y: 0 };
       let W = 0, H = 0, dpr = 1, step = 3, running = false, raf = 0, lastMove = 0, lastPush = 0;
       let ptr = { x: 0, y: 0, in: false, vx: 0, vy: 0, t: 0 };
-      // Deep indigo base (0-7), violet depth (8) and a violet edge light (9); the lilac glow near the pointer is drawn separately.
-      const palette = ["#2d23a0", "#281e95", "#231a8a", "#1f167f", "#1a1273", "#160f68", "#120c5d", "#0e0953", "#4a3bc0", "#6652dc"];
+      // A shallow 3D volume drawn back to front: 0 back wall, 1-2 dark indigo sides, 3-8 the lit front face
+      // (lighter at the top, deeper below), 9 a violet edge light. The lilac glow near the pointer is drawn separately.
+      const palette = ["#0b0742", "#130e60", "#190f72", "#5a49dc", "#5143d2", "#483bc6", "#3f32b8", "#352aa8", "#2c2299", "#7561ee"];
       let heat = new Float32Array(0);
 
       const build = () => {
@@ -556,7 +559,9 @@ const L3 = splitLine("Kolasani");
         }
         const data = o.getImageData(0, 0, W, H).data;
         const on = (x: number, y: number) => x >= 0 && y >= 0 && x < W && y < H && data[((y | 0) * W + (x | 0)) * 4 + 3] > 127;
-        const xs: number[] = [], ys: number[] = [], bs: number[] = [], rs: number[] = [];
+        const xs: number[] = [], ys: number[] = [], zs: number[] = [], bs: number[] = [], rs: number[] = [];
+        const add = (x: number, y: number, z: number, b: number, r: number) => { xs.push(x); ys.push(y); zs.push(z + (Math.random() - 0.5) * 2); bs.push(b); rs.push(r); };
+        const base = step > 2.5 ? 1.5 : 1.05;
         for (let y = step / 2; y < H; y += step) {
           for (let x = step / 2; x < W; x += step) {
             const jx = x + (Math.random() - 0.5) * step * 0.35, jy = y + (Math.random() - 0.5) * step * 0.35;
@@ -565,33 +570,46 @@ const L3 = splitLine("Kolasani");
             const edge = !on(jx - e, jy) || !on(jx + e, jy) || !on(jx, jy - e) || !on(jx, jy + e);
             const t = Math.min(1, Math.max(0, (jy - minY) / (maxY - minY)));
             const z = Math.random();
-            let b = edge ? 9 : z > 0.84 ? 8 : Math.min(7, Math.floor((t * 0.75 + (1 - z) * 0.25) * 8));
-            xs.push(jx); ys.push(jy); bs.push(b);
-            const base = step > 2.5 ? 1.5 : 1.05;
-            rs.push(base * (edge ? 0.9 : 0.85 + z * 0.35));
+            // Front face: the readable lettering.
+            add(jx, jy, DEPTH, edge ? 9 : 3 + Math.min(5, Math.floor((t * 0.75 + (1 - z) * 0.25) * 6)), base * (edge ? 0.9 : 0.85 + z * 0.35));
+            if (edge) {
+              // Side walls and back edge give the letters thickness.
+              add(jx, jy, DEPTH * 0.33, 2, base * 0.8); add(jx, jy, -DEPTH * 0.33, 1, base * 0.8); add(jx, jy, -DEPTH, 0, base * 0.8);
+            } else if (z < 0.2) add(jx, jy, -DEPTH, 0, base * 0.8);
           }
         }
         n = xs.length;
-        px = Float32Array.from(xs); py = Float32Array.from(ys); hx = Float32Array.from(xs); hy = Float32Array.from(ys);
-        vx = new Float32Array(n); vy = new Float32Array(n); heat = new Float32Array(n); bucket = Uint8Array.from(bs); rad = Float32Array.from(rs);
+        // Sort by bucket so each colour is one contiguous run and can be drawn as a single path.
+        const idx = Array.from({ length: n }, (_, i) => i).sort((a, b) => bs[a] - bs[b]);
+        const f = (arr: number[]) => Float32Array.from(idx, (i) => arr[i]);
+        px = f(xs); py = f(ys); pz = f(zs); hx = f(xs); hy = f(ys); hz = f(zs); rad = f(rs);
+        bucket = Uint8Array.from(idx, (i) => bs[i]);
+        bStart = new Int32Array(BUCKETS + 1);
+        for (let i = 0; i < n; i++) bStart[bucket[i] + 1]++;
+        for (let b = 0; b < BUCKETS; b++) bStart[b + 1] += bStart[b];
+        vx = new Float32Array(n); vy = new Float32Array(n); vz = new Float32Array(n); heat = new Float32Array(n);
+        rz = Float32Array.from({ length: n }, () => Math.random() * 2 - 1);
       };
 
       const draw = () => {
         ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         ctx.clearRect(0, 0, W, H);
-        ctx.fillStyle = "rgba(27,20,120,.16)";
-        ctx.beginPath();
-        for (let i = 0; i < n; i++) { ctx.moveTo(px[i] + 1.6 + rad[i], py[i] + 2.2); ctx.arc(px[i] + 1.6, py[i] + 2.2, rad[i], 0, 6.2832); }
-        ctx.fill();
+        // Subtle parallax: points nearer the viewer shift more against the pointer, so the depth reads while the name stays anchored.
+        const qx = par.x * 0.6 - 0.14, qy = par.y * 0.6 - 0.18;
+        const sc = (z: number) => Math.max(0.55, Math.min(1.8, 1 + z * 0.011));
         for (let b = 0; b < BUCKETS; b++) {
+          if (bStart[b] === bStart[b + 1]) continue;
           ctx.fillStyle = palette[b]; ctx.beginPath();
-          for (let i = 0; i < n; i++) if (bucket[i] === b) { ctx.moveTo(px[i] + rad[i], py[i]); ctx.arc(px[i], py[i], rad[i], 0, 6.2832); }
+          for (let i = bStart[b]; i < bStart[b + 1]; i++) {
+            const z = pz[i], r = rad[i] * sc(z), x = px[i] + qx * z, y = py[i] + qy * z;
+            ctx.moveTo(x + r, y); ctx.arc(x, y, r, 0, 6.2832);
+          }
           ctx.fill();
         }
         // Brief lilac highlight on dots the pointer just touched; it fades as the dots return.
         for (const [lo, hi, a] of [[0.08, 0.35, 0.35], [0.35, 0.7, 0.65], [0.7, 2, 0.95]] as const) {
           ctx.fillStyle = `rgba(214,196,255,${a})`; ctx.beginPath(); let any = false;
-          for (let i = 0; i < n; i++) if (heat[i] > lo && heat[i] <= hi) { any = true; ctx.moveTo(px[i] + rad[i], py[i]); ctx.arc(px[i], py[i], rad[i], 0, 6.2832); }
+          for (let i = 0; i < n; i++) if (heat[i] > lo && heat[i] <= hi) { any = true; const r = rad[i] * sc(pz[i]); ctx.moveTo(px[i] + qx * pz[i] + r, py[i] + qy * pz[i]); ctx.arc(px[i] + qx * pz[i], py[i] + qy * pz[i], r, 0, 6.2832); }
           if (any) ctx.fill();
         }
       };
@@ -613,28 +631,34 @@ const L3 = splitLine("Kolasani");
               if (w > heat[i] * 0.5) heat[i] = Math.min(1.2, w * 2.4);
               vx[i] += (dx / d) * w * strength + ptr.vx * w * 0.2;
               vy[i] += (dy / d) * w * strength + ptr.vy * w * 0.2;
+              vz[i] += rz[i] * w * (strength * 1.5 + 2);
             }
           }
           vx[i] = (vx[i] + (hx[i] - px[i]) * 0.05) * 0.86;
           vy[i] = (vy[i] + (hy[i] - py[i]) * 0.05) * 0.86;
-          const ddx = px[i] - hx[i], ddy = py[i] - hy[i];
+          vz[i] = (vz[i] + (hz[i] - pz[i]) * 0.05) * 0.86;
+          const ddx = px[i] - hx[i], ddy = py[i] - hy[i], ddz = pz[i] - hz[i];
+          pz[i] = hz[i] + Math.max(-ZMAX, Math.min(ZMAX, ddz + vz[i]));
           const ox = px[i] + vx[i], oy = py[i] + vy[i];
           // Bound the displacement so no dot strays far from its letter.
           const ex = ox - hx[i], ey = oy - hy[i], e = Math.hypot(ex, ey);
           if (e > 170) { px[i] = hx[i] + (ex / e) * 170; py[i] = hy[i] + (ey / e) * 170; } else { px[i] = ox; py[i] = oy; }
-          heat[i] *= 0.9; if (heat[i] < 0.05) heat[i] = 0; maxV = Math.max(maxV, Math.abs(vx[i]) + Math.abs(vy[i]) + heat[i]); maxD = Math.max(maxD, Math.abs(ddx) + Math.abs(ddy));
+          heat[i] *= 0.9; if (heat[i] < 0.05) heat[i] = 0; maxV = Math.max(maxV, Math.abs(vx[i]) + Math.abs(vy[i]) + Math.abs(vz[i]) + heat[i]); maxD = Math.max(maxD, Math.abs(ddx) + Math.abs(ddy) + Math.abs(ddz));
         }
+        const tx = active && !coarse ? Math.max(-1, Math.min(1, (ptr.x / W - 0.5) * 2)) : 0, ty = active && !coarse ? Math.max(-1, Math.min(1, (ptr.y / H - 0.5) * 2)) : 0;
+        par.x += (tx - par.x) * 0.08; par.y += (ty - par.y) * 0.08;
+        const parBusy = Math.abs(tx - par.x) + Math.abs(ty - par.y) > 0.004;
         draw();
         // Sound only for a moving pointer that is actually displacing dots;
         if (!once && active && pushed > 4 && now - lastMove < 120) {
           // One shimmer when a sweep starts disturbing the dots; the voice then follows the sweep.
           if (now - lastPush > 350) sfx.play("shimmer", 0.75 + Math.min(sp, 30) / 30 * 0.5);
           lastPush = now;
-          sfx.touch(0.18 + Math.min(sp, 30) / 30 * 0.82);
+          sfx.touch(0.18 + Math.min(sp, 30) / 30 * 0.82, Math.max(-0.8, Math.min(0.8, (ptr.x / W - 0.5) * 1.6)));
         }
         const idle = now - lastMove > 500;
-        if (maxV < 0.04 && (idle || !active) && (maxD < 0.3 || active)) {
-          if (!active) { px.set(hx); py.set(hy); vx.fill(0); vy.fill(0); draw(); }
+        if (maxV < 0.04 && (idle || !active) && (maxD < 0.3 || active) && !parBusy) {
+          if (!active) { px.set(hx); py.set(hy); pz.set(hz); vx.fill(0); vy.fill(0); vz.fill(0); par.x = 0; par.y = 0; draw(); }
           running = false; raf = 0; return;
         }
         if (!once) raf = requestAnimationFrame(tick);
@@ -643,7 +667,9 @@ const L3 = splitLine("Kolasani");
       const wake = () => { lastMove = performance.now(); if (!running) { running = true; raf = requestAnimationFrame(tick); } };
 
       const local = (e: PointerEvent) => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
-      let pt = 0, startX = 0, startY = 0, startT = 0;
+      let pt = 0, startX = 0, startY = 0, startT = 0, lastNameCue = 0;
+      // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
+      const nameCue = () => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; sfx.play("shimmer", 0.9); };
       const attach = () => {
         nameEl.addEventListener("pointermove", (e) => {
           if (e.pointerType !== "mouse") return;
@@ -652,16 +678,17 @@ const L3 = splitLine("Kolasani");
           ptr.x = p.x; ptr.y = p.y; ptr.in = true; pt = now; wake();
         });
         nameEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { ptr.in = false; sfx.touchEnd(); wake(); } });
-        nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") sfx.play("shimmer", 0.9); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
+        nameEl.addEventListener("click", () => nameCue());
+        nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType === "mouse") nameCue(); else { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
         nameEl.addEventListener("pointerup", (e) => {
           if (e.pointerType === "mouse" || !coarse) return;
           if (Math.hypot(e.clientX - startX, e.clientY - startY) > 10 || performance.now() - startT > 400) return;
           const p = local(e);
           for (let i = 0; i < n; i++) {
             const dx = px[i] - p.x, dy = py[i] - p.y, d = Math.hypot(dx, dy);
-            if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; }
+            if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; vz[i] += rz[i] * w * 2.2; heat[i] = Math.max(heat[i], w / 6.5); }
           }
-          wake(); sfx.play("shimmer", 0.9);
+          wake(); nameCue();
         });
       };
 
@@ -674,7 +701,7 @@ const L3 = splitLine("Kolasani");
         const t0 = performance.now(); ptr = { x: W / 2, y: H / 2, in: true, vx: 20, vy: 0, t: 0 };
         for (let k = 0; k < 6; k++) { ptr.vx = 20; tickOnce(); }
         const avg = (performance.now() - t0) / 6;
-        ptr.in = false; px.set(hx); py.set(hy); vx.fill(0); vy.fill(0);
+        ptr.in = false; px.set(hx); py.set(hy); pz.set(hz); vx.fill(0); vy.fill(0); vz.fill(0); heat.fill(0); par.x = 0; par.y = 0;
         if (avg > (coarse ? 11 : 14)) return;
         nameEl.append(canvas); draw();
         attach();
@@ -682,7 +709,7 @@ const L3 = splitLine("Kolasani");
         // While the hero is off screen the dots rest at home and the loop stays stopped.
         new IntersectionObserver((es) => {
           if (es[0].isIntersecting) return;
-          ptr.in = false; sfx.touchEnd(); px.set(hx); py.set(hy); vx.fill(0); vy.fill(0); heat.fill(0); draw();
+          ptr.in = false; sfx.touchEnd(); px.set(hx); py.set(hy); pz.set(hz); vx.fill(0); vy.fill(0); vz.fill(0); heat.fill(0); par.x = 0; par.y = 0; draw();
         }).observe(nameEl);
         let rt = 0, lw = innerWidth;
         addEventListener("resize", () => { clearTimeout(rt); rt = window.setTimeout(() => { if (innerWidth !== lw) { lw = innerWidth; build(); draw(); } }, 200); });

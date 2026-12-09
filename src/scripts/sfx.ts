@@ -12,14 +12,26 @@ const track = <T extends OscillatorNode | AudioBufferSourceNode>(n: T) => { live
 const level = () => BASE * (speaking ? 0.2 : 1);
 const applyLevel = () => { if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.08); };
 
+// Cues requested before the context is running wait here (briefly) and play as soon as resume() completes.
+const pending: { t: number; fn: (c: AudioContext) => void }[] = [];
+function flush() {
+  if (!ctx || ctx.state !== "running") return;
+  const now = performance.now();
+  for (const p of pending.splice(0)) if (enabled && now - p.t < 2000) p.fn(ctx);
+}
+
 function ensure() {
   if (!ctx) {
-    ctx = new AudioContext();
+    const Ctor = window.AudioContext || (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext;
+    ctx = new Ctor();
     master = ctx.createGain();
     master.gain.value = level();
     master.connect(ctx.destination);
+    ctx.addEventListener("statechange", flush);
+    // A silent one-sample buffer completes the unlock in browsers that need a played sound inside the gesture.
+    const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0);
   }
-  ctx.resume?.();
+  if (ctx.state !== "running") ctx.resume().then(flush).catch(() => {});
   return ctx;
 }
 
@@ -27,7 +39,7 @@ function ensure() {
 function whenRunning(fn: (c: AudioContext) => void) {
   const c = ensure();
   if (c.state === "running") fn(c);
-  else c.resume().then(() => { if (enabled && c.state === "running") fn(c); }).catch(() => {});
+  else pending.push({ t: performance.now(), fn });
 }
 
 function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number } = {}) {
@@ -63,7 +75,7 @@ const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
 };
 
 // Cursor voice: soft airy noise plus a quiet shimmer tone whose level and brightness follow pointer speed.
-let voice: { g: GainNode; bp: BiquadFilterNode; tone: OscillatorNode; tone2: OscillatorNode; src: AudioBufferSourceNode } | null = null, release = 0, killer = 0;
+let voice: { g: GainNode; bp: BiquadFilterNode; tone: OscillatorNode; tone2: OscillatorNode; src: AudioBufferSourceNode; pan: StereoPannerNode | null } | null = null, release = 0, killer = 0;
 function startVoice(c: AudioContext) {
   const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
@@ -71,9 +83,10 @@ function startVoice(c: AudioContext) {
   src.buffer = buf; src.loop = true; bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.value = 2200;
   tone.type = "sine"; tone.frequency.value = N.A5; tone2.type = "sine"; tone2.frequency.value = N.E5 * 2.01; tg.gain.value = 0.05;
   g.gain.value = 0.0001;
-  src.connect(bp); bp.connect(g); tone.connect(tg); tone2.connect(tg); tg.connect(g); g.connect(master!);
+  const pan = c.createStereoPanner ? c.createStereoPanner() : null;
+  src.connect(bp); bp.connect(g); tone.connect(tg); tone2.connect(tg); tg.connect(g); if (pan) { g.connect(pan); pan.connect(master!); } else g.connect(master!);
   src.start(); tone.start(); tone2.start();
-  voice = { g, bp, tone, tone2, src };
+  voice = { g, bp, tone, tone2, src, pan };
 }
 function endVoice() {
   if (!voice) return;
@@ -82,21 +95,22 @@ function endVoice() {
 }
 function fadeVoice() {
   if (!voice || !ctx) return;
-  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.09);
-  clearTimeout(killer); killer = window.setTimeout(endVoice, 700);
+  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.16);
+  clearTimeout(killer); killer = window.setTimeout(endVoice, 1200);
 }
 
 export const sfx = {
   get enabled() { return enabled; },
   // Called from a click, tap or key press: browsers allow audio from then on. Sound stays off until the first one.
-  unlock() { enabled = true; try { return ensure().resume().catch(() => {}); } catch { return Promise.resolve(); } },
+  unlock() { enabled = true; try { const c = ensure(); return c.state === "running" ? Promise.resolve() : c.resume().then(flush).catch(() => {}); } catch { return Promise.resolve(); } },
   play(name: Name, strength = 1) {
     if (!enabled) return;
     try { whenRunning((c) => CUES[name](c, c.currentTime + 0.01, strength)); } catch { /* sound is optional and never blocks the page */ }
   },
   // Intensity 0..1 follows pointer speed; the voice fades itself shortly after the calls stop.
-  touch(i: number) {
-    if (!enabled || !ctx || ctx.state !== "running") return;
+  touch(i: number, pan = 0) {
+    if (!enabled || !ctx) return;
+    if (ctx.state !== "running") { ctx.resume().catch(() => {}); return; }
     try {
       i = Math.max(0, Math.min(1, i));
       clearTimeout(killer);
@@ -105,6 +119,7 @@ export const sfx = {
       v.g.gain.setTargetAtTime(0.3 + i * 0.75, t, 0.05);
       v.bp.frequency.setTargetAtTime(1500 + i * 2600, t, 0.05);
       v.tone.frequency.setTargetAtTime(N.A5 * (1 + i * 0.35), t, 0.08);
+      v.pan?.pan.setTargetAtTime(pan, t, 0.06);
       clearTimeout(release); release = window.setTimeout(fadeVoice, 130);
     } catch { /* ignore */ }
   },
@@ -118,6 +133,6 @@ export const sfx = {
 };
 
 // Page-level unlock on the first click, tap or key press anywhere. Runs in the capture phase, before any handler on the page.
-for (const ev of ["pointerdown", "pointerup", "touchend", "click", "keydown"]) addEventListener(ev, () => { void sfx.unlock(); }, { capture: true, passive: true });
+for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchend", "click", "keydown"]) addEventListener(ev, () => { void sfx.unlock(); }, { capture: true, passive: true });
 
 addEventListener("snk:speech", (e) => { speaking = !!(e as CustomEvent).detail; applyLevel(); });
