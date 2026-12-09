@@ -55,8 +55,7 @@ const L3 = splitLine("Kolasani");
         <a class="btn hero-work" href={withBase("/projects/")}>View Work</a>
         <button type="button" class="btn hero-play" data-play>Play Welcome</button>
         <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide Me</button>
-        <div class="hero-ach-row"><a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
-        <button type="button" class="hero-snd" data-hero-sound aria-pressed="false" aria-label="Headline sound cues, off">Sound off</button></div>
+        <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
       </div>
       <div class="welcome" data-welcome hidden>
         <div class="welcome-row">
@@ -208,7 +207,7 @@ const L3 = splitLine("Kolasani");
   .hero--lab .hero-btns { display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: .5rem; }
   .hero--lab .hero-btns .btn, .hero--lab .hero-btns .btn-light { min-height: 48px; padding: 0 .85rem; font-size: .88rem; white-space: nowrap; }
   .hero--lab .hero-btns .hero-work { padding-inline: 1.05rem; font-size: .95rem; }
-  .hero--lab .hero-ach-row { grid-column: 1 / -1; justify-self: start; display: flex; align-items: center; gap: .9rem; }
+  .hero--lab .hero-ach { grid-column: 1 / -1; justify-self: start; }
   @media (min-width: 900px) {
     .hero--lab .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.75rem; row-gap: 0; align-content: start; grid-template-rows: auto auto auto; }
     .hero--lab .hero-name { --fs: clamp(3rem, 6.2vw, 5.6rem); }
@@ -319,9 +318,6 @@ const L3 = splitLine("Kolasani");
   .hero--lab .nm-particles .nm-canvas { opacity: 1; }
   .hero--lab .hero-l2 .hero-meet, .hero--lab .hero-l3 .hero-meet { transition: opacity .35s ease; }
   .hero--lab .nm-particles .hero-l2 .hero-meet, .hero--lab .nm-particles .hero-l3 .hero-meet { opacity: 0; }
-  .hero-snd { min-height: 36px; padding: 0 .85rem; border: 1.5px solid #0C1018; border-radius: 999px; background: transparent; color: #0C1018; font: inherit; font-size: .8rem; font-weight: 800; cursor: pointer; }
-  .hero-snd[aria-pressed="true"] { background: #76E2C2; }
-  .hero-snd:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
 </style>
 
 <script>
@@ -592,8 +588,6 @@ const L3 = splitLine("Kolasani");
         }
       };
 
-      let lastCue = 0;
-      const cue = (now: number, k: number) => { if (now - lastCue < 1500) return; lastCue = now; sfx.play("shimmer", k); };
       const frame = (once = false) => {
         const now = performance.now();
         ptr.vx *= 0.86; ptr.vy *= 0.86;
@@ -622,8 +616,8 @@ const L3 = splitLine("Kolasani");
           maxV = Math.max(maxV, Math.abs(vx[i]) + Math.abs(vy[i])); maxD = Math.max(maxD, Math.abs(ddx) + Math.abs(ddy));
         }
         draw();
-        // Sound only for a moving pointer that is actually displacing dots; throttled so one sweep is one cue.
-        if (!once && active && pushed > 4 && now - lastMove < 120) cue(now, 1 + Math.min(sp, 30) / 75);
+        // Sound only for a moving pointer that is actually displacing dots;
+        if (!once && active && pushed > 4 && now - lastMove < 120) sfx.touch(0.18 + Math.min(sp, 30) / 30 * 0.82);
         const idle = now - lastMove > 500;
         if (maxV < 0.04 && (idle || !active) && (maxD < 0.3 || active)) {
           if (!active) { px.set(hx); py.set(hy); vx.fill(0); vy.fill(0); draw(); }
@@ -643,7 +637,7 @@ const L3 = splitLine("Kolasani");
           if (ptr.in) { ptr.vx = ptr.vx * 0.4 + ((p.x - ptr.x) / dt) * 0.6; ptr.vy = ptr.vy * 0.4 + ((p.y - ptr.y) / dt) * 0.6; }
           ptr.x = p.x; ptr.y = p.y; ptr.in = true; pt = now; wake();
         });
-        nameEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { ptr.in = false; wake(); } });
+        nameEl.addEventListener("pointerleave", (e) => { if (e.pointerType === "mouse") { ptr.in = false; sfx.touchEnd(); wake(); } });
         nameEl.addEventListener("pointerdown", (e) => { if (e.pointerType !== "mouse") { startX = e.clientX; startY = e.clientY; startT = performance.now(); } });
         nameEl.addEventListener("pointerup", (e) => {
           if (e.pointerType === "mouse" || !coarse) return;
@@ -653,7 +647,7 @@ const L3 = splitLine("Kolasani");
             const dx = px[i] - p.x, dy = py[i] - p.y, d = Math.hypot(dx, dy);
             if (d < 110) { const w = (1 - d / 110) ** 1.5 * 6.5; vx[i] += (dx / (d || 1)) * w; vy[i] += (dy / (d || 1)) * w; }
           }
-          wake(); cue(performance.now(), 0.9);
+          wake(); sfx.play("shimmer", 0.9);
         });
       };
 
@@ -680,13 +674,3 @@ const L3 = splitLine("Kolasani");
   }
 </script>
 
-<script>
-  import { sfx } from "../scripts/sfx";
-  const b = document.querySelector<HTMLButtonElement>("[data-hero-sound]");
-  if (b) {
-    const sync = () => { b.setAttribute("aria-pressed", String(sfx.enabled)); b.textContent = sfx.enabled ? "Sound on" : "Sound off"; b.setAttribute("aria-label", `Headline sound cues, ${sfx.enabled ? "on" : "off"}`); };
-    sync();
-    b.addEventListener("click", () => sfx.set(!sfx.enabled));
-    document.addEventListener("sfx:change", sync);
-  }
-</script>

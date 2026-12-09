@@ -5,6 +5,9 @@ type Name = "build" | "test" | "deploy" | "observe" | "ok" | "bad" | "win" | "st
 const N: Record<string, number> = { C3: 130.81, G3: 196, C4: 261.63, D4: 293.66, E4: 329.63, G4: 392, A4: 440, C5: 523.25, D5: 587.33, E5: 659.25, G5: 783.99, A5: 880, C6: 1046.5, A3: 220, E3: 164.81 };
 const BASE = 0.13;
 let ctx: AudioContext | null = null, master: GainNode | null = null, enabled = false, speaking = false;
+// Every scheduled cue node is tracked so an interrupted run can silence what is still queued.
+const live = new Set<OscillatorNode | AudioBufferSourceNode>();
+const track = <T extends OscillatorNode | AudioBufferSourceNode>(n: T) => { live.add(n); n.addEventListener("ended", () => live.delete(n)); return n; };
 
 const level = () => BASE * (speaking ? 0.2 : 1);
 const applyLevel = () => { if (master && ctx) master.gain.setTargetAtTime(level(), ctx.currentTime, 0.08); };
@@ -21,13 +24,13 @@ function ensure() {
 }
 
 function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number } = {}) {
-  const osc = c.createOscillator(), g = c.createGain(), dur = o.dur ?? 0.35;
+  const osc = track(c.createOscillator()), g = c.createGain(), dur = o.dur ?? 0.35;
   osc.type = o.type ?? "triangle"; osc.frequency.setValueAtTime(f, t);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.6, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   osc.connect(g); g.connect(master!); osc.start(t); osc.stop(t + dur + 0.05);
 }
 function sweep(c: AudioContext, t: number, from: number, to: number, dur: number) {
-  const osc = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+  const osc = track(c.createOscillator()), f = c.createBiquadFilter(), g = c.createGain();
   osc.type = "sawtooth"; osc.frequency.value = 110; f.type = "lowpass"; f.Q.value = 2;
   f.frequency.setValueAtTime(from, t); f.frequency.exponentialRampToValueAtTime(to, t + dur);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.16, t + dur * 0.5); g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.1);
@@ -44,7 +47,7 @@ const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
   start: (c, t) => { pluck(c, t, N.G4, { dur: 0.2, gain: 0.55 }); pluck(c, t + 0.11, N.C5, { dur: 0.35, gain: 0.55 }); },
   handoff: (c, t) => { pluck(c, t, N.G4, { type: "sine", dur: 0.18, gain: 0.5 }); pluck(c, t + 0.1, N.D5, { type: "sine", dur: 0.18, gain: 0.5 }); pluck(c, t + 0.2, N.G5, { type: "sine", dur: 0.3, gain: 0.5 }); },
   done: (c, t) => { [N.C5, N.G5, N.C6].forEach((f, i) => pluck(c, t + i * 0.14, f, { dur: 0.7, gain: 0.4 })); },
-  scan: (c, t) => { const o = c.createOscillator(), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.7); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); o.connect(g); g.connect(master!); o.start(t); o.stop(t + 0.85); pluck(c, t + 0.75, N.E5, { type: "sine", dur: 0.25, gain: 0.3 }); },
+  scan: (c, t) => { const o = track(c.createOscillator()), g = c.createGain(); o.type = "sine"; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(1320, t + 0.7); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.35, t + 0.2); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.8); o.connect(g); g.connect(master!); o.start(t); o.stop(t + 0.85); pluck(c, t + 0.75, N.E5, { type: "sine", dur: 0.25, gain: 0.3 }); },
   connect: (c, t) => { pluck(c, t, N.C5, { type: "square", dur: 0.07, gain: 0.22 }); pluck(c, t + 0.2, N.G5, { type: "square", dur: 0.07, gain: 0.22 }); pluck(c, t + 0.4, N.E5, { type: "square", dur: 0.07, gain: 0.22 }); pluck(c, t + 0.55, N.A5, { type: "triangle", dur: 0.3, gain: 0.35 }); },
   commit: (c, t) => { [N.C5, N.E5, N.G5].forEach((f, i) => pluck(c, t + i * 0.1, f, { dur: 0.5, gain: 0.45 })); pluck(c, t + 0.5, N.C6, { type: "sine", dur: 0.8, gain: 0.4 }); },
   ok: (c, t) => { pluck(c, t, N.C5, { dur: 0.2 }); pluck(c, t + 0.1, N.G5, { dur: 0.35 }); },
@@ -52,18 +55,61 @@ const CUES: Record<Name, (c: AudioContext, t: number, k: number) => void> = {
   win: (c, t) => { [N.C5, N.E5, N.G5, N.C6].forEach((f, i) => pluck(c, t + i * 0.12, f, { dur: 0.6, gain: 0.5 })); pluck(c, t + 0.5, N.E5, { dur: 1, gain: 0.25 }); pluck(c, t + 0.5, N.G5, { dur: 1, gain: 0.25 }); },
 };
 
+// Cursor voice: soft airy noise plus a quiet shimmer tone whose level and brightness follow pointer speed.
+let voice: { g: GainNode; bp: BiquadFilterNode; tone: OscillatorNode; tone2: OscillatorNode; src: AudioBufferSourceNode } | null = null, release = 0, killer = 0;
+function startVoice(c: AudioContext) {
+  const len = c.sampleRate * 2, buf = c.createBuffer(1, len, c.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+  const src = track(c.createBufferSource()), bp = c.createBiquadFilter(), g = c.createGain(), tone = track(c.createOscillator()), tone2 = track(c.createOscillator()), tg = c.createGain();
+  src.buffer = buf; src.loop = true; bp.type = "bandpass"; bp.Q.value = 1.4; bp.frequency.value = 2200;
+  tone.type = "sine"; tone.frequency.value = N.A5; tone2.type = "sine"; tone2.frequency.value = N.E5 * 2.01; tg.gain.value = 0.06;
+  g.gain.value = 0.0001;
+  src.connect(bp); bp.connect(g); tone.connect(tg); tone2.connect(tg); tg.connect(g); g.connect(master!);
+  src.start(); tone.start(); tone2.start();
+  voice = { g, bp, tone, tone2, src };
+}
+function endVoice() {
+  if (!voice) return;
+  const v = voice; voice = null;
+  for (const n of [v.src, v.tone, v.tone2]) { try { n.stop(); } catch { /* already stopped */ } }
+}
+function fadeVoice() {
+  if (!voice || !ctx) return;
+  voice.g.gain.cancelScheduledValues(ctx.currentTime); voice.g.gain.setTargetAtTime(0.0001, ctx.currentTime, 0.09);
+  clearTimeout(killer); killer = window.setTimeout(endVoice, 700);
+}
+
 export const sfx = {
   get enabled() { return enabled; },
-  set(on: boolean) {
-    enabled = on;
-    if (on) { const c = ensure(); master!.gain.cancelScheduledValues(c.currentTime); master!.gain.setValueAtTime(level(), c.currentTime); }
-    else if (ctx && master) { master.gain.cancelScheduledValues(ctx.currentTime); master.gain.setValueAtTime(0, ctx.currentTime); } // silences cues already scheduled
-    document.dispatchEvent(new CustomEvent("sfx:change", { detail: on }));
-  },
+  // Called from a click, tap or key press: browsers allow audio from then on. Sound stays off until the first one.
+  unlock() { enabled = true; try { ensure(); } catch { /* sound is optional */ } },
   play(name: Name, strength = 1) {
     if (!enabled) return;
     try { const c = ensure(); CUES[name](c, c.currentTime + 0.01, strength); } catch { /* sound is optional and never blocks the page */ }
   },
+  // Intensity 0..1 follows pointer speed; the voice fades itself shortly after the calls stop.
+  touch(i: number) {
+    if (!enabled || !ctx || ctx.state !== "running") return;
+    try {
+      i = Math.max(0, Math.min(1, i));
+      clearTimeout(killer);
+      if (!voice) startVoice(ctx);
+      const v = voice!, t = ctx.currentTime;
+      v.g.gain.setTargetAtTime(0.05 + i * 0.3, t, 0.05);
+      v.bp.frequency.setTargetAtTime(1500 + i * 2600, t, 0.05);
+      v.tone.frequency.setTargetAtTime(N.A5 * (1 + i * 0.35), t, 0.08);
+      clearTimeout(release); release = window.setTimeout(fadeVoice, 130);
+    } catch { /* ignore */ }
+  },
+  touchEnd() { clearTimeout(release); fadeVoice(); },
+  // Silence every cue still sounding or scheduled, e.g. when a guided run is interrupted.
+  stop() {
+    clearTimeout(release); clearTimeout(killer); endVoice();
+    for (const n of live) { try { n.stop(); } catch { /* not started or already stopped */ } }
+    live.clear();
+  },
 };
+
+for (const ev of ["pointerdown", "keydown", "touchend"]) addEventListener(ev, () => { if (!enabled) sfx.unlock(); else if (ctx && ctx.state !== "running") ctx.resume?.(); }, { capture: true, passive: true });
 
 addEventListener("snk:speech", (e) => { speaking = !!(e as CustomEvent).detail; applyLevel(); });

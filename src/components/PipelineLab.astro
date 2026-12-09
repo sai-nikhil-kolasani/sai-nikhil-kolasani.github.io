@@ -13,7 +13,6 @@ const STEPS = [
 <section class="pl" data-pl aria-labelledby="pl-h">
   <div class="pl-top">
     <h2 id="pl-h" class="pl-h">Delivery pipeline</h2>
-    <button type="button" class="pl-snd" data-pl-sound aria-pressed="false" aria-label="Pipeline sound cues, off">Sound off</button>
     <p class="pl-sub">Select a step to run it.</p>
   </div>
 
@@ -60,10 +59,6 @@ const STEPS = [
   .pl-h { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #76E2C2; }
   .pl-top { flex-wrap: wrap; }
   .pl-sub { flex-basis: 100%; margin: 0; font-size: .85rem; color: #B7BDCC; }
-  .pl-snd { min-height: 44px; min-width: 44px; padding: 0 .9rem; border-radius: 999px; border: 1px solid #B8AAFF; background: transparent; color: #F5F1E8; font: inherit; font-size: .85rem; font-weight: 700; cursor: pointer; }
-  .pl-snd:hover { background: rgba(184, 170, 255, .2); }
-  .pl-snd[aria-pressed="true"] { background: #B8AAFF; color: #0C1018; }
-  .pl-snd:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
   .pl-track { position: relative; margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 0; }
   .pl-src, .pl-end { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #9aa3b8; }
   .pl-end { text-align: right; grid-row: 3; grid-column: 2; } .pl-src { grid-row: 3; grid-column: 1; }
@@ -149,13 +144,7 @@ const STEPS = [
       root.classList.remove("pl-run");
       if (run && !reduced) { void root.offsetWidth; root.classList.add("pl-run"); }
     };
-    steps.forEach((b, i) => b.addEventListener("click", () => { select(i); sfx.play(ids[i] as "build"); }));
-    const snd = root.querySelector<HTMLButtonElement>("[data-pl-sound]")!;
-    snd.addEventListener("click", () => sfx.set(!sfx.enabled));
-    document.addEventListener("sfx:change", (e) => {
-      const on = (e as CustomEvent).detail as boolean;
-      snd.setAttribute("aria-pressed", String(on)); snd.textContent = on ? "Sound on" : "Sound off"; snd.setAttribute("aria-label", `Pipeline sound cues, ${on ? "on" : "off"}`);
-    });
+    steps.forEach((b, i) => b.addEventListener("click", (e) => { select(i); if (e.isTrusted) sfx.stop(); sfx.play(ids[i] as "build"); }));
     root.querySelector("[data-pl-try]")!.addEventListener("click", () => document.dispatchEvent(new CustomEvent("em:try")));
     select(0, false);
     // One intro run when the pipeline first scrolls into view; later runs only follow a visitor's choice.

@@ -7,7 +7,6 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     <h2 id="hf-h" class="hf-h">From idea to commit <span class="hf-demo">Demo · simulated</span></h2>
     <div class="hf-ctl">
       <button type="button" class="hf-run" data-hf-run>Run the workflow</button>
-      <button type="button" class="hf-snd" data-hf-sound aria-pressed="false" aria-label="Workflow sound cues, off">Sound off</button>
     </div>
   </div>
 
@@ -86,13 +85,11 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
   .hf-h { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5a4fc4; }
   .hf-demo { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border: 1px solid #5a4fc4; border-radius: 999px; font-size: .64rem; letter-spacing: .08em; }
   .hf-ctl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-  .hf-run, .hf-snd { min-height: 44px; padding: 0 1.1rem; border: 2px solid #0C1018; border-radius: 999px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
+  .hf-run { min-height: 44px; padding: 0 1.1rem; border: 2px solid #0C1018; border-radius: 999px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
   .hf-run { background: #0C1018; color: #F5F1E8; }
   .hf-run:hover { background: #5a4fc4; border-color: #5a4fc4; }
   .hf-run[aria-busy="true"] { background: #5a4fc4; border-color: #5a4fc4; color: #fff; }
-  .hf-snd { background: transparent; color: #0C1018; }
-  .hf-snd[aria-pressed="true"] { background: #76E2C2; }
-  .hf-run:focus-visible, .hf-snd:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
+  .hf-run:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
   .hf-scene { margin-top: .8rem; border: 1.5px solid #c9c3b4; border-radius: .8rem; background: #efe9ff; overflow: hidden; }
   .hf-scene svg { display: block; width: 100%; height: auto; }
   .hf-t { font: 800 8px/1 ui-monospace, monospace; fill: #76E2C2; letter-spacing: .1em; }
@@ -150,7 +147,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
   .hf-done { margin: .2rem 0 0; font-weight: 800; color: #0c6b52; }
   .hf-fly { position: absolute; z-index: 20; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; box-shadow: 0 0 0 5px rgba(118,226,194,.35), 0 0 18px 4px rgba(118,226,194,.7); pointer-events: none; opacity: 0; }
   .pl-step.hf-landed { box-shadow: 0 0 0 3px #76E2C2; }
-  @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-run, .hf-snd { padding: 0 .9rem; } }
+  @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-run { padding: 0 .9rem; } }
   @media (prefers-reduced-motion: reduce) {
     .hf-scene *, .hf-pills li { animation: none !important; transition: none !important; }
     .eng-arm { transform: translate(94px, 114px) rotate(-30deg) !important; }
@@ -167,7 +164,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     if (!root || !pl || !grid || root.dataset.ready) return;
     root.dataset.ready = "1";
     const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
-    const run = $<HTMLButtonElement>("[data-hf-run]"), snd = $<HTMLButtonElement>("[data-hf-sound]");
+    const run = $<HTMLButtonElement>("[data-hf-run]");
     const status = $<HTMLElement>("[data-hf-status]"), scene = $<HTMLElement>("[data-hf-scene]"), done = $<HTMLElement>("[data-hf-done]");
     const pills = [...root.querySelectorAll<HTMLElement>("[data-hf-pill]")];
     const commit = $<SVGCircleElement>("[data-hf-commit]");
@@ -182,13 +179,8 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     const centre = (el: Element) => { const g = grid.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - g.left + r.width / 2, y: r.top - g.top + r.height / 2 }; };
     const clearLand = () => plSteps.forEach((b) => b.classList.remove("hf-landed"));
 
-    const syncSound = () => { snd.setAttribute("aria-pressed", String(sfx.enabled)); snd.textContent = sfx.enabled ? "Sound on" : "Sound off"; snd.setAttribute("aria-label", `Workflow sound cues, ${sfx.enabled ? "on" : "off"}`); };
-    syncSound();
-    document.addEventListener("sfx:change", syncSound);
-    snd.addEventListener("click", () => { sfx.set(!sfx.enabled); if (sfx.enabled) sfx.play("ok"); });
-
     function stop(msg: string) {
-      token++; running = false; run.removeAttribute("aria-busy"); run.textContent = "Replay";
+      token++; running = false; sfx.stop(); run.removeAttribute("aria-busy"); run.textContent = "Replay";
       fly.style.opacity = "0"; clearLand(); mark(-1); status.textContent = msg;
       if (scene.dataset.phase !== "idle") scene.dataset.phase = "complete";
     }
@@ -210,6 +202,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
 
     async function start() {
       const id = ++token, live = () => id === token, reduced = mq.matches;
+      sfx.stop();
       running = true; done.hidden = true; clearLand();
       run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
       sfx.play("start");
