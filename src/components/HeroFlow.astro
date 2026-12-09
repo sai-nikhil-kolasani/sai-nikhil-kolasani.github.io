@@ -1,103 +1,201 @@
 ---
-const STEPS = [
-  { id: "research", name: "Research", cap: "Scope the problem" },
-  { id: "planning", name: "Planning", cap: "Map the dependencies" },
-  { id: "development", name: "Development", cap: "Prepare a commit" },
-];
+const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy", "Observe"];
 ---
 
 <section class="hf" data-hf aria-labelledby="hf-h">
   <div class="hf-top">
-    <h2 id="hf-h" class="hf-h">From idea to commit</h2>
-    <button type="button" class="hf-run" data-hf-run>Run the workflow</button>
+    <h2 id="hf-h" class="hf-h">From idea to commit <span class="hf-demo">Demo · simulated</span></h2>
+    <div class="hf-ctl">
+      <button type="button" class="hf-run" data-hf-run>Run the workflow</button>
+      <button type="button" class="hf-snd" data-hf-sound aria-pressed="false" aria-label="Workflow sound cues, off">Sound off</button>
+    </div>
   </div>
-  <ol class="hf-steps">
-    {STEPS.map((s, i) => (
-      <li class="hf-step" data-hf-step={i}>
-        <span class="hf-vis" aria-hidden="true">
-          {s.id === "research" && (
-            <svg viewBox="0 0 64 44"><circle class="hf-dot" cx="26" cy="22" r="3" /><circle class="hf-ring" cx="26" cy="22" r="14" /><path class="hf-handle" d="M36 32 L46 40" /></svg>
-          )}
-          {s.id === "planning" && (
-            <svg viewBox="0 0 64 44"><path class="hf-edge" d="M12 30 L30 12 L52 26 M30 12 L30 36 M12 30 L30 36 L52 26" /><circle class="hf-node" cx="12" cy="30" r="4" /><circle class="hf-node" cx="30" cy="12" r="4" /><circle class="hf-node" cx="52" cy="26" r="4" /><circle class="hf-node" cx="30" cy="36" r="4" /></svg>
-          )}
-          {s.id === "development" && (
-            <svg viewBox="0 0 64 44"><path class="hf-edge hf-edge-solid" d="M8 22 H56" /><circle class="hf-commit" data-hf-commit cx="32" cy="22" r="7" /></svg>
-          )}
-        </span>
-        <span class="hf-n">{String(i + 1).padStart(2, "0")}</span>
-        <b class="hf-name">{s.name}</b>
-        <span class="hf-cap">{s.cap}</span>
-      </li>
-    ))}
+
+  <div class="hf-scene" data-hf-scene data-phase="idle">
+    <svg viewBox="0 0 360 200" role="img" aria-label="Illustration: an engineer at a workstation reviews a brief, plans tasks, edits code and creates a commit.">
+      <!-- desk and monitor -->
+      <rect x="14" y="158" width="332" height="8" rx="3" fill="#0C1018" />
+      <rect x="40" y="166" width="6" height="30" fill="#0C1018" /><rect x="314" y="166" width="6" height="30" fill="#0C1018" />
+      <rect x="226" y="136" width="14" height="22" fill="#3a4153" /><rect x="204" y="152" width="58" height="6" rx="3" fill="#3a4153" />
+      <rect x="146" y="22" width="206" height="118" rx="8" fill="#0C1018" />
+      <rect x="153" y="29" width="192" height="104" rx="4" fill="#161c2b" />
+      <rect x="136" y="148" width="86" height="10" rx="3" fill="#cfcad9" stroke="#0C1018" stroke-width="2" />
+
+      <!-- screen: research -->
+      <g class="s-research">
+        <text x="162" y="45" class="hf-t">PROBLEM BRIEF</text>
+        <rect x="162" y="54" width="150" height="5" rx="2" fill="#4a5470" />
+        <rect x="162" y="68" width="170" height="5" rx="2" fill="#4a5470" />
+        <rect class="r-hl" x="160" y="80" width="174" height="13" rx="3" fill="#ffd95a" />
+        <rect x="162" y="83" width="140" height="6" rx="2" fill="#0C1018" />
+        <rect x="162" y="100" width="160" height="5" rx="2" fill="#4a5470" />
+        <rect x="162" y="112" width="110" height="5" rx="2" fill="#4a5470" />
+        <text class="r-tag" x="276" y="122" font-size="9" fill="#ffd95a" font-weight="800">KEY REQUIREMENT</text>
+      </g>
+      <!-- screen: planning -->
+      <g class="s-planning">
+        <text x="162" y="45" class="hf-t">TASK BOARD</text>
+        <path class="p-l p-l1" d="M205 70 C225 70 225 98 245 98" />
+        <path class="p-l p-l2" d="M205 70 C225 70 245 70 290 70" />
+        <path class="p-l p-l3" d="M290 82 C290 92 270 92 270 98" />
+        <g class="p-b p-b1"><rect x="162" y="58" width="44" height="24" rx="5" fill="#5a4fc4" /><text x="184" y="74" class="hf-bt">Plan</text></g>
+        <g class="p-b p-b2"><rect x="246" y="58" width="88" height="24" rx="5" fill="#2a8f78" /><text x="290" y="74" class="hf-bt">Dependencies</text></g>
+        <g class="p-b p-b3"><rect x="226" y="98" width="70" height="24" rx="5" fill="#b8860b" /><text x="261" y="114" class="hf-bt">Tests</text></g>
+      </g>
+      <!-- screen: development -->
+      <g class="s-dev">
+        <text x="162" y="45" class="hf-t">main.ts</text>
+        <rect class="d-l d-l1" x="162" y="54" width="110" height="5" rx="2" fill="#8fa0d6" />
+        <rect class="d-l d-l2" x="172" y="64" width="80" height="5" rx="2" fill="#8fa0d6" />
+        <rect class="d-l d-l3" x="172" y="74" width="96" height="5" rx="2" fill="#8fa0d6" />
+        <g class="d-diff">
+          <rect x="162" y="86" width="176" height="14" rx="2" fill="rgba(235,87,87,.28)" /><text x="168" y="96" class="hf-df" fill="#ff8f8f">− retry(3)</text>
+          <rect x="162" y="102" width="176" height="14" rx="2" fill="rgba(118,226,194,.28)" /><text x="168" y="112" class="hf-df" fill="#76E2C2">+ validate(refs)</text>
+        </g>
+        <g class="d-commit"><circle data-hf-commit cx="320" cy="122" r="7" fill="#76E2C2" stroke="#fff" stroke-width="2" /></g>
+        <text class="d-ctag" x="284" y="125" font-size="8" fill="#76E2C2" font-weight="800" text-anchor="end">commit</text>
+      </g>
+
+      <!-- engineer -->
+      <g class="eng">
+        <rect x="52" y="138" width="60" height="10" rx="5" fill="#3a4153" />
+        <rect x="76" y="146" width="8" height="14" fill="#3a4153" />
+        <rect x="56" y="104" width="46" height="40" rx="12" fill="#5a4fc4" />
+        <g class="eng-head">
+          <circle cx="82" cy="78" r="19" fill="#c98f66" />
+          <path d="M63 76 C63 56 100 54 101 76 C92 68 74 68 63 76 Z" fill="#0C1018" />
+          <circle cx="92" cy="80" r="2" fill="#0C1018" />
+          <path d="M88 89 Q94 92 98 88" stroke="#0C1018" stroke-width="2" fill="none" stroke-linecap="round" />
+        </g>
+        <g class="eng-arm"><line x1="0" y1="0" x2="62" y2="0" stroke="#5a4fc4" stroke-width="11" stroke-linecap="round" /><circle cx="64" cy="0" r="6" fill="#c98f66" /></g>
+      </g>
+      <circle class="hf-cursor" cx="0" cy="0" r="0" />
+    </svg>
+  </div>
+
+  <ol class="hf-pills" data-hf-pills aria-label="Workflow progress">
+    {PILLS.map((p, i) => <li data-hf-pill={i}>{p}</li>)}
   </ol>
-  <p class="hf-status" data-hf-status role="status" aria-live="polite">Run the workflow to hand a commit to the pipeline.</p>
+  <p class="hf-status" data-hf-status role="status" aria-live="polite">Run the workflow to follow one commit from brief to production.</p>
+  <p class="hf-done" data-hf-done hidden>✓ Workflow complete · demo</p>
 </section>
 
 <style is:global>
-  .hf { margin-top: 1.4rem; padding: 1rem 1rem 1.1rem; border: 2px solid #0C1018; border-radius: 1rem; background: rgba(255,255,255,.6); max-width: 36rem; }
-  .hf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+  .hf { margin-top: 1.4rem; padding: 1rem 1rem 1.1rem; border: 2px solid #0C1018; border-radius: 1rem; background: rgba(255,255,255,.7); max-width: 36rem; }
+  .hf-top { display: grid; gap: .6rem; }
   .hf-h { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5a4fc4; }
-  .hf-run { min-height: 44px; padding: 0 1.1rem; border: 2px solid #0C1018; border-radius: 999px; background: #F5F1E8; color: #0C1018; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
-  .hf-run:hover { background: #0C1018; color: #F5F1E8; }
-  .hf-run:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
+  .hf-demo { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border: 1px solid #5a4fc4; border-radius: 999px; font-size: .64rem; letter-spacing: .08em; }
+  .hf-ctl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+  .hf-run, .hf-snd { min-height: 44px; padding: 0 1.1rem; border: 2px solid #0C1018; border-radius: 999px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
+  .hf-run { background: #0C1018; color: #F5F1E8; }
+  .hf-run:hover { background: #5a4fc4; border-color: #5a4fc4; }
   .hf-run[aria-busy="true"] { background: #5a4fc4; border-color: #5a4fc4; color: #fff; }
-  .hf-steps { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
-  .hf-step { position: relative; display: grid; gap: .1rem; padding: .55rem .6rem .65rem; border: 1.5px solid #c9c3b4; border-radius: .7rem; background: #fff; transition: border-color .4s, background-color .4s, box-shadow .4s; }
-  .hf-step:not(:last-child)::after { content: "→"; position: absolute; right: -.55rem; top: 50%; z-index: 1; transform: translateY(-50%); font-weight: 800; color: #5a4fc4; background: #F5F1E8; border-radius: 50%; width: 1rem; height: 1rem; line-height: 1rem; font-size: .75rem; text-align: center; }
-  .hf-vis svg { display: block; width: 100%; height: 2.6rem; }
-  .hf-n { font-size: .68rem; font-weight: 800; letter-spacing: .12em; color: #6a6f80; }
-  .hf-name { font-size: .95rem; line-height: 1.15; }
-  .hf-cap { font-size: .8rem; line-height: 1.3; color: #3a4153; }
-  .hf-ring, .hf-handle, .hf-edge { fill: none; stroke: #9b96ad; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .4s, stroke-dashoffset .9s ease, transform .9s ease; }
-  .hf-ring { transform-origin: 26px 22px; }
-  .hf-dot, .hf-node, .hf-commit { fill: #cfcad9; transition: fill .4s, transform .6s cubic-bezier(.2,.8,.2,1); transform-box: fill-box; transform-origin: center; }
-  .hf-edge { stroke-dasharray: 90; stroke-dashoffset: 90; }
-  .hf-edge-solid { stroke-dasharray: none; stroke-dashoffset: 0; }
-  .hf-commit { fill: #fff; stroke: #9b96ad; stroke-width: 2; }
-  /* Beats: .is-on while a step plays, .is-done once it has played */
-  .hf-step.is-on, .hf-step.is-done { border-color: #0C1018; }
-  .hf-step.is-on { background: #efe9ff; box-shadow: 0 0 0 3px rgba(90,79,196,.25); }
-  .is-on .hf-ring, .is-done .hf-ring { stroke: #5a4fc4; transform: scale(.6); }
-  .hf-step:not(.is-on):not(.is-done) .hf-ring { transform: scale(1.35); }
-  .is-on .hf-handle, .is-done .hf-handle { stroke: #0C1018; }
-  .is-on .hf-dot, .is-done .hf-dot, .is-on .hf-node, .is-done .hf-node { fill: #5a4fc4; }
-  .is-on .hf-edge, .is-done .hf-edge { stroke: #5a4fc4; stroke-dashoffset: 0; }
-  .is-on .hf-commit, .is-done .hf-commit { fill: #76E2C2; stroke: #0C1018; }
-  .is-on .hf-commit { transform: scale(1.25); }
-  .hf-commit.is-gone { opacity: 0; }
-  .hf-status { margin: .75rem 0 0; font-size: .86rem; line-height: 1.4; color: #2b3242; min-height: 2.4em; }
-  /* Marker that travels from the commit into the Delivery Pipeline panel */
+  .hf-snd { background: transparent; color: #0C1018; }
+  .hf-snd[aria-pressed="true"] { background: #76E2C2; }
+  .hf-run:focus-visible, .hf-snd:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
+  .hf-scene { margin-top: .8rem; border: 1.5px solid #c9c3b4; border-radius: .8rem; background: #efe9ff; overflow: hidden; }
+  .hf-scene svg { display: block; width: 100%; height: auto; }
+  .hf-t { font: 800 8px/1 ui-monospace, monospace; fill: #76E2C2; letter-spacing: .1em; }
+  .hf-bt { font: 800 8px/1 system-ui, sans-serif; fill: #fff; text-anchor: middle; }
+  .hf-df { font: 700 8px/1 ui-monospace, monospace; }
+  .p-l { fill: none; stroke: #ffd95a; stroke-width: 2; stroke-dasharray: 3 3; stroke-linecap: round; }
+
+  /* Which screen shows in which phase */
+  .hf-scene .s-planning, .hf-scene .s-dev { display: none; }
+  .hf-scene[data-phase="planning"] .s-research, .hf-scene:is([data-phase="development"],[data-phase="handoff"],[data-phase="pipeline"],[data-phase="complete"]) .s-research { display: none; }
+  .hf-scene[data-phase="planning"] .s-planning { display: block; }
+  .hf-scene:is([data-phase="development"],[data-phase="handoff"],[data-phase="pipeline"],[data-phase="complete"]) .s-dev { display: block; }
+  .hf-scene[data-phase="idle"] .r-hl, .hf-scene[data-phase="idle"] .r-tag { opacity: 0; }
+  .hf-scene:is([data-phase="handoff"],[data-phase="pipeline"],[data-phase="complete"]) .d-commit, .hf-scene:is([data-phase="handoff"],[data-phase="pipeline"],[data-phase="complete"]) .d-ctag { opacity: 0; }
+
+  /* Engineer poses */
+  .eng-arm { transform-origin: 0 0; transform: translate(94px, 114px) rotate(-30deg); transition: transform .5s ease; }
+  .hf-scene[data-phase="research"] .eng-arm { transform: translate(94px, 114px) rotate(-38deg); }
+  .hf-scene[data-phase="planning"] .eng-arm { transform: translate(94px, 114px) rotate(-20deg); animation: hf-drag 1.1s ease-in-out infinite; }
+  .hf-scene[data-phase="development"] .eng-arm { transform: translate(94px, 114px) rotate(14deg); animation: hf-type .35s ease-in-out infinite; }
+  .hf-scene[data-phase="pipeline"] .eng-arm, .hf-scene[data-phase="complete"] .eng-arm { transform: translate(94px, 114px) rotate(-60deg); }
+  .hf-scene:is([data-phase="research"],[data-phase="planning"],[data-phase="development"]) .eng-head { animation: hf-bob 1.6s ease-in-out infinite; }
+  @keyframes hf-drag { 50% { transform: translate(94px, 114px) rotate(-8deg); } }
+  @keyframes hf-type { 50% { transform: translate(94px, 114px) rotate(19deg); } }
+  @keyframes hf-bob { 50% { transform: translateY(-2px) rotate(-2deg); } }
+
+  /* Work that happens on the screen */
+  .hf-scene[data-phase="research"] .r-hl { transform-box: fill-box; transform-origin: left center; animation: hf-grow .8s 1s ease-out backwards; }
+  .hf-scene[data-phase="research"] .r-tag { animation: hf-fade .4s 1.6s backwards; }
+  .hf-scene[data-phase="planning"] .p-b1 { animation: hf-pop .5s .1s backwards; }
+  .hf-scene[data-phase="planning"] .p-b2 { animation: hf-slide .7s .5s ease-out backwards; }
+  .hf-scene[data-phase="planning"] .p-b3 { animation: hf-slide2 .7s 1s ease-out backwards; }
+  .hf-scene[data-phase="planning"] .p-l { stroke-dasharray: 100; animation: hf-draw .8s backwards; }
+  .hf-scene[data-phase="planning"] .p-l1 { animation-delay: 1.5s; }
+  .hf-scene[data-phase="planning"] .p-l2 { animation-delay: 1.1s; }
+  .hf-scene[data-phase="planning"] .p-l3 { animation-delay: 1.9s; }
+  .hf-scene[data-phase="development"] .d-l { transform-box: fill-box; transform-origin: left center; animation: hf-grow .6s backwards; }
+  .hf-scene[data-phase="development"] .d-l2 { animation-delay: .5s; }
+  .hf-scene[data-phase="development"] .d-l3 { animation-delay: 1s; }
+  .hf-scene[data-phase="development"] .d-diff { animation: hf-fade .5s 1.6s backwards; }
+  .hf-scene[data-phase="development"] .d-commit { transform-box: fill-box; transform-origin: center; animation: hf-pop .5s 2.4s backwards; }
+  .hf-scene[data-phase="development"] .d-ctag { animation: hf-fade .4s 2.5s backwards; }
+  @keyframes hf-grow { from { transform: scaleX(0); } }
+  @keyframes hf-fade { from { opacity: 0; } }
+  @keyframes hf-pop { from { opacity: 0; transform: scale(.2); } }
+  @keyframes hf-slide { from { opacity: 0; transform: translate(-60px, 30px); } }
+  @keyframes hf-slide2 { from { opacity: 0; transform: translate(-40px, -30px); } }
+  @keyframes hf-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+
+  .hf-pills { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
+  .hf-pills li { padding: .15rem .5rem; border: 1.5px solid #c9c3b4; border-radius: 999px; font-size: .72rem; font-weight: 700; color: #5b6275; background: #fff; transition: background-color .3s, border-color .3s, color .3s; }
+  .hf-pills li.is-done { border-color: #0C1018; color: #0C1018; background: #dff6ee; }
+  .hf-pills li.is-on { border-color: #5a4fc4; background: #5a4fc4; color: #fff; }
+  .hf-status { margin: .6rem 0 0; font-size: .9rem; line-height: 1.4; color: #2b3242; min-height: 2.6em; }
+  .hf-done { margin: .2rem 0 0; font-weight: 800; color: #0c6b52; }
   .hf-fly { position: absolute; z-index: 20; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; box-shadow: 0 0 0 5px rgba(118,226,194,.35), 0 0 18px 4px rgba(118,226,194,.7); pointer-events: none; opacity: 0; }
   .pl-step.hf-landed { box-shadow: 0 0 0 3px #76E2C2; }
-  @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-step { padding: .45rem .45rem .55rem; } .hf-cap { font-size: .76rem; } }
-  @media (prefers-reduced-motion: reduce) { .hf-step, .hf-ring, .hf-edge, .hf-node, .hf-dot, .hf-commit { transition: none; } .hf-fly { display: none; } }
+  @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-run, .hf-snd { padding: 0 .9rem; } }
+  @media (prefers-reduced-motion: reduce) {
+    .hf-scene *, .hf-pills li { animation: none !important; transition: none !important; }
+    .eng-arm { transform: translate(94px, 114px) rotate(-30deg) !important; }
+    .hf-fly { display: none; }
+  }
 </style>
 
 <script>
+  import { sfx } from "../scripts/sfx";
   function init() {
     const root = document.querySelector<HTMLElement>("[data-hf]");
     const pl = document.querySelector<HTMLElement>("[data-pl]");
     const grid = root?.closest<HTMLElement>(".hero-grid");
     if (!root || !pl || !grid || root.dataset.ready) return;
     root.dataset.ready = "1";
-    const run = root.querySelector<HTMLButtonElement>("[data-hf-run]")!;
-    const status = root.querySelector<HTMLElement>("[data-hf-status]")!;
-    const beats = [...root.querySelectorAll<HTMLElement>("[data-hf-step]")];
-    const commit = root.querySelector<SVGCircleElement>("[data-hf-commit]")!;
+    const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
+    const run = $<HTMLButtonElement>("[data-hf-run]"), snd = $<HTMLButtonElement>("[data-hf-sound]");
+    const status = $<HTMLElement>("[data-hf-status]"), scene = $<HTMLElement>("[data-hf-scene]"), done = $<HTMLElement>("[data-hf-done]");
+    const pills = [...root.querySelectorAll<HTMLElement>("[data-hf-pill]")];
+    const commit = $<SVGCircleElement>("[data-hf-commit]");
     const plSteps = [...pl.querySelectorAll<HTMLButtonElement>("[data-step]")];
-    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const fly = document.createElement("span");
     fly.className = "hf-fly"; fly.setAttribute("aria-hidden", "true"); grid.appendChild(fly);
     let token = 0, running = false;
     const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
-    const reset = () => { beats.forEach((b) => b.classList.remove("is-on", "is-done")); commit.classList.remove("is-gone"); fly.style.opacity = "0"; plSteps.forEach((b) => b.classList.remove("hf-landed")); };
+    const phase = (p: string) => { scene.dataset.phase = ""; void scene.getBoundingClientRect(); scene.dataset.phase = p; };
+    const mark = (i: number) => pills.forEach((el, k) => { el.classList.toggle("is-done", k < i); el.classList.toggle("is-on", k === i); });
     const centre = (el: Element) => { const g = grid.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - g.left + r.width / 2, y: r.top - g.top + r.height / 2 }; };
-    const stop = (msg: string) => { token++; running = false; run.removeAttribute("aria-busy"); run.textContent = "Run the workflow"; fly.style.opacity = "0"; commit.classList.remove("is-gone"); status.textContent = msg; };
+    const clearLand = () => plSteps.forEach((b) => b.classList.remove("hf-landed"));
+
+    const syncSound = () => { snd.setAttribute("aria-pressed", String(sfx.enabled)); snd.textContent = sfx.enabled ? "Sound on" : "Sound off"; snd.setAttribute("aria-label", `Workflow sound cues, ${sfx.enabled ? "on" : "off"}`); };
+    syncSound();
+    document.addEventListener("sfx:change", syncSound);
+    snd.addEventListener("click", () => { sfx.set(!sfx.enabled); if (sfx.enabled) sfx.play("ok"); });
+
+    function stop(msg: string) {
+      token++; running = false; run.removeAttribute("aria-busy"); run.textContent = "Replay";
+      fly.style.opacity = "0"; clearLand(); mark(-1); status.textContent = msg;
+      if (scene.dataset.phase !== "idle") scene.dataset.phase = "complete";
+    }
 
     const travel = (id: number) => new Promise<void>((resolve) => {
-      const from = centre(commit), dur = innerWidth >= 900 ? 1200 : 1000, wide = innerWidth >= 900;
-      fly.style.opacity = "1"; commit.classList.add("is-gone");
+      const wide = innerWidth >= 900, dur = wide ? 1300 : 1100, from = centre(commit);
+      fly.style.opacity = "1";
       const t0 = performance.now();
       const frame = (now: number) => {
         if (id !== token) { resolve(); return; }
@@ -111,33 +209,42 @@ const STEPS = [
     });
 
     async function start() {
-      const id = ++token; running = true;
-      reset(); run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
-      const live = () => id === token;
-      if (reduced) {
-        beats.forEach((b) => b.classList.add("is-done"));
-        status.textContent = "Research, planning and development are done. The commit moves to the pipeline.";
-        plSteps[0].click(); await sleep(700); if (!live()) return;
-        plSteps[1].click();
-      } else {
-        const msgs = ["Research: scoping the problem.", "Planning: mapping the dependencies.", "Development: preparing a commit."];
-        for (let i = 0; i < beats.length; i++) {
-          beats[i].classList.add("is-on"); status.textContent = msgs[i];
-          await sleep(1000); if (!live()) return;
-          beats[i].classList.remove("is-on"); beats[i].classList.add("is-done");
-        }
-        status.textContent = "Handing the commit to the Delivery Pipeline.";
-        const down = plSteps[0].getBoundingClientRect().top > innerHeight * 0.8;
-        if (down) plSteps[0].scrollIntoView({ block: "center", behavior: "smooth" });
+      const id = ++token, live = () => id === token, reduced = mq.matches;
+      running = true; done.hidden = true; clearLand();
+      run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
+      sfx.play("start");
+      { const r = root.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) root.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); }
+      const beats: [string, string, number][] = [
+        ["research", "Research: review the brief and highlight the key requirement.", 2800],
+        ["planning", "Planning: arrange the tasks and draw the dependencies.", 3000],
+        ["development", "Development: edit the code, review the diff, create the commit.", 3400],
+      ];
+      for (let i = 0; i < beats.length; i++) {
+        mark(i); phase(beats[i][0]); status.textContent = beats[i][1];
+        await sleep(reduced ? 1400 : beats[i][2]); if (!live()) return;
+      }
+      mark(3); phase("handoff"); status.textContent = "Handing the commit to the Delivery Pipeline.";
+      sfx.play("handoff");
+      if (!reduced) {
+        if (plSteps[0].getBoundingClientRect().top > innerHeight * 0.8) plSteps[0].scrollIntoView({ block: "center", behavior: "smooth" });
         await travel(id); if (!live()) return;
         fly.style.opacity = "0"; plSteps[0].classList.add("hf-landed");
-        plSteps[0].click(); status.textContent = "Build is running.";
-        await sleep(2000); if (!live()) return;
-        plSteps[0].classList.remove("hf-landed"); plSteps[1].click(); status.textContent = "Test is running.";
-        await sleep(300); if (!live()) return;
+      } else await sleep(900);
+      if (!live()) return;
+      phase("pipeline");
+      const names = ["Build", "Test", "Deploy", "Observe"];
+      for (let i = 0; i < 4; i++) {
+        mark(3 + i); status.textContent = `${names[i]} is running in the Delivery Pipeline.`;
+        plSteps[i].click(); // reuses the panel's own states, animation and cue
+        await sleep(reduced ? 1600 : 2800); if (!live()) return;
+        if (i === 0) clearLand();
       }
-      running = false; token++; run.removeAttribute("aria-busy"); run.textContent = "Run again"; commit.classList.remove("is-gone");
-      status.textContent = "Stopped on Test. Read the result, then select Deploy or Observe.";
+      mark(7); phase("complete"); running = false; token++;
+      run.removeAttribute("aria-busy"); run.textContent = "Replay";
+      status.textContent = "Workflow complete. The commit was built, tested, deployed and observed in this demo.";
+      done.hidden = false; sfx.play("done");
+      const r = root.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) root.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
     }
 
     run.addEventListener("click", start);
@@ -146,7 +253,6 @@ const STEPS = [
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-step]");
       if (!b || !e.isTrusted || !running) return;
       stop(`Guided run stopped. Showing ${b.textContent?.replace(/\d+/g, "").trim()}.`);
-      plSteps.forEach((x) => x.classList.remove("hf-landed"));
     }, true);
   }
   document.addEventListener("astro:page-load", init);
