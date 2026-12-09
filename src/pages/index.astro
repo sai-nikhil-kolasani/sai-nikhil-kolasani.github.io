@@ -1,15 +1,15 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Welcome from "../components/Welcome.astro";
-import ControlRoom from "../components/ControlRoom.astro";
+import PipelineLab from "../components/PipelineLab.astro";
 import EngineeringMap from "../components/EngineeringMap.astro";
 import { withBase } from "../lib";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
-  <div class="home-open">
-    <Welcome><ControlRoom /></Welcome>
+  <div class="home-open home-open--lab">
+    <Welcome variant="lab"><PipelineLab /></Welcome>
   </div>
 
   <div class="e2w" data-e2w>
@@ -73,6 +73,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 
 <style is:global>
   .home-open { position: relative; background: radial-gradient(ellipse 46% 40% at 76% 34%, rgba(110,150,255,.22), transparent 70%), radial-gradient(ellipse 40% 30% at 95% 0%, rgba(184,170,255,.20), transparent 70%), #0C1018; }
+  .home-open--lab { background: linear-gradient(rgba(12,16,24,.05) 1px, transparent 1px) 0 0 / 100% 2.5rem, linear-gradient(90deg, rgba(12,16,24,.05) 1px, transparent 1px) 0 0 / 2.5rem 100%, #F5F1E8; border-bottom: 3px solid #0C1018; }
   .sec-no { margin: 0 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #5a4fc4; }
   .sec-no-gap { margin-top: 5rem; }
   .sec-no-dark { color: #76E2C2; }

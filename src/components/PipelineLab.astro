@@ -1,0 +1,155 @@
+---
+import { withBase } from "../lib";
+
+// Every example below is a role or skill already on the Work page. Nothing here adds a new claim.
+const STEPS = [
+  { id: "build", n: "01", label: "Build", title: "Build, package, publish", where: "Disney Cruise Line", text: "Jenkins and Harness pipelines turn a commit into a versioned artifact the next step can trust.", link: "/projects/#experience", cta: "See the Disney stop" },
+  { id: "test", n: "02", label: "Test", title: "Test and validate", where: "Computer Enterprises, Inc.", text: "After a migration, I compare the destination to its pre-migration baseline and flag what blocks handoff.", link: "/projects/#showcase", cta: "Open the migration explorer" },
+  { id: "deploy", n: "03", label: "Deploy", title: "Deploy to Kubernetes", where: "Disney Cruise Line", text: "Helm releases roll onto Kubernetes / RKE2, and I contributed to the Rancher-to-RKE2 migration.", link: "/projects/#experience", cta: "See the Disney stop" },
+  { id: "observe", n: "04", label: "Observe", title: "Observe and keep it healthy", where: "Synchrony", text: "Centralized logging, real-time monitoring and security patching kept production reliable.", link: "/projects/#experience", cta: "See the Synchrony stop" },
+];
+---
+
+<section class="pl" data-pl aria-labelledby="pl-h">
+  <div class="pl-top">
+    <h2 id="pl-h" class="pl-h">Delivery pipeline</h2>
+    <p class="pl-sub">Select a step to run it.</p>
+  </div>
+
+  <div class="pl-track" style="--p:0">
+    <span class="pl-src" aria-hidden="true">Source</span>
+    <div class="pl-line" aria-hidden="true"><span class="pl-fill" data-fill></span><span class="pl-pkt" data-pkt></span></div>
+    <div class="pl-steps" role="group" aria-label="Pipeline steps">
+      {STEPS.map((s, i) => (
+        <button type="button" class="pl-step" data-step={i} aria-pressed={i === 0 ? "true" : "false"} aria-controls="pl-detail">
+          <span class="pl-n">{s.n}</span><span class="pl-l">{s.label}</span>
+        </button>
+      ))}
+    </div>
+    <span class="pl-end" aria-hidden="true">Kubernetes · Cloud</span>
+  </div>
+
+  <div class="pl-scene" aria-hidden="true">
+    <div class="pl-sc" data-sc="build"><i>checkout</i><i>compile</i><i>package</i><b>artifact</b></div>
+    <div class="pl-sc" data-sc="test"><i>unit</i><i>integration</i><i>validate</i><b>passed</b></div>
+    <div class="pl-sc" data-sc="deploy"><span class="pl-pods"><u></u><u></u><u></u><u></u></span><b>rolled out</b></div>
+    <div class="pl-sc" data-sc="observe"><svg viewBox="0 0 120 32" class="pl-spark"><path d="M2 24 L18 20 L32 22 L48 12 L62 16 L78 8 L96 13 L118 5" /></svg><b>healthy</b></div>
+  </div>
+
+  <div id="pl-detail" class="pl-detail" role="region" aria-live="polite" aria-label="Step example">
+    {STEPS.map((s, i) => (
+      <div class="pl-d" data-d={i} hidden={i !== 0}>
+        <p class="pl-where">{s.where}</p>
+        <h3 class="pl-t">{s.title}</h3>
+        <p class="pl-x">{s.text}</p>
+        <a class="pl-a" href={withBase(s.link)}>{s.cta} →</a>
+      </div>
+    ))}
+  </div>
+
+  <div class="pl-foot">
+    <a class="pl-try" href="#engineering" data-pl-try>Try Ship the Release <span>optional demo</span></a>
+    <p class="pl-note">Animation is illustrative. Examples come from my roles.</p>
+  </div>
+</section>
+
+<style is:global>
+  .pl { position: relative; z-index: 1; min-width: 0; background: #0C1018; color: #F5F1E8; border-radius: 1.1rem; padding: 1.1rem 1.1rem 1rem; border: 1px solid #1f2a44; box-shadow: 0 2px 0 #0C1018, 14px 14px 0 rgba(90, 79, 196, .16); }
+  .pl-top { display: flex; align-items: baseline; justify-content: space-between; gap: .75rem; }
+  .pl-h { margin: 0; font-size: .78rem; font-weight: 700; letter-spacing: .16em; text-transform: uppercase; color: #76E2C2; }
+  .pl-sub { margin: 0; font-size: .85rem; color: #B7BDCC; }
+  .pl-track { position: relative; margin-top: 1rem; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem 0; }
+  .pl-src, .pl-end { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #9aa3b8; }
+  .pl-end { text-align: right; grid-row: 3; grid-column: 2; } .pl-src { grid-row: 3; grid-column: 1; }
+  .pl-steps { position: relative; z-index: 1; grid-row: 1; grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+  .pl-line { position: relative; grid-row: 2; grid-column: 1 / -1; margin: .55rem 12.5% .35rem; height: 4px; background: #26324f; border-radius: 3px; }
+  .pl-fill { position: absolute; inset: 0; background: linear-gradient(90deg, #76E2C2, #B8AAFF); border-radius: 3px; transform-origin: left; transform: scaleX(var(--p)); transition: transform .8s cubic-bezier(.34, 1.3, .5, 1); }
+  .pl-pkt { position: absolute; top: 50%; left: calc(var(--p) * 100%); width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 4px rgba(118, 226, 194, .35), 0 0 18px #76E2C2; transition: left .8s cubic-bezier(.34, 1.3, .5, 1); }
+  .pl-step { display: grid; justify-items: center; gap: .15rem; min-height: 64px; padding: .55rem .3rem; border-radius: .8rem; border: 1px solid #36466a; background: #141c2e; color: #F5F1E8; font: inherit; cursor: pointer; transition: transform .25s cubic-bezier(.3, 1.4, .5, 1), border-color .2s, background-color .2s, box-shadow .3s; }
+  .pl-step:hover { transform: translateY(-2px); border-color: #B8AAFF; }
+  .pl-step:active { transform: translateY(0) scale(.98); }
+  .pl-step[aria-pressed="true"] { border-color: #76E2C2; background: #16283a; box-shadow: 0 0 0 1px #76E2C2, 0 0 26px -6px #76E2C2; }
+  .pl-step:focus-visible, .pl-try:focus-visible, .pl-a:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  .pl-n { font-size: .7rem; font-weight: 700; letter-spacing: .12em; color: #9aa3b8; font-variant-numeric: tabular-nums; }
+  .pl-l { font-size: 1rem; font-weight: 800; }
+  .pl-scene { position: relative; margin-top: .9rem; height: 3.4rem; border-radius: .7rem; background: #0a0f1a; border: 1px solid #1f2a44; overflow: hidden; }
+  .pl-sc { position: absolute; inset: 0; display: flex; align-items: center; gap: .45rem; padding: 0 .8rem; opacity: 0; pointer-events: none; }
+  .pl[data-cur="build"] [data-sc="build"], .pl[data-cur="test"] [data-sc="test"], .pl[data-cur="deploy"] [data-sc="deploy"], .pl[data-cur="observe"] [data-sc="observe"] { opacity: 1; }
+  .pl-sc i { font-style: normal; font-size: .78rem; font-weight: 700; padding: .25rem .55rem; border-radius: 999px; border: 1px solid #36466a; color: #B7BDCC; }
+  .pl-sc b { margin-left: auto; font-size: .78rem; font-weight: 800; color: #0C1018; background: #76E2C2; padding: .25rem .6rem; border-radius: 999px; }
+  .pl-run .pl-sc i { animation: pl-chip .5s both; }
+  .pl-run .pl-sc i:nth-child(2) { animation-delay: .25s; } .pl-run .pl-sc i:nth-child(3) { animation-delay: .5s; }
+  .pl-run .pl-sc b { animation: pl-pop .5s .8s both cubic-bezier(.3, 1.5, .5, 1); }
+  @keyframes pl-chip { 0% { color: #B7BDCC; border-color: #36466a; } 40% { color: #0C1018; background: #B8AAFF; border-color: #B8AAFF; } 100% { color: #0C1018; background: #76E2C2; border-color: #76E2C2; } }
+  @keyframes pl-pop { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: none; } }
+  .pl-pods { display: flex; gap: .4rem; }
+  .pl-pods u { width: 1.5rem; height: 1.5rem; border-radius: .35rem; background: #36466a; }
+  .pl-run .pl-pods u { animation: pl-pod .45s both; }
+  .pl-run .pl-pods u:nth-child(2) { animation-delay: .2s; } .pl-run .pl-pods u:nth-child(3) { animation-delay: .4s; } .pl-run .pl-pods u:nth-child(4) { animation-delay: .6s; }
+  @keyframes pl-pod { 0% { background: #36466a; } 50% { background: #FFC48A; transform: scale(1.2); } 100% { background: #76E2C2; } }
+  .pl-spark { width: 7.5rem; height: 2rem; fill: none; stroke: #76E2C2; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .pl-spark path { stroke-dasharray: 160; stroke-dashoffset: 0; }
+  .pl-run .pl-spark path { animation: pl-draw 1s both; }
+  @keyframes pl-draw { from { stroke-dashoffset: 160; } to { stroke-dashoffset: 0; } }
+  .pl-detail { margin-top: .9rem; min-height: 11.5rem; }
+  .pl-d[hidden] { display: none; }
+  .pl-d { animation: pl-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+  @keyframes pl-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .pl-where { margin: 0; font-size: .74rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #FFC48A; }
+  .pl-t { margin: .2rem 0 .35rem; font-size: 1.3rem; line-height: 1.2; color: #F5F1E8; }
+  .pl-x { margin: 0; color: #DAD7CE; line-height: 1.55; }
+  .pl-a { display: inline-flex; align-items: center; min-height: 44px; margin-top: .3rem; font-weight: 700; color: #B8AAFF; }
+  .pl-a:hover { color: #fff; }
+  .pl-foot { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem 1rem; padding-top: .8rem; border-top: 1px dashed #26324f; }
+  .pl-try { display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; padding: 0 .9rem; border-radius: 999px; border: 1px solid #B8AAFF; color: #F5F1E8; font-weight: 700; font-size: .92rem; text-decoration: none; }
+  .pl-try span { font-size: .72rem; font-weight: 600; color: #B7BDCC; }
+  .pl-try:hover { background: #B8AAFF; color: #0C1018; } .pl-try:hover span { color: #0C1018; }
+  .pl-note { margin: 0; font-size: .78rem; color: #9aa3b8; }
+  @media (max-width: 719px) {
+    .pl-track { grid-template-columns: 1fr; }
+    .pl-src, .pl-end { grid-column: 1; }
+    .pl-src { grid-row: 1; } .pl-steps { grid-row: 2; } .pl-end { grid-row: 3; }
+    .pl-steps { grid-template-columns: 1fr; padding-left: 1.4rem; }
+    .pl-step { grid-template-columns: 2rem 1fr; justify-items: start; align-items: center; min-height: 52px; padding: .4rem .8rem; }
+    .pl-l { font-size: 1.05rem; }
+    .pl-line { position: absolute; margin: 0; left: .5rem; right: auto; top: 2.1rem; bottom: 2.1rem; width: 3px; height: auto; }
+    .pl-fill { transform-origin: top; transform: scaleY(var(--p)); }
+    .pl-pkt { left: 50%; top: calc(var(--p) * 100%); margin: -6.5px 0 0 -6.5px; transition: top .8s cubic-bezier(.34, 1.3, .5, 1); }
+    .pl-src, .pl-end { padding-left: 1.4rem; text-align: left; }
+    .pl-detail { min-height: 12.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pl * { animation: none !important; transition: none !important; }
+    .pl-sc b { opacity: 1; }
+  }
+</style>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-pl]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const ids = ["build", "test", "deploy", "observe"];
+    const steps = [...root.querySelectorAll<HTMLButtonElement>("[data-step]")];
+    const details = [...root.querySelectorAll<HTMLElement>("[data-d]")];
+    const track = root.querySelector<HTMLElement>(".pl-track")!;
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const select = (i: number, run = true) => {
+      steps.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+      details.forEach((d, k) => (d.hidden = k !== i));
+      root.dataset.cur = ids[i];
+      track.style.setProperty("--p", String(i / 3));
+      root.classList.remove("pl-run");
+      if (run && !reduced) { void root.offsetWidth; root.classList.add("pl-run"); }
+    };
+    steps.forEach((b, i) => b.addEventListener("click", () => select(i)));
+    root.querySelector("[data-pl-try]")!.addEventListener("click", () => document.dispatchEvent(new CustomEvent("em:try")));
+    select(0, false);
+    // One intro run when the pipeline first scrolls into view; later runs only follow a visitor's choice.
+    if (!reduced) {
+      new IntersectionObserver((es, o) => { if (es.some((e) => e.isIntersecting)) { root.classList.add("pl-run"); o.disconnect(); } }, { threshold: 0.6 }).observe(root);
+    }
+  }
+  document.addEventListener("astro:page-load", init);
+  if (document.readyState !== "loading") init();
+</script>

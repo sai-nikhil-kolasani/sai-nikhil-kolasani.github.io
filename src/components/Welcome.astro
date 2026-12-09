@@ -3,12 +3,13 @@ import { withBase } from "../lib";
 import { CHAPTERS, WELCOME_TEXT, WELCOME_AUDIO } from "../chapters";
 import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
 const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
+const { variant = "dark" } = Astro.props;
 ---
 
-<section class="hero" aria-labelledby="hero-h">
+<section class:list={["hero", variant === "lab" && "hero--lab"]} aria-labelledby="hero-h">
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
-    <p class="hero-no" aria-hidden="true">01 · Introduction</p>
+    <p class="hero-no" aria-hidden="true">{variant === "lab" ? "Engineering lab · 01" : "01 · Introduction"}</p>
     <h1 id="hero-h" class="hero-title" aria-label={`Meet ${DISPLAY_NAME}`}>
       <span class="mask hero-l1" aria-hidden="true"><span class="hero-meet">Meet Sai</span></span>
       <span class="mask hero-l2" aria-hidden="true"><span class="hero-meet hero-meet-1">Nikhil</span></span>
@@ -122,6 +123,25 @@ const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
   .hero-no, .hero-role, .hero-actions { animation: fade-up .8s cubic-bezier(.2,.7,.2,1) both; }
   .hero-no { animation-delay: 0s; } .hero-role { animation-delay: .6s; } .hero-actions { animation-delay: .78s; }
   @media (prefers-reduced-motion: reduce) { .hero-portrait img, .hero-meet, .hero-name, .hero-no, .hero-role, .hero-actions { animation: none; } }
+  .hero--lab { color: #0C1018; }
+  .hero--lab .hero-no { color: #5a4fc4; }
+  .hero--lab .hero-title { color: #0C1018; }
+  .hero--lab .hero-meet { background: linear-gradient(95deg, #0C1018 35%, #5a4fc4 95%); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: clamp(2.3rem, 10.6vw, 5.4rem); }
+  .hero--lab .hero-role { color: #0b6b55; font-size: 1.2rem; }
+  .hero--lab .hero-portrait img { border-color: #0C1018; box-shadow: 0 0 0 5px rgba(90,79,196,.2), 6px 6px 0 #0C1018; }
+  .hero--lab .btn { background: #0C1018; border-color: #0C1018; color: #F5F1E8; }
+  .hero--lab .btn:hover { background: #5a4fc4; border-color: #5a4fc4; }
+  .hero--lab .hero-work { min-height: 52px; padding-inline: 1.5rem; font-size: 1.05rem; font-weight: 800; background: #0C1018; color: #F5F1E8; border-color: #0C1018; }
+  .hero--lab .hero-work:hover { background: #5a4fc4; color: #fff; border-color: #5a4fc4; }
+  .hero--lab .hero-play { background: transparent; color: #0C1018; border-color: #0C1018; }
+  .hero--lab .hero-play:hover { background: #0C1018; color: #F5F1E8; }
+  .hero--lab .btn-light { background: transparent; border-color: #0C1018; color: #0C1018; }
+  .hero--lab .hero-ach { color: #5a4fc4; font-weight: 600; }
+  .hero--lab :focus-visible { outline-color: #5a4fc4; }
+  .hero--lab .hero-btns { gap: .6rem .75rem; }
+  .hero--lab .hero-work { order: -1; }
+  @media (min-width: 900px) { .hero--lab .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); } .hero--lab .hero-stage { align-self: start; margin-top: .6rem; } }
+  @media (prefers-reduced-motion: reduce) { .hero-meet { transform: none; } }
 </style>
 
 <script>
