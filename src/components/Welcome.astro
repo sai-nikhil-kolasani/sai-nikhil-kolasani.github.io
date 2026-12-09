@@ -33,8 +33,6 @@ const { variant = "dark" } = Astro.props;
         <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide Me</button>
         <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
       </div>
-      <slot name="flow" />
-
       <div class="welcome" data-welcome hidden>
         <div class="welcome-row">
           <img class="welcome-photo" src={withBase(PORTRAIT)} alt="" width="72" height="72" />
@@ -67,6 +65,7 @@ const { variant = "dark" } = Astro.props;
         </div>
       </section>
     </div>
+    <div class="hero-flow"><slot name="flow" /></div>
     <div class="hero-stage"><slot /></div>
   </div>
   <script type="application/json" id="welcome-data" set:html={JSON.stringify({ text: WELCOME_TEXT, audio: WELCOME_AUDIO, chapters: CHAPTERS.map((c) => ({ label: c.label, href: c.href, guide: c.guide, audio: c.audio })) })} />
@@ -76,7 +75,7 @@ const { variant = "dark" } = Astro.props;
   .hero { position: relative; overflow: visible; background: transparent; color: #F5F1E8; z-index: 3; }
   .hero-bg { display: none; }
   .hero-grid { position: relative; display: grid; gap: 1rem; padding-top: 2.2rem; padding-bottom: 2.5rem; }
-  .hero-stage { min-width: 0; }
+  .hero-stage, .hero-flow { min-width: 0; }
   @media (min-width: 900px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: 2.5rem; padding-top: 3.2rem; padding-bottom: 3rem; align-content: start; align-items: start; }
     .hero-grid > :not(.hero-stage) { grid-column: 1; }
@@ -163,12 +162,15 @@ const { variant = "dark" } = Astro.props;
   .hero--lab .hero-btns .hero-work { padding-inline: 1.05rem; font-size: .95rem; }
   .hero--lab .hero-ach { grid-column: 1 / -1; justify-self: start; }
   @media (min-width: 900px) {
-    .hero--lab .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); row-gap: 0; align-content: start; grid-template-rows: auto 1fr; }
+    .hero--lab .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 2.75rem; row-gap: 0; align-content: start; grid-template-rows: auto auto auto; }
     .hero--lab .hero-name { --fs: clamp(3rem, 6.2vw, 5.6rem); }
     .hero--lab .hero-btns .btn, .hero--lab .hero-btns .btn-light { padding: 0 1.2rem; font-size: 1rem; }
     .hero--lab .hero-btns { gap: .65rem; }
-    .hero--lab .hero-stage { align-self: start; margin-top: 0; grid-row: 1 / span 3; }
-    .hero--lab .hero-grid > .hero-intro, .hero--lab .hero-grid > .hero-copy { grid-column: 1; }
+    .hero--lab .hero-grid > .hero-intro, .hero--lab .hero-grid > .hero-copy { grid-column: 1 / -1; }
+    .hero--lab .hero-copy { max-width: none; }
+    .hero--lab .hero-flow { grid-column: 1; grid-row: 3; margin-top: 2rem; }
+    .hero--lab .hero-stage { grid-column: 2; grid-row: 3; align-self: start; margin-top: 2rem; }
+    .hero--lab .hf { max-width: none; margin-top: 0; }
   }
   @media (prefers-reduced-motion: reduce) { .hero-meet { transform: none; } }
 </style>

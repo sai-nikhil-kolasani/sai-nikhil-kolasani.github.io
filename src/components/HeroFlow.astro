@@ -213,7 +213,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
       running = true; done.hidden = true; clearLand();
       run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
       sfx.play("start");
-      { const r = root.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) root.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); }
+      { const t = innerWidth >= 900 ? pl : root, r = t.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); }
       const beats: [string, string, number][] = [
         ["research", "Research: review the brief and highlight the key requirement.", 2800],
         ["planning", "Planning: arrange the tasks and draw the dependencies.", 3000],
@@ -243,8 +243,8 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
       run.removeAttribute("aria-busy"); run.textContent = "Replay";
       status.textContent = "Workflow complete. The commit was built, tested, deployed and observed in this demo.";
       done.hidden = false; sfx.play("done");
-      const r = root.getBoundingClientRect();
-      if (r.top < 0 || r.bottom > innerHeight) root.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
+      const t = innerWidth >= 900 ? pl : root, r = t.getBoundingClientRect();
+      if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
     }
 
     run.addEventListener("click", start);
