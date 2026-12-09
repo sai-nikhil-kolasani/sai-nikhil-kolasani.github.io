@@ -513,7 +513,7 @@ const L3 = splitLine("Kolasani");
   // The loop only runs while dots are moving. Reduced motion, no canvas, or a slow device keeps the glass headline.
   const nameEl = document.querySelector<HTMLElement>(".hero--lab .hero-name");
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let lastNameCue = -1e9;
+  let lastNameCue = -1e9, tapX = 0, tapY = 0;
   // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
   const q = new URLSearchParams(location.search);
   const diag = q.get("audio") === "diagnostic";
@@ -522,7 +522,7 @@ const L3 = splitLine("Kolasani");
     diagBox = document.createElement("pre");
     diagBox.setAttribute("aria-live", "polite");
     diagBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;margin:0;padding:8px 10px;max-width:calc(100vw - 16px);font:12px/1.45 ui-monospace,monospace;color:#fff;background:rgba(12,16,24,.92);border-radius:8px;pointer-events:none;white-space:pre-wrap";
-    diagBox.textContent = "AUDIO DIAGNOSTIC (temporary)\nclick the name: it plays the workflow Run cue\nname click received: no\naudio resumed: no\ncue started: no";
+    diagBox.textContent = "AUDIO DIAGNOSTIC (temporary)\nclick the name: it plays the workflow Run cue\nname click received: no\naudio resumed: no\ncue started: no\n(clicks anywhere are also listed below)";
     document.body.append(diagBox);
   }
   const report = (via: string, before: number, t0: number) => {
@@ -532,7 +532,7 @@ const L3 = splitLine("Kolasani");
       const i = sfx.info(), now = Math.round(performance.now() - t0);
       if (resumedAt < 0 && i.state === "running") resumedAt = now;
       if (startedAt < 0 && i.started > before) startedAt = now;
-      diagBox!.textContent = `AUDIO DIAGNOSTIC (temporary)\nname click received: yes (${via}, ${nameEl?.classList.contains("nm-particles") ? "particle canvas" : "glass letters"})\naudio resumed: ${resumedAt >= 0 ? "yes, " + resumedAt + " ms after click" : "not yet"} (context ${i.state})\ncue started: ${startedAt >= 0 ? "yes, " + startedAt + " ms after click" : "not yet"} (queued ${i.queued})`;
+      diagBox!.textContent = `AUDIO DIAGNOSTIC (temporary)\nname click received: yes (${via}, ${nameEl?.classList.contains("nm-particles") ? "particle canvas" : "glass letters"})\naudio resumed: ${resumedAt >= 0 ? "yes, " + resumedAt + " ms after click" : "not yet"} (context ${i.state})\ncue started: ${startedAt >= 0 ? "yes, " + startedAt + " ms after click" : "not yet"} (queued ${i.queued})${lastDoc ? "\n" + lastDoc : ""}`;
     };
     show();
     for (let ms = 50; ms <= 2000; ms += 50) setTimeout(show, ms);
@@ -541,8 +541,29 @@ const L3 = splitLine("Kolasani");
   const nameCue = (via = "gesture") => { const t = performance.now(); if (t - lastNameCue < 450) return; lastNameCue = t; const before = sfx.info().started; sfx.play(diag ? "start" : "shimmer", 0.9); report(via, before, t); };
   // Bound at script start on the wrapper that exists from first paint, so the first click or tap
   // plays its cue whether the letters are still glass or already particles.
-  // Same event as the Run the workflow button: a click (a tap also ends in one). The page-level unlock runs first in the capture phase.
-  nameEl?.addEventListener("click", () => nameCue("click"));
+  // One shared path for mouse and touch. It listens on the document in the capture phase and hit-tests the pointer position
+  // against the name's own line boxes, so neither the particle canvas, an overlay nor a pointer-events rule can hide a click.
+  // The page-level unlock in sfx.ts runs first on the same event. pointerup and click both report a gesture; one cue per gesture.
+  const onName = (x: number, y: number) => {
+    for (const line of document.querySelectorAll<HTMLElement>(".hero--lab .hero-l2, .hero--lab .hero-l3")) {
+      const words = line.querySelectorAll<HTMLElement>(".nw");
+      if (!words.length) continue;
+      const m = line.getBoundingClientRect(), f = words[0].getBoundingClientRect(), l = words[words.length - 1].getBoundingClientRect();
+      if (x >= f.left - 8 && x <= l.right + 8 && y >= m.top - 8 && y <= m.bottom + 8) return true;
+    }
+    return false;
+  };
+  let lastDoc = "";
+  const gesture = (e: MouseEvent | PointerEvent) => {
+    const inside = onName(e.clientX, e.clientY);
+    const tg = e.target instanceof Element ? e.target.closest("a,button") : null;
+    if (diagBox && e.type === "click") lastDoc = `document click seen at ${Math.round(e.clientX)},${Math.round(e.clientY)}: ${inside ? "on the name" : "not on the name"}`;
+    if (inside && !tg) nameCue(e.type);
+    else if (diagBox) diagBox.textContent = diagBox.textContent!.replace(/\n(document click.*)?$/, "") + (lastDoc ? "\n" + lastDoc : "");
+  };
+  addEventListener("click", gesture, { capture: true, passive: true });
+  addEventListener("pointerup", (e) => { if (e.pointerType === "mouse" || Math.hypot(e.clientX - tapX, e.clientY - tapY) <= 10) gesture(e); }, { capture: true, passive: true });
+  addEventListener("pointerdown", (e) => { tapX = e.clientX; tapY = e.clientY; }, { capture: true, passive: true });
   if (nameEl && !reduce) {
     const letters = [...nameEl.querySelectorAll<HTMLElement>(".hero-l2 .ch, .hero-l3 .ch")];
     const canvas = document.createElement("canvas");
