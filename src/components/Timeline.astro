@@ -1,14 +1,14 @@
 ---
 import type { Entry } from "../config";
 import { withBase } from "../lib";
-interface Props { items: Entry[]; label: string }
-const { items, label } = Astro.props;
+interface Props { items: Entry[]; label: string; firstId?: string; step?: boolean; line?: boolean }
+const { items, label, firstId, step, line = true } = Astro.props;
 ---
 
 <ol class="relative space-y-5" aria-label={label}>
-  <span class="absolute bottom-8 left-12 top-8 w-px bg-rule" aria-hidden="true"></span>
-  {items.map((e) => (
-    <li class="relative flex items-center gap-4">
+  {line && <span class="absolute bottom-8 left-12 top-8 w-px bg-rule" aria-hidden="true"></span>}
+  {items.map((e, i) => (
+    <li class="tl-item relative flex items-center gap-4" id={i === 0 ? firstId : undefined} data-us-step={step ? i : undefined}>
       <span class="relative z-10 flex h-16 w-24 shrink-0 items-center justify-center rounded-lg border border-rule bg-white p-2 shadow-sm">
         <img src={withBase(e.logo)} alt="" width="96" height="64" loading="lazy" class="h-full w-full object-contain" />
       </span>

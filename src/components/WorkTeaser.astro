@@ -1,0 +1,34 @@
+---
+import { withBase } from "../lib";
+const layers = [
+  { n: "Source platforms", d: "GitHub, GitLab, Bitbucket Cloud. Azure DevOps is planned.", c: "#5B46D9" },
+  { n: "Migration and validation tooling", d: "Plan, transfer branches and tags, check against a baseline.", c: "#0F766E" },
+  { n: "GitHub Enterprise EMU (EMU0)", d: "Destination for migrated repositories.", c: "#182235" },
+  { n: "GitHub Actions delivery", d: "CI/CD validation after the move. Jenkins and Harness integrations.", c: "#B45309" },
+];
+---
+
+<div class="stack-scene">
+  <ol class="stack" aria-label="Migration architecture, from source platforms to delivery">
+    {layers.map((l, i) => (
+      <li class="stack-layer" style={`--i:${i}; --c:${l.c}`}>
+        <strong>{l.n}</strong>
+        <span>{l.d}</span>
+      </li>
+    ))}
+  </ol>
+</div>
+
+<style is:global>
+  .stack-scene { perspective: 1100px; padding: .5rem 0 1rem; }
+  .stack { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: .75rem; }
+  .stack-layer { background: #fff; border: 1px solid #DDD5C3; border-left: 6px solid var(--c); border-radius: .6rem; padding: .75rem 1rem; display: flex; flex-direction: column; box-shadow: 0 1px 0 #DDD5C3; }
+  .stack-layer strong { color: #0C1018; }
+  .stack-layer span { color: #4A5266; font-size: .92rem; }
+  @media (min-width: 720px) {
+    .stack { transform: rotateX(14deg) rotateY(-14deg); transform-style: preserve-3d; gap: 1rem; }
+    .stack-layer { transform: translateZ(calc(var(--i) * 18px)); box-shadow: 10px 14px 24px rgba(12,16,24,.14); transition: transform .3s; }
+    .stack:hover .stack-layer { transform: translateZ(calc(var(--i) * 34px)); }
+  }
+  @media (prefers-reduced-motion: reduce) { .stack-layer { transition: none; } .stack:hover .stack-layer { transform: translateZ(calc(var(--i) * 18px)); } }
+</style>

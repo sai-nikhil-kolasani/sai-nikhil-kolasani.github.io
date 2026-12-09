@@ -15,7 +15,7 @@
   .section { @apply py-14 sm:py-20 border-t border-rule; }
   .eyebrow { @apply font-sans text-xs font-semibold uppercase tracking-[0.14em] text-accent mb-3; }
   .h-section { @apply text-3xl sm:text-4xl font-bold mb-8; }
-  .btn { @apply inline-flex items-center justify-center rounded-md border border-accent bg-accent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-[#1E40AF]; }
+  .btn { @apply inline-flex items-center justify-center rounded-md border border-accent bg-accent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-[#4535B8]; }
   .btn-ghost { @apply bg-transparent text-accent hover:bg-accent hover:text-white; }
   .chip { @apply inline-block rounded-full border border-rule bg-white px-3 py-1 text-xs font-medium text-mute; }
   .shot { @apply block w-full rounded-lg border border-rule bg-white shadow-sm; }
@@ -23,13 +23,13 @@
   .prose-case h2 { @apply text-2xl sm:text-3xl mt-12 mb-4; }
   .prose-case figure { @apply my-8; }
   .prose-case figcaption { @apply mt-2 text-sm text-mute; }
-  .prose-case code { @apply rounded bg-[#EEF1F5] px-1.5 py-0.5 text-[0.9em]; }
+  .prose-case code { @apply rounded bg-[#EBE5D6] px-1.5 py-0.5 text-[0.9em]; }
   .prose-case pre code { @apply bg-transparent p-0 text-slate-200; }
 
-  .eyebrow-light { @apply font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#93B4FF] mb-3; }
+  .eyebrow-light { @apply font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#B8AAFF] mb-3; }
   .btn-light { @apply inline-flex items-center justify-center rounded-md border border-white/40 bg-transparent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-white/10; }
   .panel { @apply rounded-lg border border-rule bg-white p-5 sm:p-6; }
-  .tone-blue { --tone: #1D4ED8; }
+  .tone-blue { --tone: #5B46D9; }
   .tone-teal { --tone: #0F766E; }
   .tone-amber { --tone: #B45309; }
   .tone-top { border-top: 4px solid var(--tone); }
@@ -51,7 +51,7 @@
   }
   .scribe-gold { color: #D9A82B; }
 
-  .viz { @apply m-0 rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-6; background-image: radial-gradient(circle at 1px 1px, #E2E8F0 1px, transparent 0); background-size: 18px 18px; }
+  .viz { @apply m-0 rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-6; background-image: radial-gradient(circle at 1px 1px, #DDD5C3 1px, transparent 0); background-size: 18px 18px; }
   .viz-box { @apply block rounded-lg border border-rule bg-white p-3.5 no-underline; border-left: 4px solid var(--tone); }
   .viz-label { @apply mb-2 text-xs font-semibold uppercase tracking-[0.1em]; color: var(--tone); }
   .viz-chips { @apply flex flex-wrap gap-1.5 p-0; list-style: none; }
@@ -64,11 +64,11 @@
   .viz-flag { @apply flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber text-[0.7rem] font-bold text-white; }
   .viz-step { animation: viz-glow 6s ease-in-out infinite; animation-delay: calc(var(--i) * 1.4s); }
   .viz-tile { transition: box-shadow .2s, transform .2s; }
-  .viz-tile:hover { box-shadow: 0 6px 18px rgba(20, 36, 59, .12); transform: translateY(-2px); }
+  .viz-tile:hover { box-shadow: 0 6px 18px rgba(12, 16, 24, .14); transform: translateY(-2px); }
   .fx-step { animation: viz-glow 7.5s ease-in-out infinite; animation-delay: calc(var(--i) * 1.2s); }
   .fx-arrow { display: inline-block; animation: viz-nudge 1.8s ease-in-out infinite; }
   @keyframes viz-flow { to { background-position: 0 16px; } }
-  @keyframes viz-glow { 0%, 22%, 100% { background-color: transparent; } 8% { background-color: #EAF0FF; } }
+  @keyframes viz-glow { 0%, 22%, 100% { background-color: transparent; } 8% { background-color: #ECE8FF; } }
   @keyframes viz-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(3px); } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }

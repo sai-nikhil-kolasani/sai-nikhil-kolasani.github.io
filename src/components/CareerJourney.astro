@@ -1,0 +1,806 @@
+---
+import { withBase } from "../lib";
+
+const L = (f: string) => `/images/organizations/${f}.webp`;
+// Facts come from the public portfolio and the résumé. Stops without source skills list none.
+const stops = [
+  { id: "anu", kind: "Education", org: "Acharya Nagarjuna University", title: "Bachelor's degree, Engineering", period: "Aug 2014 – May 2018", logo: L("acharya-nagarjuna-university"), blurb: "The journey starts with an engineering degree in India.", skills: ["Engineering degree"] },
+  { id: "valdel", kind: "Role", org: "Valdel Engineers & Constructors", title: "DevOps / System Administrator", period: "Jun 2018 – Sep 2020", logo: L("valdel"), blurb: "First DevOps role: CI/CD, infrastructure as code and monitoring in Bengaluru.", skills: ["Jenkins", "Ansible", "Monitoring & alerting"] },
+  { id: "synchrony", kind: "Role", org: "Synchrony", title: "DevOps Engineer", period: "Sep 2020 – Nov 2021", logo: L("synchrony"), blurb: "Production reliability work in the Greater Bengaluru Area.", skills: ["Centralized logging", "Real-time monitoring", "Security patching"] },
+  { id: "wsu-masters", kind: "Education", org: "Wichita State University", title: "Master's degree, Management", period: "Jan 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "Landing in Wichita for a master's degree. The U.S. chapter begins.", skills: ["Management master's degree"] },
+  { id: "wsu-gra", kind: "Role", org: "Wichita State University", title: "Graduate Research Assistant", period: "Aug 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "A research role at the same university, alongside the degree.", skills: ["Graduate Research Assistant"] },
+  { id: "scholar", kind: "Role", org: "Scholar IT Solutions Inc.", title: "DevOps Engineer", period: "Feb 2024 – Feb 2025", logo: L("scholar-it-solutions"), blurb: "Automation and data integration for supply-chain and ERP workflows.", skills: ["Python", "REST API integration", "AWS CloudWatch"] },
+  { id: "disney", kind: "Role", org: "Disney Cruise Line", title: "System Engineer", period: "Feb 2025 – Mar 2026", logo: L("disney-cruise-line"), blurb: "Contributed to the Rancher-to-RKE2 migration, worked on on-prem delivery with Helm, Jenkins and Harness, and built separate Elasticsearch and Couchbase Capella environments.", skills: ["Kubernetes / RKE2", "Helm", "Jenkins & Harness"] },
+  { id: "cei", kind: "Role", org: "Computer Enterprises, Inc.", title: "AI DevOps Developer", period: "Mar 2026 – Present", logo: L("cei"), blurb: "AI-assisted pipeline diagnostics, reusable GitHub Actions workflows and GitHub migrations.", skills: ["GitHub Enterprise migration", "GitHub Actions", "Post-migration validation"], link: true },
+];
+const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id === "cei" ? "CEI" : s.id === "wsu-masters" ? "WSU · Master's" : s.id === "wsu-gra" ? "WSU · Research" : s.org.split(" ")[0].replace(",", ""));
+---
+
+<section id="experience" class="jr" aria-labelledby="exp-h" data-journey data-land={withBase("/data/land-110m.json")} data-india={withBase("/data/india-50m.json")}>
+  <div class="jr-head">
+    <h2 id="exp-h" class="mb-2 text-2xl font-bold">Experience and education</h2>
+    <p class="max-w-2xl text-mute">Follow my career from Andhra Pradesh to the United States. Scroll to explore or select Play Journey.</p>
+  </div>
+
+  <div class="jr-track" data-track>
+    <div class="jr-sticky" data-sticky>
+      <div class="jr-bar" data-bar hidden>
+        <div class="jr-rail" aria-hidden="true"><span></span></div>
+        <nav class="jr-nav" aria-label="Career chapters">
+          {stops.map((s, i) => (
+            <button type="button" class="jr-chip" data-jump={i} aria-label={`${s.org}: ${s.title}`}>
+              <img src={withBase(s.logo)} alt="" width="28" height="28" loading="lazy" />
+              <span>{short(s)}</span>
+            </button>
+          ))}
+        </nav>
+        <button type="button" class="jr-play" data-play-journey aria-pressed="false">Play Journey</button>
+        <button type="button" class="jr-music" data-music aria-pressed="false" aria-label="Journey soundtrack, off">Music off</button>
+      </div>
+
+      <div class="jr-body">
+        <div class="jr-stage" data-stage>
+          <canvas data-canvas role="img" aria-label="Illustrated career journey: a character studies in India, rides a motorcycle to Synchrony, flies to the United States, studies and works in Wichita, then travels by bus, sedan and SUV through Scholar IT Solutions, Disney Cruise Line and CEI. The route is illustrative."></canvas>
+          <div class="jr-hot" data-hot></div>
+          <p class="jr-tip" data-tip role="status" hidden></p>
+          <div class="jr-sk" data-sk aria-hidden="true"><svg data-sk-svg></svg></div>
+          <p class="jr-note">Illustrative journey</p>
+          <p class="jr-hint" data-hint>Scroll to travel</p>
+        </div>
+
+        <p class="jr-cap" data-cap aria-live="polite"></p>
+
+        <ol class="jr-list" aria-label="Career timeline: education and roles in chronological order" data-list>
+          {stops.map((s, i) => (
+            <>
+              {i === 3 && (
+                <li class="jr-legcard" data-legcard>
+                  <p class="jr-kind">Career journey</p>
+                  <p class="jr-org">India → United States</p>
+                  <p class="jr-title">Guntur, Andhra Pradesh → Wichita</p>
+                  <p class="jr-blurb">An illustrative route across the ocean. Next stop: Wichita State University, where the U.S. chapter begins.</p>
+                </li>
+              )}
+              {i === 3 && (
+                <li class="jr-static-only jr-leg">
+                  <span class="jr-leg-dot" aria-hidden="true"></span>
+                  <div>
+                    <p class="font-bold text-ink">India → United States · Career journey</p>
+                    <p class="text-sm text-mute">Illustrative route from Guntur, Andhra Pradesh to Wichita. No airport or flight details.</p>
+                    <img src={withBase("/globe/journey.svg")} alt="Raised map of India with Guntur, Andhra Pradesh marked as the departure point and a dashed illustrative route to Wichita, United States." width="800" height="500" loading="lazy" class="mt-3 w-full max-w-md rounded-xl bg-[#0C1018]" />
+                  </div>
+                </li>
+              )}
+              <li class="jr-item" id={s.id === "wsu-masters" ? "education" : undefined} data-stop={i}>
+                <span class="jr-logo"><img src={withBase(s.logo)} alt="" width="96" height="64" loading="lazy" /></span>
+                <div class="jr-copy">
+                  <p class="jr-kind">{s.kind}</p>
+                  <p class="jr-org">{s.org}</p>
+                  <p class="jr-title">{s.title}</p>
+                  <p class="jr-period">{s.period}</p>
+                  <p class="jr-blurb">{s.blurb}</p>
+                  {s.skills.length > 0 && (
+                    <ul class="jr-skills" aria-label="Skills and milestones">
+                      {s.skills.map((k, n) => <li style={`--n:${n}`}>{k}</li>)}
+                    </ul>
+                  )}
+                  {"link" in s && (
+                    <p class="jr-link">
+                      <a href={withBase("/projects/#showcase")}>See the Engineering Showcase →</a>
+                      <span class="jr-planned">Azure DevOps scenario · Planned</span>
+                    </p>
+                  )}
+                </div>
+              </li>
+            </>
+          ))}
+        </ol>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style is:global>
+  .jr { margin-top: 3.5rem; }
+  .jr-track { position: relative; }
+  /* Static timeline: reduced motion, no JS, no canvas. One line runs through every entry. */
+  .jr-stage, .jr-bar { display: none; }
+  .jr-list { position: relative; margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
+  .jr-list::before { content: ""; position: absolute; left: 3rem; top: 1rem; bottom: 1rem; width: 2px; margin-left: -1px; background: #9B8CF5; border-radius: 2px; }
+  .jr-item, .jr-leg { position: relative; display: flex; gap: 1rem; align-items: flex-start; border-radius: .9rem; }
+  .jr-logo { position: relative; z-index: 1; display: flex; flex: none; width: 6rem; height: 4rem; align-items: center; justify-content: center; padding: .5rem; border-radius: .6rem; border: 1px solid #e6e1d6; background: #fff; box-shadow: 0 1px 2px rgba(12,16,24,.08); }
+  .jr-logo img { width: 100%; height: 100%; object-fit: contain; }
+  .jr-leg-dot { position: relative; z-index: 1; flex: none; width: 6rem; display: flex; justify-content: center; }
+  .jr-leg-dot::before { content: ""; width: 14px; height: 14px; margin-top: .25rem; border-radius: 50%; background: #76E2C2; box-shadow: 0 0 0 4px #F5F1E8, 0 0 0 6px #9B8CF5; }
+  .jr-kind { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #5d4fc9; }
+  .jr-org { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: #0C1018; }
+  .jr-title { margin: 0; font-weight: 600; color: #5d4fc9; }
+  .jr-period { margin: 0; font-size: .875rem; color: #5b6070; }
+  .jr-blurb { margin: .4rem 0 0; font-size: .92rem; line-height: 1.5; color: #5b6070; max-width: 38rem; }
+  .jr-skills { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 0; padding: 0; list-style: none; }
+  .jr-skills li { padding: .18rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #E5F8F1; color: #0f5b49; border: 1px solid #b5ead8; }
+  .jr-link { margin: .8rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
+  .jr-link a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; color: #5d4fc9; text-decoration: underline; text-underline-offset: 3px; }
+  .jr-planned { padding: .18rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: #ECE8FF; color: #4a3db0; border: 1px solid #cfc6ff; }
+
+  /* Live scroll-driven mode */
+  .jr-live .jr-track { height: calc((100svh - var(--hdr, 4.5rem)) + var(--scroll-units, 9) * 78svh); }
+  .jr-live .jr-sticky { position: sticky; top: var(--hdr, 4.5rem); height: calc(100svh - var(--hdr, 4.5rem)); display: flex; flex-direction: column; gap: .6rem; padding: .6rem clamp(.75rem, 2.5vw, 2rem); width: 100vw; margin-left: calc(50% - 50vw); max-width: 100vw; box-sizing: border-box; background: #F5F1E8; }
+  .jr-live .jr-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: .6rem; position: relative; flex: none; }
+  .jr-live .jr-bar[hidden] { display: none; }
+  .jr-live .jr-rail { position: absolute; left: 0; right: 0; bottom: -.1rem; height: 3px; background: #d9d3c4; border-radius: 3px; overflow: hidden; }
+  .jr-live .jr-rail span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #9B8CF5, #76E2C2); }
+  .jr-live .jr-nav { display: flex; gap: .4rem; flex: 1; overflow-x: auto; padding: .1rem .1rem .45rem; scrollbar-width: none; }
+  .jr-live .jr-nav::-webkit-scrollbar { display: none; }
+  .jr-chip { display: inline-flex; flex: none; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .75rem 0 .35rem; border-radius: 999px; border: 1px solid #d9d3c4; background: #fff; font: inherit; font-size: .8rem; font-weight: 600; color: #182235; cursor: pointer; transition: background-color .3s, border-color .3s, color .3s; }
+  .jr-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #fff; }
+  .jr-chip:hover { border-color: #9B8CF5; }
+  .jr-chip[aria-current="step"] { background: #182235; border-color: #182235; color: #F5F1E8; }
+  .jr-chip:focus-visible, .jr-play:focus-visible, .jr-link a:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
+  .jr-play { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: #5d4fc9; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
+  .jr-play[aria-pressed="true"] { background: #182235; }
+  .jr-music { flex: none; min-height: 44px; padding: 0 .95rem; border-radius: 999px; border: 2px solid #5d4fc9; background: transparent; color: #3f348f; font: inherit; font-weight: 700; cursor: pointer; }
+  .jr-music[aria-pressed="true"] { background: #76E2C2; border-color: #1c8b70; color: #0C1018; }
+  .jr-music:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
+  .jr-live .jr-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: .5rem; }
+  .jr-live .jr-stage { display: block; position: relative; min-height: 0; overflow: hidden; border-radius: 1rem; background: #0C1018; box-shadow: 0 18px 40px -22px rgba(12,16,24,.6); }
+  .jr-live .jr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .jr-note, .jr-hint { position: absolute; z-index: 2; margin: 0; font-size: .75rem; color: #C9CCD6; }
+  .jr-note { bottom: .6rem; left: .8rem; }
+  .jr-hint { bottom: .6rem; right: .8rem; padding: .2rem .6rem; border-radius: 999px; background: rgba(12,16,24,.7); transition: opacity .6s; }
+  .jr-live .jr-list { position: absolute; z-index: 5; top: .8rem; left: .8rem; width: min(19rem, 44%); margin: 0; display: block; pointer-events: none; }
+  .jr-live .jr-list a { pointer-events: auto; }
+  .jr-cap { display: none; margin: 0; }
+  .jr-sk { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+  .jr-sk svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .jr-sk path { fill: none; stroke: #76E2C2; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: jr-draw .6s ease-out forwards; filter: drop-shadow(0 0 3px rgba(118,226,194,.8)); }
+  .jr-sk circle { fill: #76E2C2; }
+  .jr-sk-l { position: absolute; right: .8rem; padding: .3rem .75rem; border-radius: 999px; background: rgba(12,16,24,.94); border: 1px solid #76E2C2; color: #F5F1E8; font-size: .9rem; font-weight: 700; white-space: nowrap; animation: jr-lbl .5s .35s both; box-shadow: 0 0 14px rgba(118,226,194,.35); }
+  @keyframes jr-draw { to { stroke-dashoffset: 0; } }
+  @keyframes jr-lbl { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
+  .jr-live .jr-list::before, .jr-live .jr-static-only { display: none; }
+  .jr-live .jr-item { display: none; padding: .7rem .9rem; background: rgba(12,16,24,.84); border: 1px solid rgba(118,226,194,.35); border-radius: .9rem; backdrop-filter: blur(6px); color: #F5F1E8; }
+  .jr-live .jr-item .jr-org { color: #F5F1E8; } .jr-live .jr-item .jr-title { color: #B8AAFF; } .jr-live .jr-item .jr-kind { color: #76E2C2; } .jr-live .jr-item .jr-period { color: #C9CCD6; }
+  .jr-live .jr-item .jr-link a { color: #76E2C2; } .jr-live .jr-item .jr-planned { background: #2a2457; color: #d9d2ff; border-color: #5d4fc9; }
+  .jr-live .jr-item .jr-logo, .jr-live .jr-item .jr-blurb, .jr-live .jr-item .jr-skills { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+  .jr-live .jr-item.is-active { display: flex; animation: jr-in .45s both; }
+  .jr-live .jr-item.is-arrive { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  .jr-live .jr-skills li { opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; transition-delay: calc(var(--n) * 70ms); }
+  .jr-live .jr-item.is-on .jr-skills li { opacity: 1; transform: none; }
+  .jr-legcard { display: none; }
+  .jr-live .jr-legcard.is-active { display: block; padding: .7rem .9rem; background: #0C1018; border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.6); animation: jr-in .45s both; }
+  .jr-live .jr-legcard .jr-kind { color: #76E2C2; }
+  .jr-live .jr-legcard .jr-org { color: #F5F1E8; font-size: 1.3rem; }
+  .jr-live .jr-legcard .jr-title { color: #B8AAFF; }
+  .jr-live .jr-legcard .jr-blurb { color: #C9CCD6; }
+  .jr-hot { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
+  .jr-hotbtn { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; }
+  .jr-hotbtn::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; animation: jr-ping 1.8s infinite; }
+  .jr-hotbtn:focus-visible { outline: 3px solid #B8AAFF; }
+  .jr-tip { position: absolute; z-index: 4; left: .7rem; right: .7rem; bottom: 2.3rem; margin: 0; padding: .5rem .8rem; border-radius: .7rem; background: rgba(12,16,24,.94); color: #F5F1E8; font-size: .85rem; line-height: 1.35; border: 1px solid #76E2C2; }
+  .jr-tip[hidden] { display: none; }
+  .jr-skills li.is-hot { background: #0f5b49; color: #fff; border-color: #0f5b49; }
+  @keyframes jr-ping { 0% { box-shadow: 0 0 0 0 rgba(118,226,194,.7); } 100% { box-shadow: 0 0 0 12px rgba(118,226,194,0); } }
+  @keyframes jr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
+
+  @media (min-width: 861px) {
+    .jr-live .jr-item { padding: .9rem 1.1rem; }
+    .jr-live .jr-org { font-size: 1.2rem; }
+    .jr-live .jr-title { font-size: 1rem; }
+    .jr-live .jr-legcard .jr-blurb { display: none; }
+  }
+  @media (max-width: 860px) {
+    .jr-live .jr-body { grid-template-rows: minmax(0, 1fr) auto; }
+    .jr-live .jr-list { top: .5rem; left: .5rem; width: min(15rem, 66%); }
+    .jr-live .jr-item, .jr-live .jr-legcard.is-active { padding: .45rem .6rem; }
+    .jr-live .jr-org { font-size: .9rem; }
+    .jr-live .jr-title { font-size: .8rem; }
+    .jr-live .jr-period { font-size: .75rem; }
+    .jr-live .jr-link { margin: .2rem 0 0; }
+    .jr-live .jr-link a { min-height: 32px; font-size: .8rem; }
+    .jr-live .jr-planned { font-size: .65rem; }
+    .jr-live .jr-cap { display: block; min-height: 6.4rem; padding: .5rem .8rem; border-radius: .9rem; background: #0C1018; border: 1px solid #76E2C2; color: #F5F1E8; font-size: .85rem; line-height: 1.35; }
+    .jr-live .jr-cap b { display: block; color: #76E2C2; font-size: 1rem; }
+    .jr-cap-set { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .4rem; }
+    .jr-cap-set i { font-style: normal; font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; border: 1px solid #36466a; color: #C9CCD6; }
+    .jr-cap-set i.on { background: #76E2C2; border-color: #76E2C2; color: #0C1018; }
+    .jr-sk-l { right: auto; left: 50%; bottom: .6rem; top: auto !important; transform: translateX(-50%); font-size: .85rem; animation: jr-lblm .4s .3s both; }
+    .jr-sk-l:not(.is-last) { display: none; }
+    .jr-note { display: none; }
+    .jr-live .jr-tip { display: none; }
+    @keyframes jr-lblm { from { opacity: 0; } to { opacity: 1; } }
+    .jr-chip span { max-width: 6.5rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .jr-play, .jr-music { padding: 0 .7rem; font-size: .82rem; }
+  }
+  @media (max-width: 520px) {
+    .jr-list::before { left: 2.25rem; }
+    .jr-logo, .jr-leg-dot { width: 4.5rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { .jr-live .jr-item.is-active { animation: none; } .jr-live .jr-skills li { transition: none; } }
+</style>
+
+<script>
+  import { drawPlane } from "../scripts/overlay";
+  import { createMusic } from "../scripts/journey-music";
+
+  type Ring = number[][];
+  type Poly = { r: Ring; x0: number; x1: number };
+  const clamp = (v: number, a = 0, b = 1) => Math.max(a, Math.min(b, v));
+  const sm = (v: number) => { v = clamp(v); return v * v * (3 - 2 * v); };
+  const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
+  const mix = (a: number, b: number, k: number) => a + (b - a) * k;
+  const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  // Scene pan of each of the 8 stops (the WSU degree and research share one scene, 3.25 is the lab) and the scroll weight of each leg.
+  const SPN = [0, 1, 2, 3, 3.25, 4, 5, 6];
+  const SEG = [
+    { w: 1, k: "walk" }, { w: 1.1, k: "moto" }, { w: 4.4, k: "fly" }, { w: 1.3, k: "stay" },
+    { w: 1.1, k: "bus" }, { w: 1.1, k: "sedan" }, { w: 1.8, k: "suv" },
+  ];
+  const SETL = 0.16;
+  const CUM: number[] = []; let TOTAL = 0;
+  for (const s of SEG) { CUM.push(TOTAL); TOTAL += s.w; }
+  // Objects a visitor can focus or tap. Skills come from the role entries; degrees and the research role carry their dates.
+  const HOT: Record<string, { tip: string; skills: string[] }> = {
+    "0:uni": { tip: "Acharya Nagarjuna University: Bachelor's degree in Engineering, 2014 to 2018.", skills: [] },
+    "1:term": { tip: "Terminal: Jenkins pipelines and Ansible automation.", skills: ["Jenkins", "Ansible"] },
+    "1:rack": { tip: "Server rack: monitoring and alerting on the running services.", skills: ["Monitoring & alerting"] },
+    "2:logs": { tip: "Log stream: centralized logging.", skills: ["Centralized logging"] },
+    "2:dash": { tip: "Monitoring dashboard: real-time monitoring.", skills: ["Real-time monitoring"] },
+    "2:patch": { tip: "Patching task: security patching.", skills: ["Security patching"] },
+    "3:board": { tip: "Classroom: Master's degree in Management, Jan 2022 to Dec 2023.", skills: [] },
+    "4:lab": { tip: "Lab workstation: Graduate Research Assistant, Aug 2022 to Dec 2023.", skills: [] },
+    "5:ws": { tip: "Workstation: Python scripts for the integrations.", skills: ["Python"] },
+    "5:erp": { tip: "Data flow: REST API integration between the systems.", skills: ["REST API integration"] },
+    "5:chart": { tip: "Metrics dashboard: AWS CloudWatch data.", skills: ["AWS CloudWatch"] },
+    "6:ci": { tip: "Pipeline: Jenkins and Harness build and promote the release.", skills: ["Jenkins & Harness"] },
+    "6:helm": { tip: "Deployment step: Helm packages the release for on-prem delivery.", skills: ["Helm"] },
+    "6:k8s": { tip: "Cluster: the Kubernetes / RKE2 environment the release runs in.", skills: ["Kubernetes / RKE2"] },
+    "6:rke": { tip: "Rancher to RKE2: the migration I contributed to.", skills: [] },
+    "7:migrate": { tip: "Migration: GitHub Enterprise migrations move repositories and their history.", skills: ["GitHub Enterprise migration"] },
+    "7:validate": { tip: "Validation: the destination is checked after the move.", skills: ["Post-migration validation"] },
+    "7:cicd": { tip: "CI/CD: reusable GitHub Actions workflows.", skills: ["GitHub Actions"] },
+  };
+  const HOT_KEYS = Object.keys(HOT);
+  // Objects without role skills reveal the milestone they stand for.
+  const MILESTONE: Record<string, string> = { "0:uni": "Engineering degree", "3:board": "Management master's degree", "4:lab": "Graduate Research Assistant milestone" };
+  const REVEALS: Record<number, { key: string; text: string }[]> = {};
+  for (const k of HOT_KEYS) {
+    const stop = Number(k.split(":")[0]);
+    const texts = HOT[k].skills.length ? HOT[k].skills : MILESTONE[k] ? [MILESTONE[k]] : [];
+    if (texts.length) (REVEALS[stop] ||= []).push(...texts.map((text) => ({ key: k, text })));
+  }
+  const REVEAL_AT: Record<string, number> = {};
+  for (const list of Object.values(REVEALS)) list.forEach((r, i) => { if (REVEAL_AT[r.key] === undefined) REVEAL_AT[r.key] = 500 + i * 1000; });
+  const HP: Record<string, [number, number]> = {};
+  const SKY: [number, string, string][] = [
+    [0, "#2b3a67", "#f0b07f"], [1, "#182235", "#3a4a78"], [2, "#0f1a2e", "#1d3f4f"], [2.5, "#1a2848", "#e39a78"],
+    [3, "#2a2f5e", "#c3a2e8"], [4, "#17263f", "#3b6a86"], [5, "#0e1830", "#1f5578"], [6, "#0C1018", "#2c2562"],
+  ];
+  const hex = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lerpHex = (a: string, b: string, k: number) => { const x = hex(a), y = hex(b); return `rgb(${x.map((v, i) => Math.round(mix(v, y[i], k))).join(",")})`; };
+  const sky = (pan: number) => {
+    let i = 0; while (i < SKY.length - 2 && pan > SKY[i + 1][0]) i++;
+    const a = SKY[i], b = SKY[i + 1], k = clamp((pan - a[0]) / (b[0] - a[0]));
+    return [lerpHex(a[1], b[1], k), lerpHex(a[2], b[2], k)];
+  };
+
+  // Flight map: longitude / latitude. Guntur departs, Wichita arrives. The route is illustrative.
+  const GUNTUR = { lon: 80.44, lat: 16.31 }, PAD = { lon: 78.4, lat: 17.7 }, WICHITA = { lon: -97.34, lat: 37.69 }, CTRL = { lon: -8, lat: 46 };
+  const bez = (s: number) => { const u = 1 - s; return { lon: u * u * PAD.lon + 2 * u * s * CTRL.lon + s * s * WICHITA.lon, lat: u * u * PAD.lat + 2 * u * s * CTRL.lat + s * s * WICHITA.lat }; };
+  const TILT = 0.6;
+
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-journey]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const track = $("[data-track]"), stage = $("[data-stage]"), canvas = $<HTMLCanvasElement>("[data-canvas]"), bar = $("[data-bar]");
+    const items = [...root.querySelectorAll<HTMLElement>("[data-stop]")], chips = [...root.querySelectorAll<HTMLButtonElement>("[data-jump]")];
+    const playBtn = $<HTMLButtonElement>("[data-play-journey]"), hint = $("[data-hint]"), legCard = $("[data-legcard]"), hot = $("[data-hot]"), tip = $("[data-tip]"), skLayer = $("[data-sk]"), skSvg = skLayer.querySelector("svg")!, cap = $("[data-cap]");
+    const params = new URLSearchParams(location.search);
+    if (params.get("journey") === "static" || reduced()) { root.dataset.journeyState = "static"; return; }
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    const offCv = document.createElement("canvas"), fx = offCv.getContext("2d")!;
+    let land: Poly[] = [], india: Poly[] = [];
+    let W = 0, H = 0, dpr = 1, raf = 0, visible = false, playing = false, pos = 0, lastNow = 0, curS = -1, activeStop = -1, settledStop = -2, arrive = false, legOn = false, settleAt = 0;
+    const prep = (rings: Ring[]): Poly[] => rings.map((r) => { let x0 = 1e9, x1 = -1e9; for (const [x] of r) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); } return { r, x0, x1 }; });
+
+    const header = document.querySelector<HTMLElement>("header");
+    const setHdr = () => { root.style.setProperty("--hdr", `${Math.round(header?.getBoundingClientRect().height ?? 72)}px`); root.style.setProperty("--scroll-units", String(TOTAL)); };
+
+    const geometry = () => {
+      const top = track.getBoundingClientRect().top + scrollY;
+      const sh = ($("[data-sticky]") as HTMLElement).getBoundingClientRect().height;
+      return { top, range: Math.max(1, track.offsetHeight - sh) };
+    };
+    const sNow = () => { const g = geometry(); return clamp((scrollY - g.top) / g.range) * TOTAL; };
+    const sFor = (j: number) => (j >= SEG.length ? TOTAL : CUM[j] + SEG[j].w * 0.04);
+    const jump = (j: number) => { const g = geometry(); scrollTo({ top: g.top + (sFor(j) / TOTAL) * g.range, behavior: reduced() ? "auto" : "smooth" }); };
+
+    function locate(s: number) {
+      s = clamp(s, 0, TOTAL); let i = 0; while (i < SEG.length - 1 && s >= CUM[i + 1]) i++;
+      const q = clamp((s - CUM[i]) / SEG[i].w), k = SEG[i].k, fly = k === "fly";
+      return { i, q, k, settled: q <= (fly ? 0.07 : SETL) ? i : q >= (fly ? 0.99 : 1 - SETL) ? i + 1 : -1, active: fly ? (q < 0.9 ? i : i + 1) : q < 0.5 ? i : i + 1, leg: fly && q > 0.34 && q < 0.9, arrive: fly && q > 0.93 };
+    }
+
+    // ---------- focus / tap layer over the canvas objects ----------
+    const hotBtns = new Map<string, HTMLButtonElement>();
+    const markSkills = (key: string | null) => {
+      const stop = key ? Number(key.split(":")[0]) : -1;
+      items.forEach((el, n) => el.querySelectorAll<HTMLElement>(".jr-skills li").forEach((li) => li.classList.toggle("is-hot", n === stop && !!key && HOT[key].skills.includes(li.textContent!.trim()))));
+    };
+    function hideTip() { tip.hidden = true; markSkills(null); }
+    function showTip(key: string) { tip.textContent = HOT[key].tip; { const st = Number(key.split(":")[0]), ix = (REVEALS[st] || []).findIndex((r) => r.key === key); cap.innerHTML = capSet(st, ix, HOT[key].tip); } tip.hidden = false; markSkills(key); }
+    for (const key of HOT_KEYS) {
+      const b = document.createElement("button"); b.type = "button"; b.className = "jr-hotbtn"; b.hidden = true; b.dataset.key = key; b.setAttribute("aria-label", HOT[key].tip);
+      b.addEventListener("click", () => showTip(key)); b.addEventListener("focus", () => showTip(key)); b.addEventListener("mouseenter", () => showTip(key));
+      b.addEventListener("blur", hideTip); b.addEventListener("mouseleave", () => { if (document.activeElement !== b) hideTip(); });
+      hot.append(b); hotBtns.set(key, b);
+    }
+    const capSet = (stop: number, active: number, tipText: string) => {
+      const list = REVEALS[stop] || [];
+      return `<b>${active >= 0 ? list[active].text : "Tap a glowing object"}</b>${tipText}<span class="jr-cap-set">${list.map((r, i) => `<i${i === active ? ' class="on"' : ""}>${r.text}</i>`).join("")}</span>`;
+    };
+    let skShown = 0, skStop = -2;
+    const NS = "http://www.w3.org/2000/svg";
+    function syncSkills(t: number) {
+      const list = settledStop >= 0 ? REVEALS[settledStop] || [] : [];
+      if (skStop !== settledStop) { skStop = settledStop; skShown = 0; skLayer.querySelectorAll(".jr-sk-l").forEach((e) => e.remove()); skSvg.replaceChildren(); cap.innerHTML = settledStop >= 0 && REVEALS[settledStop] ? capSet(settledStop, -1, "Each glowing object reveals a skill or milestone.") : ""; }
+      const want = settledStop >= 0 ? Math.min(list.length, Math.max(0, Math.floor((t - settleAt - 500) / 1000) + 1)) : 0;
+      const mobile = W < 700;
+      while (skShown < want) {
+        const r = list[skShown], l = document.createElement("div"); l.className = "jr-sk-l"; l.textContent = r.text;
+        l.style.top = `${mobile ? 0 : 3.2 + 2.6 * (list.length > 6 ? skShown * 0.8 : skShown)}rem`;
+        skLayer.append(l);
+        const path = document.createElementNS(NS, "path"); path.setAttribute("pathLength", "1"); path.dataset.k = r.key; path.dataset.i = String(skShown);
+        const dot = document.createElementNS(NS, "circle"); dot.setAttribute("r", "3.5"); dot.dataset.k = r.key; skSvg.append(path, dot);
+        cap.innerHTML = capSet(settledStop, skShown, HOT[r.key].tip);
+        skShown++;
+      }
+      const lbls = skLayer.querySelectorAll<HTMLElement>(".jr-sk-l");
+      lbls.forEach((l, i) => l.classList.toggle("is-last", i === lbls.length - 1));
+      const paths = skSvg.querySelectorAll("path");
+      paths.forEach((p, i) => {
+        p.style.opacity = mobile && i < paths.length - 1 ? "0.18" : "1";
+        const pt = HP[(p as SVGElement).dataset.k!], l = lbls[i]; if (!pt || !l) return;
+        const ex = mobile ? l.offsetLeft + l.offsetWidth / 2 : l.offsetLeft, ey = mobile ? l.offsetTop : l.offsetTop + l.offsetHeight / 2;
+        const mx = (pt[0] + ex) / 2;
+        p.setAttribute("d", `M${pt[0].toFixed(1)} ${pt[1].toFixed(1)} C ${mx.toFixed(1)} ${pt[1].toFixed(1)}, ${mx.toFixed(1)} ${ey.toFixed(1)}, ${ex.toFixed(1)} ${ey.toFixed(1)}`);
+        const dot = skSvg.querySelectorAll("circle")[i]; dot.setAttribute("cx", pt[0].toFixed(1)); dot.setAttribute("cy", pt[1].toFixed(1));
+      });
+    }
+    function syncHot() {
+      hotBtns.forEach((b, key) => {
+        const pt = HP[key], on = !!pt && settledStop >= 0 && Number(key.split(":")[0]) === settledStop && pt[0] > 8 && pt[0] < W - 8;
+        if (b.hidden === on) b.hidden = !on;
+        if (on) { const l = `${Math.round(pt[0])}px`, tp = `${Math.round(pt[1])}px`; if (b.style.left !== l) b.style.left = l; if (b.style.top !== tp) b.style.top = tp; }
+      });
+    }
+
+    // ---------- drawing helpers ----------
+    let c: CanvasRenderingContext2D = ctx;
+    const R = (x: number, y: number, w: number, h: number, fill: string, r = 0, stroke?: string) => { c.beginPath(); c.roundRect(x, y, w, h, r); c.fillStyle = fill; c.fill(); if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.stroke(); } };
+    const T = (txt: string, x: number, y: number, size: number, col = "#F5F1E8", al: CanvasTextAlign = "left", wt = 700) => { c.font = `${wt} ${Math.round(size)}px Inter, system-ui, sans-serif`; c.fillStyle = col; c.textAlign = al; c.textBaseline = "middle"; c.fillText(txt, x, y); c.textAlign = "left"; };
+    const pill = (txt: string, x: number, y: number, size: number, accent: string) => {
+      c.font = `700 ${Math.round(size)}px Inter, system-ui, sans-serif`; const w = c.measureText(txt).width + 18, h = size + 12;
+      let bx = x - w / 2; if (bx > W || bx + w < 0) return; if (c === fx) bx = clamp(bx, 6, W - w - 6); R(bx, y - h / 2, w, h, "rgba(12,16,24,.9)", h / 2, accent); T(txt, bx + 9, y + 0.5, size);
+    };
+
+    function person(x: number, y: number, u: number, pose: string, ph: number, bag: boolean, t: number) {
+      c.save(); c.translate(x, y); c.scale(u, u); c.lineCap = "round"; c.lineJoin = "round";
+      const seated = pose === "sit" || pose === "read" || pose === "type" || pose === "drive";
+      const sw = Math.sin(ph) * 5, bob = pose === "walk" ? Math.abs(Math.sin(ph)) * 1.2 : 0;
+      const bk = pose === "bike" || pose === "moto", lean = bk ? 7 : pose === "read" ? 3 : 0;
+      const hx = bk ? -3 : 0, hy = seated ? -14 : bk ? -25 : -22 - bob;
+      const line = (col: string, w: number, pts: number[][]) => { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); pts.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.stroke(); };
+      if (pose === "drive") { /* legs hidden inside the car */ }
+      else if (seated) { if (pose === "type") { R(-9, -12, 3, 12, "#36466a", 1); R(-11, -14, 12, 3, "#4a5a88", 1.5); } line("#2A3350", 4, [[hx, hy], [11, hy], [11, 0]]); line("#1b2035", 4, [[hx, hy], [12, hy + 1], [13, 0]]); }
+      else if (pose === "moto") { line("#2A3350", 4, [[hx, hy], [hx + 10, hy + 6], [hx + 7, -7]]); line("#1b2035", 4, [[hx, hy], [hx + 12, hy + 7], [hx + 9, -7]]); }
+      else if (pose === "bike") { const a = ph * 1.5, px = hx + 8 + Math.cos(a) * 5, py = -9 + Math.sin(a) * 5; line("#2A3350", 4, [[hx, hy], [px - 2, (hy + py) / 2 + 1], [px, py]]); const b = a + Math.PI, qx = hx + 8 + Math.cos(b) * 5, qy = -9 + Math.sin(b) * 5; line("#1b2035", 4, [[hx, hy], [qx - 2, (hy + qy) / 2 + 1], [qx, qy]]); }
+      else { line("#2A3350", 4, [[0, hy], [sw, 0]]); line("#1b2035", 4, [[0, hy], [-sw, 0]]); }
+      const sx = hx + lean, sy = hy - 17;
+      if (bag) { R(sx - 9, sy + 1, 7, 13, "#76E2C2", 2.5); R(sx - 8, sy + 5, 5, 4, "#2f8d77", 1); }
+      line("#B8AAFF", 9, [[hx, hy + 1], [sx, sy + 3]]);
+      const hxc = sx + 1.5 + (pose === "read" ? 2 : 0), hyc = sy - 5.5;
+      c.fillStyle = "#E8B48A"; c.beginPath(); c.arc(hxc, hyc, 5.2, 0, 7); c.fill();
+      c.fillStyle = "#2B2118"; c.beginPath(); c.arc(hxc - 0.6, hyc - 0.6, 5.4, Math.PI * 0.95, Math.PI * 2.05); c.fill();
+      c.fillRect(hxc + 2.6, hyc - 0.8, 1.2, 1.2);
+      const arm = (col: string, pts: number[][]) => line(col, 3.4, pts);
+      if (pose === "type") { const k = Math.sin(t / 120) * 1.2; arm("#9d8df0", [[sx, sy + 4], [sx + 7, sy + 10 + k], [sx + 14, sy + 10.5]]); }
+      else if (pose === "read") { arm("#9d8df0", [[sx, sy + 4], [sx + 5, sy + 11], [sx + 11, sy + 8]]); c.save(); c.translate(sx + 11, sy + 7); c.rotate(-0.35); R(0, -6, 3, 11, "#F5F1E8", 1); R(-4, -6, 4, 11, "#d7d2c4", 1); c.restore(); }
+      else if (bk) arm("#9d8df0", [[sx, sy + 4], [sx + 9, sy + 8], [sx + 16, hy - 2]]);
+      else if (pose === "phone") { arm("#9d8df0", [[sx, sy + 4], [sx + 7, sy + 5], [sx + 10, sy - 2]]); R(sx + 8.5, sy - 8, 4, 7, "#F5F1E8", 1); R(sx + 9.2, sy - 7, 2.6, 4.5, "#76E2C2", 0.8); }
+      else if (pose === "drive") arm("#9d8df0", [[sx, sy + 4], [sx + 8, sy + 9], [sx + 12, sy + 8]]);
+      else arm("#9d8df0", [[sx, sy + 4], [sx - sw * 0.6, sy + 12], [sx - sw * 0.7, sy + 15]]);
+      c.restore();
+    }
+    function wheel(x: number, y: number, r: number, ph: number) {
+      c.fillStyle = "#0C1018"; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); c.strokeStyle = "#8b93a8"; c.lineWidth = Math.max(1, r * 0.14); c.beginPath(); c.arc(x, y, r * 0.62, 0, 7); c.stroke();
+      c.beginPath(); for (let n = 0; n < 3; n++) { const a = ph + (n * Math.PI * 2) / 3; c.moveTo(x, y); c.lineTo(x + Math.cos(a) * r * 0.62, y + Math.sin(a) * r * 0.62); } c.stroke();
+    }
+    function moto(x: number, y: number, u: number, ph: number, t: number) {
+      c.save(); c.translate(x, y); c.scale(u, u);
+      const beam = c.createLinearGradient(22, 0, 80, 0); beam.addColorStop(0, "rgba(255,244,196,.6)"); beam.addColorStop(1, "rgba(255,244,196,0)");
+      c.fillStyle = beam; c.beginPath(); c.moveTo(22, -19); c.lineTo(84, -33); c.lineTo(84, -4); c.closePath(); c.fill();
+      wheel(-18, -9, 9, ph); wheel(18, -9, 9, ph);
+      c.strokeStyle = "#8b93a8"; c.lineWidth = 2.4; c.beginPath(); c.moveTo(-18, -9); c.lineTo(-7, -15); c.moveTo(18, -9); c.lineTo(13, -26); c.stroke();
+      R(-9, -19, 19, 13, "#2b3350", 2, "#8b93a8");
+      c.fillStyle = "#8b93a8"; for (let n = 0; n < 4; n++) c.fillRect(-7 + n * 4.4, -19, 1.6, 13);
+      c.fillStyle = (Math.floor(t / 140) % 2) ? "#F5B14C" : "#ff8a3d"; c.beginPath(); c.arc(0, -12, 2.2, 0, 7); c.fill();
+      R(-27, -8, 19, 3.2, "#c9ccd6", 1.6); c.fillStyle = "rgba(200,205,214,.4)"; c.beginPath(); c.arc(-30, -7, 2 + Math.abs(Math.sin(t / 90)), 0, 7); c.fill();
+      R(-6, -27, 17, 8, "#76E2C2", 3); R(-17, -25, 11, 4, "#1b2035", 2);
+      R(8, -30, 8, 3, "#8b93a8", 1.2);
+      c.fillStyle = "#fff4c4"; c.shadowColor = "#fff4c4"; c.shadowBlur = 10; c.beginPath(); c.arc(21, -19, 3.4, 0, 7); c.fill(); c.shadowBlur = 0;
+      c.restore(); person(x, y, u, "moto", ph, false, t);
+    }
+    function car(x: number, y: number, u: number, ph: number, v: string, t: number, rider = true) {
+      const suv = v === "suv", S = suv ? 1.4 : 1, col = v === "taxi" ? "#F4C430" : v === "sedan" ? "#c4cad6" : suv ? "#2f6fb3" : "#76E2C2";
+      c.save(); c.translate(x, y); c.scale(u * S, u * S); c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 0, 34, 3, 0, 0, 7); c.fill();
+      c.fillStyle = col; c.beginPath();
+      let win: number[][];
+      if (suv) { c.moveTo(-34, -7); c.lineTo(-34, -22); c.lineTo(-29, -25); c.lineTo(-25, -37); c.lineTo(15, -37); c.lineTo(25, -26); c.lineTo(34, -23); c.lineTo(34, -7); win = [[-21, -26], [-18, -35], [12, -35], [20, -26]]; }
+      else if (v === "sedan") { c.moveTo(-34, -7); c.lineTo(-34, -15); c.lineTo(-23, -17); c.lineTo(-13, -26); c.lineTo(8, -27); c.lineTo(22, -18); c.lineTo(34, -15); c.lineTo(34, -7); win = [[-17, -18], [-11, -25], [6, -25], [16, -18]]; }
+      else { c.moveTo(-32, -7); c.lineTo(-32, -17); c.lineTo(-17, -19); c.lineTo(-10, -30); c.lineTo(11, -30); c.lineTo(20, -19); c.lineTo(32, -17); c.lineTo(32, -7); win = [[-14, -20], [-9, -28], [9, -28], [15, -20]]; }
+      c.closePath(); c.fill();
+      c.fillStyle = "rgba(12,16,24,.22)"; c.fillRect(-34, -12, 68, 2);
+      c.save(); c.beginPath(); win.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); c.fillStyle = "rgba(200,232,255,.85)"; c.fill(); c.clip();
+      if (rider) person(-1, suv ? -3 : -2, suv ? 0.8 : 0.66, "drive", 0, false, t);
+      c.restore();
+      c.beginPath(); win.forEach(([a, b], n) => (n ? c.lineTo(a, b) : c.moveTo(a, b))); c.closePath(); c.fillStyle = "rgba(200,232,255,.22)"; c.fill();
+      if (v === "taxi") R(-5, -35, 10, 3.5, "#F4C430", 1.5);
+      if (suv) { c.strokeStyle = "#0C1018"; c.lineWidth = 1.6; c.beginPath(); c.moveTo(-20, -38); c.lineTo(12, -38); c.stroke(); c.fillStyle = "#fff4c4"; c.beginPath(); c.arc(31, -17, 2.8, 0, 7); c.fill(); c.strokeStyle = "#0C1018"; c.stroke(); }
+      else { c.fillStyle = "#fff4c4"; c.fillRect(30, -15, 3, 3); }
+      wheel(-19, -6, suv ? 8 : 7, ph); wheel(19, -6, suv ? 8 : 7, ph);
+      c.restore();
+    }
+    function bus(x: number, y: number, u: number, ph: number, t: number) {
+      c.save(); c.translate(x, y); c.scale(u, u); c.fillStyle = "rgba(0,0,0,.3)"; c.beginPath(); c.ellipse(0, 0, 50, 3, 0, 0, 7); c.fill();
+      R(-48, -40, 96, 34, "#e8eef9", 5); R(-48, -16, 96, 5, "#76E2C2", 0); R(-48, -40, 96, 4, "#5d4fc9", 3);
+      R(32, -37, 14, 28, "#9fb3d9", 2);
+      for (let n = 0; n < 5; n++) { const wx = -44 + n * 15; R(wx, -35, 12, 13, "rgba(200,232,255,.9)", 2); }
+      c.save(); c.beginPath(); c.roundRect(-29, -35, 12, 13, 2); c.clip(); person(-23, -10, 0.62, "drive", 0, false, t); c.restore();
+      R(-29, -35, 12, 13, "rgba(200,232,255,.2)", 2);
+      R(-16, -46, 32, 4, "#F4C430", 2);
+      c.fillStyle = "#fff4c4"; c.fillRect(46, -14, 3, 4);
+      wheel(-28, -6, 7.5, ph); wheel(28, -6, 7.5, ph);
+      c.restore();
+    }
+
+    // ---------- scene props ----------
+    const building = (x: number, gy: number, w: number, h: number, col: string, label: string, u: number, cols = 4) => {
+      R(x, gy - h, w, h, col, 4 * u);
+      const cw = (w - 12 * u) / cols; for (let n = 0; n < cols; n++) R(x + 8 * u + n * cw, gy - h + 16 * u, cw * 0.55, h - 16 * u, "rgba(245,241,232,.2)", 2);
+      pill(label, x + w / 2, gy - h - 12 * u, 11 + u * 1.4, "#B8AAFF");
+    };
+    const desk = (x: number, gy: number, u: number, t: number, screen = "code") => {
+      R(x, gy - 26 * u, 46 * u, 4 * u, "#8a6d4a", 1); R(x + 3 * u, gy - 22 * u, 3 * u, 22 * u, "#5d4a33"); R(x + 40 * u, gy - 22 * u, 3 * u, 22 * u, "#5d4a33");
+      R(x + 18 * u, gy - 52 * u, 22 * u, 15 * u, "#0C1018", 2, "#36466a"); R(x + 27 * u, gy - 37 * u, 4 * u, 11 * u, "#36466a");
+      c.fillStyle = "#76E2C2"; for (let n = 0; n < 4; n++) c.fillRect(x + 21 * u, gy - 49 * u + n * 3 * u, (6 + ((n * 5 + Math.floor(t / 400)) % 9)) * u, 1.5 * u);
+      if (screen === "chart") { c.fillStyle = "#B8AAFF"; for (let n = 0; n < 4; n++) c.fillRect(x + 21 * u + n * 4.5 * u, gy - 39 * u - (3 + n * 2) * u, 3 * u, (3 + n * 2) * u); }
+      return [x + 29 * u, gy - 54 * u] as [number, number];
+    };
+
+    function sceneProps(sc: number, ox: number, gy: number, u: number, t: number, st: { i: number; q: number }, W: number, settled: number) {
+      const V = W * (W > 700 ? 0.62 : 0.5), fsz = 9 + u;
+      // Registers an object for the focus/tap layer and floats its skills up from it once the activity starts.
+      const obj = (stop: number, key: string, x: number, y: number) => {
+        const k = `${stop}:${key}`; HP[k] = [x, y];
+        const at = REVEAL_AT[k]; if (settled !== stop || at === undefined) return;
+        const d = t - settleAt - at; if (d < 0) return;
+        const g = d < 900 ? 1 - d / 900 : 0;
+        c.save(); c.strokeStyle = "#76E2C2"; c.lineWidth = 2; c.globalAlpha = 0.35 + 0.65 * g;
+        c.shadowColor = "#76E2C2"; c.shadowBlur = 10 + 14 * g; c.beginPath(); c.arc(x, y, 9 + u * 2 + 10 * (1 - g), 0, 7); c.stroke(); c.restore();
+      };
+      const step = settled >= 0 ? Math.floor((t - settleAt) / 950) : -1;
+      if (sc === 0) {
+        building(ox + 0.2 * W, gy, 0.34 * W, 92 * u, "#6b4f6f", "Acharya Nagarjuna University", u, 5);
+        R(ox + 0.2 * W - 6 * u, gy - 96 * u, 0.34 * W + 12 * u, 6 * u, "#d6b7a0", 2);
+        R(ox - 18 * u, gy - 14 * u, 60 * u, 4 * u, "#7a5b3a", 1); R(ox - 14 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33"); R(ox + 34 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33");
+        if (st.i === 0 && st.q < 0.1) { R(ox - 52 * u, gy - 20 * u, 14 * u, 20 * u, "#76E2C2", 4 * u); R(ox - 50 * u, gy - 12 * u, 10 * u, 5 * u, "#2f8d77", 2); }
+        c.fillStyle = "#2f6b4f"; c.beginPath(); c.arc(ox - 0.2 * W, gy - 60 * u, 26 * u, 0, 7); c.fill(); R(ox - 0.2 * W - 3 * u, gy - 40 * u, 6 * u, 40 * u, "#5d4a33");
+        obj(0, "uni", ox + 0.37 * W, gy - 50 * u);
+      } else if (sc === 1) {
+        R(ox - 0.34 * W, gy - 120 * u, 0.9 * W, 120 * u, "#233149", 4); R(ox - 0.34 * W, gy - 120 * u, 0.9 * W, 8 * u, "#36466a");
+        R(ox - 0.3 * W, gy - 78 * u, 38 * u, 78 * u, "#0C1018", 3, "#B8AAFF");
+        if (settled < 0) pill("Valdel Engineers & Constructors", ox + 0.1 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
+        const rx = ox + 0.3 * W;
+        R(rx, gy - 108 * u, 34 * u, 100 * u, "#10192b", 3, "#36466a");
+        for (let n = 0; n < 6; n++) { R(rx + 3 * u, gy - 103 * u + n * 15.5 * u, 28 * u, 11 * u, "#1b2840", 2, "#2f4066"); c.fillStyle = (Math.floor(t / 320) + n) % 3 ? "#76E2C2" : "#F5B14C"; c.fillRect(rx + 6 * u, gy - 99 * u + n * 15.5 * u, 3 * u, 3 * u); }
+        obj(1, "rack", rx + 17 * u, gy - 110 * u);
+        if (!(st.i === 0 && st.q < 0.84)) R(ox - 40 * u, gy - 16 * u, 12 * u, 16 * u, "#76E2C2", 3 * u);
+        const a = desk(ox + 22 * u, gy, u, t); obj(1, "term", a[0], a[1]);
+        if (settled === 1) { c.fillStyle = "#76E2C2"; c.font = `600 ${Math.round(fsz)}px ui-monospace, monospace`; c.fillText("$ terraform apply", a[0] - 4 * u, a[1] + 34 * u + (step % 2) * 0); }
+      } else if (sc === 2) {
+        R(ox - 0.34 * W, gy - 130 * u, 0.95 * W, 130 * u, "#0c1a2c", 4);
+        if (settled < 0) pill("Synchrony", ox + 0.1 * W, gy - 166 * u, 11 + u * 1.4, "#76E2C2");
+        const live = settled === 2 || (st.i === 1 && st.q > 0.8);
+        c.save(); c.globalAlpha = live ? 1 : 0.4;
+        R(ox - 0.3 * W, gy - 112 * u, 0.24 * W, 70 * u, "#06101c", 3, "#36466a");
+        for (let n = 0; n < 8; n++) { const w = 20 + ((n * 37 + Math.floor(t / 500) * 11) % 50); c.fillStyle = n % 4 === 1 ? "#F5B14C" : "#76E2C2"; c.fillRect(ox - 0.29 * W + 6, gy - 106 * u + n * 8 * u, w * u * 0.9, 3 * u); }
+        T("centralized logging", ox - 0.29 * W + 6, gy - 120 * u, fsz, "#C9CCD6");
+        R(ox - 0.04 * W, gy - 112 * u, 0.3 * W, 70 * u, "#06101c", 3, "#36466a");
+        c.strokeStyle = "#B8AAFF"; c.lineWidth = 2; c.beginPath(); for (let n = 0; n <= 20; n++) { const x = ox - 0.03 * W + (n / 20) * 0.28 * W, y = gy - 70 * u - Math.sin(n * 0.8 + t / 700) * 12 * u - n * 0.6 * u; n ? c.lineTo(x, y) : c.moveTo(x, y); } c.stroke();
+        c.fillStyle = "#76E2C2"; for (let n = 0; n < 6; n++) c.fillRect(ox - 0.03 * W + n * 14 * u, gy - 48 * u - (6 + ((n * 7) % 12)) * u, 8 * u, (6 + ((n * 7) % 12)) * u);
+        T("real-time monitoring", ox - 0.03 * W + 4, gy - 120 * u, fsz, "#C9CCD6");
+        R(ox + 0.28 * W, gy - 112 * u, 0.2 * W, 70 * u, "#06101c", 3, "#36466a");
+        T("security patching", ox + 0.29 * W, gy - 120 * u, fsz, "#C9CCD6");
+        const pr = settled === 2 ? (t / 700) % 4 : 4;
+        for (let n = 0; n < 4; n++) { const done = n < pr; c.fillStyle = done ? "#76E2C2" : "#F5B14C"; c.beginPath(); c.arc(ox + 0.3 * W + 4, gy - 98 * u + n * 14 * u, 3.5 * u, 0, 7); c.fill(); R(ox + 0.3 * W + 14 * u, gy - 100 * u + n * 14 * u, 34 * u, 4 * u, "#36466a", 2); if (done) R(ox + 0.3 * W + 14 * u, gy - 100 * u + n * 14 * u, 34 * u, 4 * u, "rgba(118,226,194,.55)", 2); }
+        c.restore();
+        obj(2, "logs", ox - 0.18 * W, gy - 126 * u); obj(2, "dash", ox + 0.11 * W, gy - 126 * u); obj(2, "patch", ox + 0.38 * W, gy - 126 * u);
+        desk(ox + 22 * u, gy, u, t);
+      } else if (sc === 3) {
+        building(ox - 0.12 * W, gy, 0.6 * W, 118 * u, "#5b4a8a", "Wichita State University", u, 8);
+        R(ox + 0.02 * W, gy - 98 * u, 0.17 * W, 50 * u, "#F5F1E8", 3, "#B8AAFF"); T("Classroom", ox + 0.105 * W, gy - 90 * u, fsz, "#182235", "center");
+        c.fillStyle = "#6b7aa8"; for (let n = 0; n < 3; n++) c.fillRect(ox + 0.035 * W, gy - 80 * u + n * 8 * u, (0.12 - n * 0.025) * W, 2 * u);
+        obj(3, "board", ox + 0.105 * W, gy - 100 * u);
+        R(ox - 18 * u, gy - 14 * u, 60 * u, 4 * u, "#7a5b3a", 1); R(ox - 14 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33"); R(ox + 34 * u, gy - 10 * u, 3 * u, 10 * u, "#5d4a33");
+        const lx = ox + 0.25 * W;
+        R(lx - 0.02 * W, gy - 100 * u, 0.22 * W, 62 * u, "#0f1a2e", 3, "#76E2C2"); T("Research lab", lx + 0.09 * W, gy - 92 * u, fsz, "#76E2C2", "center");
+        R(lx + 0.12 * W, gy - 36 * u - 14 * u, 10 * u, 14 * u, "rgba(184,170,255,.5)", 2, "#B8AAFF"); R(lx + 0.12 * W + 2 * u, gy - 36 * u - 9 * u + (Math.sin(t / 400) + 1) * 1.2 * u, 6 * u, 5 * u, "#76E2C2", 1);
+        const a = desk(lx + 22 * u, gy, u, t, "chart"); obj(4, "lab", a[0], a[1]);
+      } else if (sc === 4) {
+        R(ox - 0.34 * W, gy - 120 * u, 0.95 * W, 120 * u, "#1e2e4a", 4);
+        if (settled < 0) pill("Scholar IT Solutions", ox + 0.12 * W, gy - 138 * u, 11 + u * 1.4, "#B8AAFF");
+        R(ox + 0.12 * W, gy - 104 * u, 0.2 * W, 56 * u, "#06101c", 3, "#36466a");
+        c.fillStyle = "#B8AAFF"; for (let n = 0; n < 6; n++) c.fillRect(ox + 0.13 * W + n * 14 * u, gy - 54 * u - (8 + ((n * 9) % 24)) * u, 9 * u, (8 + ((n * 9) % 24)) * u);
+        T("integration data", ox + 0.13 * W, gy - 112 * u, fsz, "#C9CCD6");
+        obj(5, "chart", ox + 0.22 * W, gy - 108 * u);
+        const m = (t / 900) % 3;
+        for (let n = 0; n < 3; n++) { const k = ((m + n) % 3) / 3; R(ox + 0.6 * V + k * 0.22 * V, gy - 92 * u + (n % 2) * 14 * u, 16 * u, 10 * u, n === 1 ? "#76E2C2" : "#F5F1E8", 2); }
+        T("SAP · Oracle ERP", ox + 0.6 * V, gy - 108 * u, fsz, "#C9CCD6");
+        obj(5, "erp", ox + 0.72 * V, gy - 112 * u);
+        const a = desk(ox + 22 * u, gy, u, t, "chart"); obj(5, "ws", a[0], a[1]);
+      } else if (sc === 5) {
+        R(ox - 0.34 * W, gy - 150 * u, 1.0 * W, 150 * u, "#102442", 4);
+        if (settled < 0) pill("Disney Cruise Line · delivery pipeline", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#76E2C2");
+        const y0 = gy - 82 * u, xs = [ox + 0.16 * V, ox + 0.52 * V, ox + 0.88 * V];
+        c.strokeStyle = "rgba(118,226,194,.45)"; c.lineWidth = 2; c.setLineDash([5, 5]); c.beginPath(); c.moveTo(xs[0], y0); c.lineTo(xs[2], y0); c.stroke(); c.setLineDash([]);
+        const labels = ["Jenkins / Harness", "Helm", "Kubernetes"], keys = ["ci", "helm", "k8s"], cur = settled === 6 ? step % 5 : 4;
+        const bw = Math.min(144 * u, 0.3 * V), fs = Math.min(9.5 + u, bw / 5.8);
+        xs.forEach((x, n) => {
+          const lit = cur >= n; R(x - bw / 2, y0 - 18 * u, bw, 36 * u, lit ? "#1d3a4c" : "#182235", 6, lit ? "#76E2C2" : "#B8AAFF");
+          const ls = labels[n].split(" / "); ls.forEach((l, m) => T(l + (ls.length > 1 && m === 0 ? " /" : ""), x, y0 + (m - (ls.length - 1) / 2) * (fs + 3), fs, "#F5F1E8", "center"));
+          obj(6, keys[n], x, y0 - 22 * u);
+        });
+        for (let n = 0; n < 6; n++) R(xs[2] - 24 * u + (n % 3) * 17 * u, y0 + 24 * u + Math.floor(n / 3) * 12 * u, 13 * u, 8 * u, cur >= 2 ? "#2a8a7a" : "#1E5A52", 2, "#76E2C2");
+        const p = (t / 2400) % 1, px = mix(xs[0] - bw / 2, xs[2] - bw / 2, p); c.fillStyle = "#F5F1E8"; c.shadowColor = "#76E2C2"; c.shadowBlur = 10; c.fillRect(px - 5 * u, y0 - 5 * u + 22 * u, 10 * u, 6 * u); c.shadowBlur = 0;
+        c.save(); c.globalAlpha = cur >= 3 || settled !== 6 ? 1 : 0.55; pill("Rancher → RKE2", xs[2], y0 - 42 * u, 10 + u, "#F5F1E8"); c.restore();
+        obj(6, "rke", xs[2] + 0.07 * V, y0 - 42 * u);
+        desk(ox + 22 * u, gy, u, t);
+      } else if (sc === 6) {
+        R(ox - 0.34 * W, gy - 150 * u, 1.0 * W, 150 * u, "#161339", 4);
+        if (settled < 0) pill("CEI · migrate, validate, deliver", ox + 0.5 * V, gy - 156 * u, 11 + u * 1.4, "#B8AAFF");
+        const y0 = gy - 84 * u, xs = [0.07, 0.32, 0.58, 0.86].map((k) => ox + k * V), bw = Math.min(56 * u, 0.22 * V), fs = Math.min(9 + u * 0.8, bw / 4.6);
+        c.strokeStyle = "rgba(118,226,194,.4)"; c.lineWidth = 2; c.setLineDash([4, 5]); c.beginPath(); c.moveTo(xs[0], y0); c.lineTo(xs[3], y0); c.stroke(); c.setLineDash([]);
+        const cur = settled === 7 ? step % 5 : 4, labs: [string, string][] = [["Repo", ""], ["Migrate", "automation"], ["Validate", "AI-assisted"], ["CI/CD", "Actions"]], keys = ["", "migrate", "validate", "cicd"];
+        xs.forEach((x, n) => {
+          if (n === 0) { R(x - 9 * u, y0 - 10 * u, 18 * u, 20 * u, "#F5F1E8", 2); R(x - 9 * u, y0 - 13 * u, 8 * u, 4 * u, "#F5F1E8", 1); T("repo", x, y0 + 20 * u, fs, "#C9CCD6", "center"); return; }
+          const lit = cur >= n; R(x - bw / 2, y0 - 21 * u, bw, 42 * u, lit ? "#1d3a4c" : "#182235", 6, lit ? "#76E2C2" : "#B8AAFF");
+          T(labs[n][0], x, y0 - 6 * u, fs, "#F5F1E8", "center"); T(labs[n][1], x, y0 + 8 * u, fs * 0.82, lit ? "#76E2C2" : "#C9CCD6", "center");
+          if (lit && cur >= 3 && n === 3) T("✓", x, y0 - 28 * u, 14 * u, "#76E2C2", "center");
+          obj(7, keys[n], x, y0 - 26 * u);
+        });
+        const p = settled === 7 ? clamp(((t - settleAt) % 4750) / 3800) : 1, rx = mix(xs[0], xs[3], p);
+        R(rx - 6 * u, y0 + 24 * u, 12 * u, 9 * u, "#F5F1E8", 2); R(rx - 6 * u, y0 + 22 * u, 5 * u, 3 * u, "#F5F1E8", 1);
+        desk(ox + 22 * u, gy, u, t);
+      }
+    }
+
+    // ---------- flight overlay (drawn offscreen, then composited) ----------
+    function flight(f: number) {
+      if (W < 10 || H < 10) return;
+      c = fx;
+      const t = 3700 + f * 9600;
+      const sA = Math.min(W / 36, H / 19), sB = W / 232, sC = W / 100;
+      const wa = { x: W * 0.5, y: H * 0.64 };
+      const A = { lon: 80, lat: 20.5, ls: Math.log(sA) }, B = { lon: -9, lat: 31, ls: Math.log(sB) };
+      const C = { lon: WICHITA.lon - (wa.x - W / 2) / sC, lat: WICHITA.lat - (H / 2 - wa.y) / (sC * TILT), ls: Math.log(sC) };
+      const e1 = sm(seg(t, 4000, 8400)), e2 = sm(seg(t, 11000, 13200));
+      const cam = { lon: mix(mix(A.lon, B.lon, e1), C.lon, e2), lat: mix(mix(A.lat, B.lat, e1), C.lat, e2), s: Math.exp(mix(mix(A.ls, B.ls, e1), C.ls, e2)) };
+      const up = Math.round(clamp(cam.s * 0.9, 3, 14)), k = clamp(W / 560, 0.7, 1.15);
+      const P = (lon: number, lat: number, z = 0): [number, number] => [W / 2 + (lon - cam.lon) * cam.s, H / 2 - (lat - cam.lat) * cam.s * TILT - z];
+      c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      const bg = c.createLinearGradient(0, 0, 0, H); bg.addColorStop(0, "#182235"); bg.addColorStop(1, "#0C1018"); c.fillStyle = bg; c.fillRect(0, 0, W, H);
+      c.strokeStyle = "rgba(184,170,255,.08)"; c.lineWidth = 1; c.beginPath();
+      const step = cam.s > 6 ? 5 : 15;
+      for (let lo = -180; lo <= 180; lo += step) { const [x] = P(lo, 0); if (x > -10 && x < W + 10) { const [, y0] = P(lo, 80), [, y1] = P(lo, -60); c.moveTo(x, y0); c.lineTo(x, y1); } }
+      for (let la = -60; la <= 80; la += step) { const [, y] = P(0, la); if (y > -10 && y < H + 10) { c.moveTo(0, y); c.lineTo(W, y); } }
+      c.stroke();
+      const path = (polys: Poly[], z: number) => { c.beginPath(); for (const p of polys) { const [xa] = P(p.x0, 0), [xb] = P(p.x1, 0); if (xb < -40 || xa > W + 40) continue; p.r.forEach(([lo, la], i) => { const [x, y] = P(lo, la, z); i ? c.lineTo(x, y) : c.moveTo(x, y); }); c.closePath(); } };
+      path(land, 0); c.fillStyle = "#223553"; c.fill(); c.strokeStyle = "rgba(184,170,255,.28)"; c.lineWidth = 0.8; c.stroke();
+      path(india, 0); c.fillStyle = "rgba(0,0,0,.45)"; c.save(); c.translate(5, 6); c.fill(); c.restore();
+      for (let z = 1; z <= up; z++) { path(india, z); c.fillStyle = z < up * 0.5 ? "#17413f" : "#1E5A52"; c.fill(); }
+      path(india, up);
+      const [, yT] = P(80, 36, up), [, yB] = P(80, 8, up), tg = c.createLinearGradient(0, yT, 0, yB); tg.addColorStop(0, "#5DD5B7"); tg.addColorStop(1, "#2E8F7C");
+      c.fillStyle = tg; c.fill(); c.strokeStyle = "#B6F5E2"; c.lineWidth = 1.2; c.stroke();
+      const zmax = Math.min(76, W * 0.15);
+      const sPlane = t < 3800 ? 0 : t < 5200 ? 0.07 * Math.pow(sm(seg(t, 3800, 5200)), 1.5) : t < 11200 ? mix(0.07, 0.9, seg(t, 5200, 11200)) : mix(0.9, 1, sm(seg(t, 11200, 12800)));
+      const lift = (s: number) => up * (1 - sm(s * 3)) * (1 - s) + zmax * Math.pow(Math.sin(Math.PI * s), 0.75);
+      const routePath = (s0: number, s1: number) => { c.beginPath(); for (let i = 0; i <= 70; i++) { const s = mix(s0, s1, i / 70), b = bez(s), [x, y] = P(b.lon, b.lat, lift(s)); i ? c.lineTo(x, y) : c.moveTo(x, y); } };
+      c.lineCap = "round"; c.save(); c.setLineDash([6, 7]); c.strokeStyle = "rgba(245,241,232,.55)"; c.lineWidth = 1.6; routePath(0, 1); c.stroke(); c.setLineDash([]);
+      c.strokeStyle = "#76E2C2"; c.lineWidth = 2.6; c.shadowColor = "#76E2C2"; c.shadowBlur = 8; routePath(0, sPlane); c.stroke(); c.restore();
+      const [gx, gy] = P(GUNTUR.lon, GUNTUR.lat, up), gA = 1 - sm(seg(t, 5600, 7600));
+      if (gA > 0.01) {
+        c.save(); c.globalAlpha = gA; c.strokeStyle = "#76E2C2"; c.lineWidth = 1.6; c.beginPath(); c.ellipse(gx, gy, 6, 3.3, 0, 0, 7); c.stroke();
+        c.strokeStyle = "#F5F1E8"; c.beginPath(); c.moveTo(gx, gy); c.lineTo(gx, gy - 30 * k); c.stroke();
+        pill("Guntur, Andhra Pradesh", gx + 4, gy - 62 * k, 11 + k * 2, "#76E2C2"); c.restore();
+      }
+      const b = bez(sPlane), z = lift(sPlane), [x, y] = P(b.lon, b.lat, z), [, gy0] = P(b.lon, b.lat, 0), gx0 = x;
+      const s1 = Math.max(0, sPlane - 0.012), s2 = Math.min(1, sPlane + 0.012), a = bez(s1), d = bez(s2);
+      const [ax, ay] = P(a.lon, a.lat, lift(s1)), [dx, dy] = P(d.lon, d.lat, lift(s2));
+      const ang = sPlane < 0.002 && t < 4200 ? Math.PI : Math.atan2(dy - ay, dx - ax), alt = clamp(Math.pow(Math.sin(Math.PI * sPlane), 0.75));
+      c.save(); c.globalAlpha = 0.28 * (1 - alt * 0.6); c.fillStyle = "#000"; c.beginPath(); c.ellipse(gx0, gy0, 7 * k, 2.6 * k, 0, 0, 7); c.fill(); c.restore();
+      c.save(); c.shadowColor = "rgba(118,226,194,.8)"; c.shadowBlur = 10 * alt; drawPlane(c, x, y, ang, k * (0.95 + alt * 0.55)); c.restore();
+      canvas.dataset.plane = `${Math.round(x)},${Math.round(y)}`;
+      const wx = wa.x, wy = wa.y, wA = sm(seg(t, 10200, 11400));
+      if (wA > 0.01) {
+        c.save(); c.globalAlpha = wA; c.strokeStyle = "#B8AAFF"; c.lineWidth = 1.6; c.beginPath(); c.ellipse(wx, wy, 6, 3.3, 0, 0, 7); c.stroke(); c.fillStyle = "#fff"; c.beginPath(); c.arc(wx, wy, 3.4, 0, 7); c.fill();
+        if (t > 12600) { const r = ((t - 12600) % 1300) / 1300; c.globalAlpha = wA * (1 - r); c.strokeStyle = "#B8AAFF"; c.beginPath(); c.ellipse(wx, wy, 6 + r * 26, (6 + r * 26) * 0.55, 0, 0, 7); c.stroke(); }
+        c.restore();
+        const rv = sm(seg(t, 12400, 13100)); c.save(); c.globalAlpha = wA; pill(rv > 0.5 ? (W > 520 ? "Wichita State University · U.S. chapter" : "Wichita State University") : "Wichita, United States", wx, wy + 34 * k, 11 + k * 2, rv > 0.5 ? "#76E2C2" : "#B8AAFF"); c.restore();
+      }
+      c = ctx;
+    }
+
+    // ---------- main frame ----------
+    function frame(now: number) {
+      const s = curS >= 0 ? curS : sNow(), L = locate(s), q = L.q;
+      c = ctx; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+      for (const k in HP) delete HP[k];
+      const u = clamp(H / 290, 0.85, 2.2), gy = H * 0.8, chx = W * (W > 700 ? 0.32 : 0.3), t = now;
+      const tr = (a: number, b: number) => sm(seg(q, a, b)), ARR = 1 - SETL;
+      let pan = SPN[L.i], cdx = 0, vehicle = "", vx = 0, rider = true, pose = "type", bag = false, showPerson = true, parkedTaxi = 0, zk = 1;
+      if (L.k === "walk") { pan = mix(SPN[0], SPN[1], tr(SETL, ARR)); pose = q < 0.06 ? "read" : q < SETL ? "stand" : q < ARR ? "walk" : "type"; bag = q >= 0.1 && q < ARR; }
+      else if (L.k === "fly") {
+        pan = q < 0.5 ? mix(2, 2.5, tr(0.07, 0.17)) : mix(2.5, 3, tr(0.93, 0.99));
+        if (q < 0.07) pose = "type";
+        else if (q < 0.17) { vehicle = "teal"; showPerson = false; }
+        else if (q < 0.26) { vehicle = "teal"; rider = false; pose = q < 0.19 ? "stand" : "walk"; cdx = tr(0.19, 0.26) * 0.14 * W; bag = true; }
+        else if (q < 0.86) showPerson = false;
+        else if (q < 0.93) { pose = "phone"; if (q >= 0.9) { vehicle = "taxi"; rider = false; vx = (1 - tr(0.9, 0.93)) * 0.55 * W; } }
+        else if (q < 0.96) { vehicle = "taxi"; showPerson = false; }
+        else { pose = q < 0.99 ? "stand" : "read"; parkedTaxi = 1; }
+        const zc = chx + 0.2 * W - W / 2; void zc;
+        zk = q < 0.42 ? 1 - 0.45 * tr(0.28, 0.42) : q < 0.76 ? 0.55 : 0.55 + 0.45 * tr(0.76, 0.86);
+      } else if (L.k === "stay") { pan = mix(3, 3.25, tr(0.4, 0.6)); pose = q < 0.4 ? "read" : q < 0.6 ? "walk" : "type"; parkedTaxi = q < 0.5 ? 1 : 0; }
+      else { pan = mix(SPN[L.i], SPN[L.i + 1], tr(SETL, ARR)); if (q >= SETL && q < ARR) { vehicle = L.k; showPerson = false; } }
+
+      const [s0, s1] = sky(pan); const g = c.createLinearGradient(0, 0, 0, H); g.addColorStop(0, s0); g.addColorStop(1, s1); c.fillStyle = g; c.fillRect(0, 0, W, H);
+      const ax0 = chx + (2.5 - pan) * W;
+      c.save();
+      if (zk !== 1) { const zx = ax0 + 0.2 * W, zy = gy - 20 * u; c.translate(zx, zy); c.scale(zk, zk); c.translate(-zx, -zy); }
+      c.fillStyle = "rgba(245,241,232,.55)";
+      for (let n = 0; n < 40; n++) { const sp = W * 1.5, x = (((n * 211) % 1000) / 1000) * sp - pan * W * 0.05; c.fillRect((((x % sp) + sp) % sp) - W * 0.25, (((n * 97) % 100) / 100) * H * 0.5, 1.4, 1.4); }
+      const layer = (par: number, base: number, col: string, hh: number, w0: number, seed: number) => {
+        c.fillStyle = col; const o = -pan * W * par, cnt = Math.ceil(W / w0) + 3, st = Math.floor(-o / w0) - 1;
+        for (let n = st; n < st + cnt; n++) { const h = hh * (0.45 + ((n * seed + 70) % 7) / 10); c.fillRect(n * w0 + o, base - h, w0 - 3, h + 2); }
+      };
+      layer(0.25, gy - 6, "rgba(12,16,24,.28)", 120 * u, 46 * u, 5); layer(0.5, gy - 2, "rgba(12,16,24,.34)", 70 * u, 34 * u, 3);
+      R(-2 * W, gy, 5 * W, H - gy + 400, "#0c1220"); R(-2 * W, gy, 5 * W, 4 * u, "#2a3558"); c.fillStyle = "#F5F1E8";
+      const dash = 38 * u, doff = (-pan * W) % (dash * 2);
+      for (let x = doff - dash * 2; x < W + dash; x += dash * 2) c.fillRect(x, gy + 0.55 * (H - gy), dash, 2.2);
+
+      // Airport: boarding on the way out, arrival on the way back. Same terminal, same camera.
+      if (ax0 > -W && ax0 < W * 2) {
+        c.save(); c.globalAlpha = 1 - sm(seg(pan, 2.72, 2.95));
+        const arrival = L.k === "fly" && q > 0.5;
+        R(ax0 - 0.05 * W, gy - 74 * u, 0.3 * W, 74 * u, "#2c3c64", 4); R(ax0, gy - 98 * u, 0.2 * W, 24 * u, "#364a7a", 4); R(ax0 + 0.17 * W, gy - 124 * u, 8 * u, 50 * u, "#364a7a", 2); R(ax0 + 0.16 * W, gy - 132 * u, 12 * u, 10 * u, "#76E2C2", 2);
+        pill(arrival ? "Wichita airport · arrival" : "Airport · departure", ax0 + 0.1 * W, gy - 114 * u, 11 + u * 1.4, "#B8AAFF");
+        for (let n = 0; n < 5; n++) R(ax0 - 0.03 * W + n * 0.055 * W, gy - 58 * u, 0.035 * W, 24 * u, "rgba(245,241,232,.28)", 2);
+        R(ax0 + 0.25 * W, gy - 44 * u, 0.04 * W, 10 * u, "#36466a", 2);
+        let plx = ax0 + 0.34 * W, ply = gy - 14 * u, pla = 0, plv = true;
+        if (L.k === "fly") {
+          if (q >= 0.3 && q < 0.44) { const b = seg(q, 0.3, 0.44); plx += b * b * 0.55 * W; ply -= Math.pow(b, 2.2) * 70 * u; pla = -0.32 * Math.pow(b, 1.5); }
+          else if (q >= 0.44 && q < 0.8) plv = false;
+          else if (q >= 0.8 && q < 0.9) { const b = sm(seg(q, 0.8, 0.9)); plx -= (1 - b) * 0.45 * W; ply -= (1 - b) * 40 * u; pla = 0.18 * (1 - b); }
+        } else if (L.k === "walk" || L.k === "moto") plv = true;
+        if (plv) drawPlane(c, plx, ply, pla, 1.7 * u);
+        if (L.k === "fly" && q >= 0.17 && q < 0.3) { c.fillStyle = "#76E2C2"; c.fillRect(ax0 + 0.255 * W, gy - 38 * u, 0.03 * W, 2 * u); }
+        c.restore();
+      }
+      for (let sc = 0; sc <= 6; sc++) { const ox = chx + (sc - pan) * W; if (ox > -W * 1.1 && ox < W * 1.6) {
+        // The terminal sits between Synchrony and Wichita, so those scenes yield to it while the camera is there.
+        const al = sc === 2 ? 1 - sm(seg(pan, 2.08, 2.3)) : sc === 3 ? sm(seg(pan, 2.62, 2.86)) : 1;
+        if (al < 0.02) continue; c.save(); c.globalAlpha = al; sceneProps(sc, ox, gy, u, t, L, W, L.settled); c.restore(); } }
+      const px = chx + cdx;
+      if (parkedTaxi) { const off = L.k === "fly" ? 0.1 * W * seg(q, 0.96, 0.99) : 0.1 * W; car(chx + (3 - pan) * W - off + (L.k === "fly" ? 0 : 0), gy + 3 * u, u * 1.05, 0, "taxi", t, false); }
+      const ph = (pan * W + cdx) / (9 * u);
+      if (vehicle) {
+        const vxp = (vehicle === "teal" && !rider ? chx : px) + vx;
+        if (vehicle === "moto") moto(vxp, gy + 2 * u, u * 1.05, ph, t);
+        else if (vehicle === "bus") bus(vxp, gy + 3 * u, u * 1.1, ph, t);
+        else car(vxp, gy + 3 * u, u * 1.05, ph, vehicle, t, rider && showPerson === false);
+      }
+      if (showPerson) person(px, gy + 2 * u, u * 1.1, pose, pose === "walk" ? ph : 0, bag, t);
+      c.restore();
+
+      if (L.k === "fly" && q > 0.34 && q < 0.86 && land.length) {
+        const al = sm(seg(q, 0.34, 0.44)) * (1 - sm(seg(q, 0.76, 0.86)));
+        if (al > 0.01) {
+          flight(seg(q, 0.42, 0.78)); const ms = mix(1.3, 1, sm(seg(q, 0.34, 0.46)));
+          c.save(); c.setTransform(ms, 0, 0, ms, (1 - ms) * canvas.width / 2, (1 - ms) * canvas.height / 2); c.globalAlpha = al; c.drawImage(offCv, 0, 0); c.restore(); c.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+      } else delete canvas.dataset.plane;
+      canvas.dataset.s = s.toFixed(2); canvas.dataset.pose = vehicle || pose; canvas.dataset.veh = vehicle; canvas.dataset.leg = L.leg ? "1" : "";
+
+      if (L.active !== activeStop || L.leg !== legOn) {
+        activeStop = L.active; legOn = L.leg; items.forEach((el, n) => el.classList.toggle("is-active", !legOn && n === activeStop)); legCard.classList.toggle("is-active", legOn);
+        chips.forEach((el, n) => (n === activeStop ? el.setAttribute("aria-current", "step") : el.removeAttribute("aria-current")));
+        const nav = chips[activeStop]?.parentElement, ch = chips[activeStop];
+        if (nav && ch) nav.scrollTo({ left: ch.offsetLeft - nav.clientWidth / 2 + ch.offsetWidth / 2, behavior: "smooth" });
+      }
+      if (L.settled !== settledStop || arrive !== L.arrive) {
+        if (L.settled !== settledStop) { settleAt = now; hideTip(); }
+        settledStop = L.settled; arrive = L.arrive; items.forEach((el, n) => { el.classList.toggle("is-on", n === settledStop); el.classList.toggle("is-arrive", arrive && n === 3); });
+      }
+      syncHot(); syncSkills(now);
+      root.style.setProperty("--p", String(s / TOTAL)); music.setProgress(s / TOTAL);
+      hint.style.opacity = s < 0.15 ? "1" : "0";
+    }
+
+    function loop(now: number) {
+      raf = 0;
+      if (!visible || document.hidden) return;
+      if (playing) {
+        const g = geometry(), dt = lastNow ? Math.min(now - lastNow, 60) : 16;
+        if (Math.abs(pos - scrollY) > 2) pos = scrollY;
+        const nxt = (pos += (g.range / 95000) * dt);
+        if (nxt >= g.top + g.range - 1) { scrollTo({ top: g.top + g.range, behavior: "instant" }); setPlaying(false); } else scrollTo({ top: nxt, behavior: "instant" });
+      }
+      lastNow = now; frame(now); raf = requestAnimationFrame(loop);
+    }
+    const kick = () => { if (!raf && visible) { lastNow = 0; raf = requestAnimationFrame(loop); } };
+    function setPlaying(v: boolean) {
+      playing = v; playBtn.setAttribute("aria-pressed", String(v)); playBtn.textContent = v ? "Pause Journey" : "Play Journey"; root.dataset.journeyState = v ? "playing" : "ready";
+      if (v) { const g = geometry(); if (scrollY < g.top - 5 || scrollY > g.top + g.range) scrollTo({ top: g.top, behavior: "instant" }); lastNow = 0; kick(); }
+    }
+
+    const size = () => {
+      const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
+      dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
+      for (const cv of [canvas, offCv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+      setHdr(); if (!raf) frame(performance.now());
+    };
+
+    chips.forEach((b, n) => b.addEventListener("click", () => { setPlaying(false); jump(n); }));
+    root.querySelector(".jr-nav")!.addEventListener("keydown", (e) => {
+      const k = (e as KeyboardEvent).key; if (k !== "ArrowRight" && k !== "ArrowLeft") return;
+      const n = chips.indexOf(document.activeElement as HTMLButtonElement); if (n < 0) return;
+      chips[clamp(n + (k === "ArrowRight" ? 1 : -1), 0, chips.length - 1)].focus(); e.preventDefault();
+    });
+    // Soundtrack: opt-in, quiet, follows the journey (plays while playing or being scrolled), ducks under the AI guide.
+    const musicBtn = $<HTMLButtonElement>("[data-music]"), music = createMusic();
+    let lastScroll = 0, hold = false, holdAt = 0;
+    const syncMusic = () => music.setActive(music.on && visible && !document.hidden && !hold && (playing || performance.now() - lastScroll < 2500));
+    musicBtn.addEventListener("click", async () => {
+      const v = !music.on; await music.setOn(v); hold = false; lastScroll = performance.now(); music.setProgress(curS >= 0 ? curS / TOTAL : sNow() / TOTAL);
+      musicBtn.setAttribute("aria-pressed", String(v)); musicBtn.textContent = v ? "Music on" : "Music off"; musicBtn.setAttribute("aria-label", `Journey soundtrack, ${v ? "on" : "off"}`); syncMusic();
+    });
+    addEventListener("snk:speech", (e) => music.setDuck(!!(e as CustomEvent).detail));
+    addEventListener("scroll", () => { if (performance.now() - holdAt < 600) return; lastScroll = performance.now(); hold = false; syncMusic(); }, { passive: true });
+    document.addEventListener("visibilitychange", syncMusic);
+    setInterval(syncMusic, 600);
+    root.addEventListener("jr:music-probe", () => { root.dataset.musicGain = music.gain.toFixed(3); root.dataset.musicState = music.state; });
+    playBtn.addEventListener("click", () => { if (playing) { hold = true; holdAt = performance.now(); } setPlaying(!playing); syncMusic(); });
+    for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, (e) => { if (playing && !(e.target instanceof HTMLElement && e.target.closest("[data-play-journey]"))) setPlaying(false); }, { passive: true });
+    document.addEventListener("visibilitychange", kick);
+    new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "100px" }).observe(track);
+    new ResizeObserver(size).observe(stage);
+    addEventListener("resize", setHdr);
+    if (params.has("journeyS")) curS = clamp(Number(params.get("journeyS")), 0, TOTAL);
+
+    Promise.all([fetch(root.dataset.land!).then((r) => r.json()), fetch(root.dataset.india!).then((r) => r.json())]).then(([lg, ig]) => {
+      const rings: Ring[] = [];
+      for (const g of lg.geometries) { const polys = (g.type === "Polygon" ? [g.coordinates] : g.coordinates) as Ring[][]; for (const p of polys) if (p[0].every(([, la]) => la > -58)) rings.push(p[0]); }
+      land = prep(rings); india = prep(ig.polygons);
+      setHdr(); root.classList.add("jr-live"); bar.hidden = false; root.dataset.journeyState = "ready";
+      requestAnimationFrame(() => { size(); kick(); });
+    }).catch(() => {});
+  }
+  document.addEventListener("astro:page-load", init);
+  if (document.readyState !== "loading") init();
+</script>

@@ -1,0 +1,98 @@
+---
+import { CHAPTERS } from "../chapters";
+import { staticSvg } from "../scripts/control-room";
+const poster = staticSvg(640, 400);
+---
+
+<div class="cr" data-cr>
+  <div class="cr-view" data-cr-view>
+    <svg class="cr-static" viewBox="0 0 640 400" role="img" aria-label="Illustrated DevOps control room. An engineer with a tablet sits at a workstation. A pipeline runs from Source to Build, Test and Deploy, ending at Kubernetes and cloud infrastructure." set:html={poster} />
+    <canvas class="cr-canvas" data-cr-canvas aria-hidden="true"></canvas>
+  </div>
+  <div class="cr-ctrl">
+    <nav class="cr-nav" aria-label="Portfolio chapters">
+      {CHAPTERS.map((c, i) => <a class="cr-ch" style={`--t:${["#B8AAFF", "#76E2C2", "#8CC4FF", "#FFC48A"][i]}`} data-cr-ch={i} href={c.href}>{c.label}</a>)}
+    </nav>
+    <div class="cr-tools">
+      <button type="button" class="cr-sound" data-cr-sound aria-pressed="false" aria-label="Chapter sound cues, off">Sound off</button>
+      <a class="cr-try" href="#engineering" data-cr-try>Try Ship the Release</a>
+    </div>
+  </div>
+  <p class="sr-only" aria-live="polite" data-cr-live></p>
+</div>
+
+<style is:global>
+  .cr { position: relative; z-index: 1; min-width: 0; }
+  .cr-view { position: relative; aspect-ratio: 16 / 10; border-radius: 1.1rem; overflow: hidden; background: radial-gradient(ellipse at 50% 30%, #182848, #0C1018 75%); border: 1px solid #2a3957; box-shadow: 0 30px 80px -30px rgba(0,0,0,.8); }
+  .cr-static, .cr-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .cr-static { transition: opacity .6s; }
+  .cr-canvas { opacity: 0; transition: opacity .6s; }
+  .cr[data-live] .cr-static { opacity: 0; } .cr[data-live] .cr-canvas { opacity: 1; }
+  .cr-r { opacity: 0; transition: opacity .3s; }
+  .cr[data-hl="0"] .cr-r-0, .cr[data-hl="1"] .cr-r-1, .cr[data-hl="2"] .cr-r-2, .cr[data-hl="3"] .cr-r-3 { opacity: 1; }
+  .cr-ctrl { display: grid; gap: .6rem; margin-top: .7rem; }
+  .cr-nav { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .45rem; }
+  .cr-ch { display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 .4rem; border-radius: .7rem; border: 1px solid #36466a; background: #182235; color: #F5F1E8; font-weight: 700; font-size: .95rem; text-decoration: none; transition: border-color .2s, box-shadow .2s, background-color .2s; }
+  .cr-ch:hover, .cr-ch:focus-visible { border-color: var(--t); background: #1d2b46; box-shadow: 0 0 0 1px var(--t), 0 0 22px -4px var(--t); }
+  .cr-ch:focus-visible, .cr-sound:focus-visible, .cr-try:focus-visible { outline: 3px solid #76E2C2; outline-offset: 2px; }
+  .cr-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .75rem; }
+  .cr-sound { min-height: 44px; padding: 0 .95rem; border-radius: 999px; border: 1px solid #B8AAFF; background: transparent; color: #F5F1E8; font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer; }
+  .cr-sound[aria-pressed="true"] { background: #B8AAFF; color: #0C1018; }
+  .cr-try { display: inline-flex; align-items: center; min-height: 44px; padding: 0 1rem; border-radius: 999px; background: #76E2C2; color: #0C1018; font-weight: 800; font-size: .92rem; text-decoration: none; }
+  .cr-try:hover { background: #B8AAFF; }
+  .cr-wipe { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; background: #0C1018; clip-path: circle(0% at var(--x, 50%) var(--y, 50%)); transition: clip-path .55s cubic-bezier(.7, 0, .2, 1); pointer-events: none; }
+  .cr-wipe.on { clip-path: circle(150% at var(--x, 50%) var(--y, 50%)); }
+  .cr-wipe b { font-size: clamp(2.6rem, 12vw, 7rem); letter-spacing: -.04em; color: #F5F1E8; opacity: 0; transform: translateY(40%); transition: opacity .3s .22s, transform .45s .22s cubic-bezier(.2, .8, .2, 1); }
+  .cr-wipe.on b { opacity: 1; transform: none; }
+  .cr-wipe i { position: absolute; left: 0; bottom: 0; height: 6px; width: 100%; background: var(--t, #76E2C2); transform: scaleX(0); transform-origin: left; transition: transform .6s .1s; }
+  .cr-wipe.on i { transform: none; }
+  @media (max-width: 520px) { .cr-view { aspect-ratio: 4 / 3.1; } .cr-ch { font-size: .85rem; } }
+</style>
+
+<script>
+  import { createRoom } from "../scripts/control-room";
+  import { createCues } from "../scripts/cues";
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-cr]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const links = [...root.querySelectorAll<HTMLAnchorElement>("[data-cr-ch]")];
+    const soundBtn = root.querySelector<HTMLButtonElement>("[data-cr-sound]")!, live = root.querySelector<HTMLElement>("[data-cr-live]")!;
+    const room = reduced ? null : createRoom(root.querySelector<HTMLCanvasElement>("[data-cr-canvas]")!, reduced);
+    const cues = createCues();
+    let sound = false;
+    if (room) {
+      root.dataset.live = "1"; room.resize();
+      new ResizeObserver(() => room.resize()).observe(root.querySelector("[data-cr-view]")!);
+      new IntersectionObserver((es) => room.setActive(es.some((e) => e.isIntersecting))).observe(root);
+    }
+    const hl = (i: number) => { if (i < 0) delete root.dataset.hl; else root.dataset.hl = String(i); room?.setHover(i); };
+    links.forEach((a, i) => {
+      a.addEventListener("pointerenter", () => hl(i)); a.addEventListener("focus", () => hl(i));
+      a.addEventListener("pointerleave", () => { if (document.activeElement !== a) hl(-1); }); a.addEventListener("blur", () => hl(-1));
+      a.addEventListener("click", (e) => {
+        room?.pulse(i);
+        if (sound) cues.play(i);
+        if (!room || e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        // Coordinated transition: the page wipes in from the click, then the real link opens.
+        e.preventDefault();
+        const w = document.createElement("div"); w.className = "cr-wipe"; w.setAttribute("aria-hidden", "true");
+        w.style.setProperty("--x", `${e.clientX || innerWidth / 2}px`); w.style.setProperty("--y", `${e.clientY || innerHeight / 2}px`); w.style.setProperty("--t", getComputedStyle(a).getPropertyValue("--t"));
+        w.innerHTML = `<b>${a.textContent}</b><i></i>`; document.body.append(w); void w.offsetWidth; w.classList.add("on");
+        const go = () => { location.assign(a.href); };
+        setTimeout(go, 650);
+      });
+    });
+    addEventListener("pageshow", () => document.querySelectorAll(".cr-wipe").forEach((w) => w.remove()));
+    soundBtn.addEventListener("click", () => {
+      sound = !sound; soundBtn.setAttribute("aria-pressed", String(sound)); soundBtn.textContent = sound ? "Sound on" : "Sound off";
+      soundBtn.setAttribute("aria-label", `Chapter sound cues, ${sound ? "on" : "off"}`);
+      root.dataset.sound = sound ? "on" : "off"; live.textContent = sound ? "Chapter sound cues on" : "Chapter sound cues off";
+      if (sound) cues.play(1);
+    });
+    root.querySelector("[data-cr-try]")!.addEventListener("click", () => { document.dispatchEvent(new CustomEvent("em:try")); });
+  }
+  document.addEventListener("astro:page-load", init);
+  if (document.readyState !== "loading") init();
+</script>

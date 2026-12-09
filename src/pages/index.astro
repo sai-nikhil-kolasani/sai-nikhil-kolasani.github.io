@@ -1,133 +1,195 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import WorkGroups from "../components/WorkGroups.astro";
-import Area from "../components/Area.astro";
-import AreaVisual from "../components/AreaVisual.astro";
-import HeroArchitecture from "../components/HeroArchitecture.astro";
-import Timeline from "../components/Timeline.astro";
+import Welcome from "../components/Welcome.astro";
+import HeroFlow from "../components/HeroFlow.astro";
+import PipelineLab from "../components/PipelineLab.astro";
+import EngineeringMap from "../components/EngineeringMap.astro";
 import { withBase } from "../lib";
-import { SITE_TITLE, SITE_DESCRIPTION, DISPLAY_NAME, POSITIONING, HERO_BLURB, ABOUT_PHOTO, EXPERIENCE, EDUCATION, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
-
-const lanes = [
-  { lane: "Repository sources", from: ["GitHub-to-GitHub (EMU) migrations", "Bitbucket Cloud migrations", "GitLab.com migration pilot"], to: "GitHub Enterprise" },
-  { lane: "Delivery tooling", from: ["Jenkins", "Harness", "GitLab CI"], to: "GitHub Actions", note: "Assessed, integrated or modernized where applicable" },
-];
-const steps = ["Inventory", "Plan", "Migrate", "Validate", "Handoff"];
+import { NEXT_PROJECTS } from "../next-projects";
+import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
-  <section class="relative overflow-hidden bg-navy text-white">
-    <div class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_80%_40%,rgba(45,212,191,0.12),transparent_55%),radial-gradient(ellipse_at_10%_100%,rgba(29,78,216,0.22),transparent_50%)]" aria-hidden="true"></div>
-    <div class="wrap relative grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-12 lg:gap-12">
-      <div class="lg:col-span-6">
-        <h1 class="!text-white text-4xl font-bold sm:text-5xl">{DISPLAY_NAME}</h1>
-        <p class="mt-3 text-lg font-semibold text-[#9FE9DD] sm:text-xl">{POSITIONING}</p>
-        <div class="mt-7 flex items-start gap-4">
-          {ABOUT_PHOTO && <img class="h-16 w-16 shrink-0 rounded-xl border border-white/25 object-cover sm:h-20 sm:w-20" src={withBase(ABOUT_PHOTO)} alt={`Portrait of ${DISPLAY_NAME}`} width="360" height="360" />}
-          <p class="text-[1.02rem] text-slate-200">{HERO_BLURB}</p>
-        </div>
-        <div class="mt-8 flex flex-wrap gap-3">
-          <a class="btn" href="#work">View Selected Work</a>
-          {LINKEDIN_URL && <a class="btn-light" href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
-          {GITHUB_URL && <a class="btn-light" href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
-        </div>
-      </div>
-      <div class="lg:col-span-6"><HeroArchitecture /></div>
-    </div>
-  </section>
+  <div class="home-open home-open--lab">
+    <Welcome variant="lab"><HeroFlow slot="flow" /><PipelineLab /></Welcome>
+  </div>
 
-  <section id="focus" class="py-14 sm:py-20">
+  <div class="e2w" data-e2w>
+    <svg class="e2w-path" aria-hidden="true" focusable="false"><path data-e2w-path fill="none" /><path data-e2w-glow fill="none" /></svg>
+    <span class="e2w-orb" data-e2w-orb aria-hidden="true"></span>
+    <EngineeringMap />
+    <section class="section e2w-work" aria-labelledby="work-h">
+      <div class="wrap">
+        <header class="e2w-head" data-io>
+          <p class="sec-no sec-no-dark">03 · Discover my career</p>
+          <h2 id="work-h" class="e2w-title"><span class="mask"><span data-rise>One journey,</span></span> <span class="mask"><span data-rise style="--d:.12s">role by role</span></span></h2>
+        </header>
+        <div class="jp" data-reveal>
+          <p class="eyebrow">Career journey</p>
+          <h3 class="jp-h">From Guntur to the United States, one role at a time</h3>
+          <ol class="jp-route" aria-label="Career journey preview">
+            <li><b>ANU</b><span>Engineering, 2014–2018</span></li>
+            <li><b>Valdel</b><span>DevOps / SysAdmin</span></li>
+            <li><b>Synchrony</b><span>DevOps Engineer</span></li>
+            <li><b>Wichita State</b><span>Master's, research</span></li>
+            <li><b>Scholar</b><span>DevOps Engineer</span></li>
+            <li><b>Disney</b><span>Platform delivery</span></li>
+            <li><b>CEI</b><span>AI DevOps</span></li>
+          </ol>
+          <p class="mt-5 font-semibold"><a class="jp-link" href={withBase("/projects/#experience")}>Explore my journey →</a></p>
+        </div>
+
+        <p class="sec-no sec-no-gap">04 · Two featured projects</p>
+        <h2 class="e2w-title e2w-title-light" data-reveal>Built, shipped, and documented</h2>
+        <ul class="case-previews">
+          <li>
+            <a class="case-card" href={withBase("/projects/ayyan-scribe/")}>
+              <span class="case-img"><img src={withBase("/images/ayyan/demo-dashboard.png")} alt="Ayyan Scribe dashboard showing a local transcript" width="1900" height="874" loading="lazy" /></span>
+              <span class="case-body"><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes, with no cloud account.</span><em>Read the case study →</em></span>
+            </a>
+          </li>
+          <li>
+            <a class="case-card" href={withBase("/projects/macos-devops-workstation/")}>
+              <span class="case-img"><img src={withBase("/images/workstation/dry-run-card.png")} alt="Terminal dry run output from the macOS DevOps Workstation" width="1800" height="1125" loading="lazy" /></span>
+              <span class="case-body"><strong>macOS DevOps Workstation</strong><span>Audit, dry run, and validate a Mac setup from the terminal.</span><em>Read the case study →</em></span>
+            </a>
+          </li>
+        </ul>
+        <p class="mt-8 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
+
+        <section class="nx" aria-labelledby="nx-h">
+          <h3 id="nx-h" class="nx-h">What I'm building next</h3>
+          <ul class="nx-list">
+            {NEXT_PROJECTS.map((p) => (
+              <li class="nx-item">
+                <div class="nx-top"><h4 class="nx-t">{p.title}</h4><span class="nx-badge">{p.status}</span></div>
+                <p class="nx-d">{p.description}</p>
+                {p.note && <p class="nx-n">{p.note}</p>}
+                {p.links.length > 0 && <p class="nx-l">{p.links.map((l) => <a href={l.href}>{l.label} →</a>)}</p>}
+              </li>
+            ))}
+          </ul>
+        </section>
+      </div>
+    </section>
+  </div>
+
+  <section class="section" aria-labelledby="chapters-h">
     <div class="wrap">
-      <p class="eyebrow">Engineering work</p>
-      <h2 class="h-section !mb-4">Engineering in practice</h2>
-
-      <Area id="migration" tone="blue" tag="Platform · CI/CD" title="Enterprise Migration & Workflow Automation" visualLeft>
-        <p>At CEI I build reusable migration and validation tooling for enterprise GitHub migrations, and support CI/CD migration and post-migration verification.</p>
-        <p>GitHub-to-GitHub (EMU) and Bitbucket Cloud are migration paths I worked on. GitLab.com is labeled a pilot.</p>
-        <p class="text-mute">Delivery tooling (Jenkins, Harness, GitLab CI) is assessed, integrated or modernized around GitHub Actions where applicable.</p>
-        <div slot="visual" class="space-y-5 rounded-xl border border-rule bg-white p-4 shadow-sm sm:p-6">
-          {lanes.map((l) => (
-            <div>
-              <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">{l.lane}</p>
-              <div class="mt-2 flex flex-col gap-2">
-                <ul class="flex flex-wrap gap-2">{l.from.map((f) => <li class="rounded-md border border-rule bg-paper px-3 py-1.5 text-sm">{f}</li>)}</ul>
-                <span class="fx-arrow self-start pl-2 text-mute" aria-hidden="true">↓</span>
-                <div class="self-start rounded-md border-2 border-accent bg-white px-3 py-1.5 text-sm font-semibold text-accent">{l.to}</div>
-              </div>
-              {l.note && <p class="mt-1.5 text-xs text-mute">{l.note}</p>}
-            </div>
-          ))}
-          <div>
-            <p class="text-xs font-semibold uppercase tracking-[0.12em] text-mute">Reusable process</p>
-            <ol class="mt-2 flex flex-wrap items-center gap-x-2 gap-y-2 text-sm">
-              {steps.map((s, i) => (
-                <>
-                  {i > 0 && <li aria-hidden="true" class="text-mute">→</li>}
-                  <li style={`--i:${i}`} class={`fx-step rounded-md border-2 px-3 py-1.5 font-semibold ${s === "Validate" ? "border-amber text-amber" : "border-accent text-accent"}`}>{i + 1}. {s}</li>
-                </>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </Area>
-
-      <Area id="hybrid" tone="blue" tag="Platform · CI/CD" title="Hybrid Platforms & CI/CD">
-        <p>System Engineer · Disney Cruise Line: I contributed to the Rancher-to-RKE2 migration.</p>
-        <p>I worked on on-prem delivery with Helm, Jenkins and Harness, and contributed to CI/CD pipelines across GitHub Actions, GitLab CI and Harness on AWS and Google Cloud.</p>
-        <p class="text-mute">GitOps and Terraform keep environments reproducible across on-prem and cloud targets.</p>
-        <AreaVisual slot="visual" kind="hybrid" />
-      </Area>
-
-      <Area id="reliability" tone="amber" tag="Validation · Operations" title="Production Reliability" visualLeft>
-        <p>Disney Cruise Line: I managed an environment that ran 24/7, supported a development team of 50+ engineers, and built separate Elasticsearch and Couchbase Capella infrastructure, with Elasticsearch in an air-gapped environment.</p>
-        <p>Computer Enterprises, Inc.: I build validation checks for migrated repositories and their configuration, and support post-migration verification of CI/CD so teams can confirm what works after a move.</p>
-        <AreaVisual slot="visual" kind="reliability" />
-      </Area>
-
-      <Area id="ai" tone="teal" tag="AI · Inference" title="AI Infrastructure & Automation">
-        <p>At CEI I apply AI-assisted automation to engineering workflows and work on AI-assisted pipeline diagnostics and reusable GitHub Actions workflows.</p>
-        <p>On my own time I build local-first AI environments: the macOS DevOps Workstation and Ayyan Scribe.</p>
-        <AreaVisual slot="visual" kind="ai" />
-      </Area>
-    </div>
-  </section>
-
-  <section id="work" class="section motif">
-    <div class="wrap">
-      <p class="eyebrow">Work</p>
-      <h2 class="h-section">Projects</h2>
-      <WorkGroups />
-      <p class="mt-12"><a class="font-semibold" href={withBase("/projects/")}>Experience and projects →</a></p>
-    </div>
-  </section>
-
-  <section id="experience" class="section">
-    <div class="wrap grid gap-12 md:grid-cols-[1fr_1fr]">
-      <div>
-        <p class="eyebrow">Experience</p>
-        <h2 class="h-section">Where I've worked</h2>
-        <Timeline items={EXPERIENCE} label="Experience timeline" />
-      </div>
-      <div id="education">
-        <p class="eyebrow">Education</p>
-        <h2 class="h-section">Studies</h2>
-        <Timeline items={EDUCATION} label="Education timeline" />
-      </div>
-    </div>
-  </section>
-
-  <section id="contact" class="section">
-    <div class="wrap grid gap-8 md:grid-cols-2">
-      <div>
-        <p class="eyebrow">Contact</p>
-        <h2 class="h-section !mb-4">Let's talk</h2>
-        <p class="text-mute">Questions about a project, or interested in working together?</p>
-      </div>
-      <ul class="space-y-2">
-        {GITHUB_URL && <li><a href={GITHUB_URL} target="_blank" rel="noopener">GitHub →</a></li>}
-        {LINKEDIN_URL && <li><a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn →</a></li>}
-        {CONTACT_EMAIL && <li><a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
+      <p class="eyebrow">Chapters</p>
+      <h2 id="chapters-h" class="h-section !mb-6">Where to go next</h2>
+      <ul class="grid gap-4 sm:grid-cols-3">
+        <li class="panel"><h3 class="text-lg font-bold">About</h3><p class="mt-1 text-mute">Bio, skills, and my GitHub Actions credential.</p><p class="mt-3"><a class="font-semibold" href={withBase("/about/")}>Read About →</a></p></li>
+        <li class="panel"><h3 class="text-lg font-bold">Experience</h3><p class="mt-1 text-mute">Roles and education in one timeline.</p><p class="mt-3"><a class="font-semibold" href={withBase("/projects/#experience")}>See the timeline →</a></p></li>
+        <li class="panel"><h3 class="text-lg font-bold">Contact</h3><p class="mt-1 text-mute">Questions about a project or a role.</p><p class="mt-3"><a class="font-semibold" href={withBase("/contact/")}>Get in touch →</a></p></li>
       </ul>
     </div>
   </section>
 </BaseLayout>
+
+<style is:global>
+  .home-open { position: relative; background: radial-gradient(ellipse 46% 40% at 76% 34%, rgba(110,150,255,.22), transparent 70%), radial-gradient(ellipse 40% 30% at 95% 0%, rgba(184,170,255,.20), transparent 70%), #0C1018; }
+  .home-open--lab { background: linear-gradient(rgba(12,16,24,.05) 1px, transparent 1px) 0 0 / 100% 2.5rem, linear-gradient(90deg, rgba(12,16,24,.05) 1px, transparent 1px) 0 0 / 2.5rem 100%, #F5F1E8; border-bottom: 3px solid #0C1018; }
+  .sec-no { margin: 0 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #5a4fc4; }
+  .sec-no-gap { margin-top: 5rem; }
+  .sec-no-dark { color: #76E2C2; }
+  .e2w { position: relative; background: linear-gradient(#0C1018 0, #0C1018 var(--dark, 40rem), #F5F1E8 calc(var(--dark, 40rem) + 27rem)); }
+  .e2w-head { padding-top: 2rem; }
+  .e2w-title { font-size: clamp(2rem, 6vw, 3.6rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.02; color: #F5F1E8; margin: 0 0 3rem; }
+  .e2w-title .mask { display: inline-block; }
+  .e2w-title-light { color: #0C1018; margin: 0 0 1.75rem; }
+  [data-rise] { display: inline-block; transform: translateY(110%); transition: transform .9s cubic-bezier(.2,.8,.2,1) var(--d, 0s); }
+  .is-in [data-rise], [data-rise].is-in { transform: none; }
+  .e2w-path { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; z-index: 0; }
+  .e2w-path path { stroke-linecap: round; }
+  .e2w-path [data-e2w-path] { stroke: rgba(118,226,194,.35); stroke-width: 2; stroke-dasharray: 3 7; }
+  .e2w-path [data-e2w-glow] { stroke: #76E2C2; stroke-width: 3; filter: drop-shadow(0 0 6px #76E2C2); }
+  .e2w-orb { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; z-index: 0; pointer-events: none; background: radial-gradient(circle at 35% 30%, #F5F1E8, #76E2C2 45%, #2f8d77); box-shadow: 0 0 18px 6px rgba(118,226,194,.55); will-change: transform; }
+  .e2w-work { padding-top: 1rem; position: relative; border-top: 0; }
+  .jp-route li.is-lit::before { background: #76E2C2; box-shadow: 0 0 14px 3px #76E2C2; }
+  .jp { position: relative; z-index: 2; margin-top: 0; box-shadow: 0 30px 70px rgba(12,16,24,.3); padding: 1.5rem; border-radius: 1rem; background: #0C1018; color: #F5F1E8; }
+  .jp .eyebrow { color: #76E2C2; }
+  .jp-h { color: #F5F1E8; font-size: clamp(1.3rem, 3.4vw, 2rem); font-weight: 800; line-height: 1.15; margin: .2rem 0 1.2rem; max-width: 28ch; }
+  .jp-route { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid #76E2C2; display: grid; gap: .7rem; }
+  .jp-route li { position: relative; display: flex; flex-wrap: wrap; gap: .2rem .7rem; }
+  .jp-route li::before { content: ""; position: absolute; left: -1.5rem; top: .45rem; width: 10px; height: 10px; border-radius: 50%; background: #B8AAFF; box-shadow: 0 0 10px #B8AAFF; }
+  .jp-route span { color: #C9CEDA; } .jp-route b { color: #F5F1E8; }
+  @media (min-width: 900px) { .jp-route { grid-template-columns: repeat(7, 1fr); border-left: 0; border-top: 2px solid #76E2C2; padding: 1.2rem 0 0; gap: 1rem; } .jp-route li { flex-direction: column; } .jp-route li::before { left: 0; top: -1.7rem; } }
+  .jp-link { color: #76E2C2; }
+  [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
+  .nx { margin-top: 3.5rem; padding-top: 1.6rem; border-top: 3px solid #0C1018; }
+  .nx-h { margin: 0 0 1rem; font-size: 1.35rem; letter-spacing: -.01em; color: #0C1018; }
+  .nx-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 1rem; }
+  @media (min-width: 760px) { .nx-list { grid-template-columns: 1fr 1fr; } }
+  .nx-item { padding: 1.1rem 1.2rem; border: 1.5px dashed #5a4fc4; border-radius: .9rem; background: rgba(255,255,255,.55); }
+  .nx-top { display: flex; align-items: center; justify-content: space-between; gap: .75rem; flex-wrap: wrap; }
+  .nx-t { margin: 0; font-size: 1.1rem; line-height: 1.25; color: #0C1018; }
+  .nx-badge { font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; padding: .2rem .6rem; border-radius: 999px; background: #0C1018; color: #F5F1E8; }
+  .nx-d { margin: .5rem 0 0; color: #2b3242; line-height: 1.55; }
+  .nx-n { margin: .6rem 0 0; font-size: .88rem; color: #4a5163; }
+  .nx-l { display: flex; gap: 1rem; margin: .6rem 0 0; font-weight: 700; }
+  .case-previews { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
+  .case-card { position: relative; display: flex; flex-direction: column; background: #0C1018; color: #F5F1E8; border-radius: 1.1rem; overflow: hidden; text-decoration: none; box-shadow: 0 24px 60px rgba(12,16,24,.28); }
+  .case-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #182235; }
+  .case-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
+  .case-card:hover .case-img img, .case-card:focus-visible .case-img img { transform: scale(1.05); }
+  .case-body { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.3rem 1.4rem; }
+  .case-body strong { font-size: clamp(1.5rem, 3.4vw, 2.2rem); letter-spacing: -.02em; line-height: 1.1; }
+  .case-body span { color: #D3D7E2; max-width: 36rem; }
+  .case-body em { font-style: normal; font-weight: 700; color: #76E2C2; margin-top: .5rem; }
+  @media (min-width: 900px) {
+    .case-img { aspect-ratio: 21 / 9; }
+    .case-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 4rem 2rem 1.8rem; background: linear-gradient(transparent, rgba(12,16,24,.96) 45%); }
+  }
+  .case-card:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  @media (prefers-reduced-motion: reduce) { .case-img img { transition: none; } .case-card:hover .case-img img { transform: none; } }
+</style>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-e2w]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const path = root.querySelector<SVGPathElement>("[data-e2w-path]")!, glow = root.querySelector<SVGPathElement>("[data-e2w-glow]")!, orb = root.querySelector<HTMLElement>("[data-e2w-orb]")!;
+    const layers = [...root.querySelectorAll<HTMLElement>(".jp-route li")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rv = document.querySelectorAll<HTMLElement>("[data-reveal], [data-io]");
+    if (reduced || !("IntersectionObserver" in window)) rv.forEach((e) => e.classList.add("is-in"));
+    else { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.15 }); rv.forEach((e) => io.observe(e)); }
+    let len = 0, endY = 600;
+    const layout = () => {
+      const rr = root.getBoundingClientRect(), first = layers[0]?.getBoundingClientRect();
+      const dot = { x: first ? first.left + (innerWidth >= 900 ? 5 : -17) : 0, y: first ? first.top + (innerWidth >= 900 ? -22 : 11) : 0 };
+      if (!first) return;
+      const W = rr.width, x0 = W * 0.5, ex = Math.max(dot.x - rr.left, 8), ey = dot.y - rr.top;
+      const eng = root.querySelector<HTMLElement>(".em")?.getBoundingClientRect(), wk = root.querySelector<HTMLElement>(".e2w-work")?.getBoundingClientRect();
+      if (wk) root.style.setProperty("--dark", `${Math.round(wk.top - rr.top + 56)}px`);
+      // Leaves the control room, swings through the right margin beside the engineering map, crosses to the left margin, then enters the first career node.
+      const side = W - (W > 760 ? 18 : 7), left = W > 760 ? 18 : 7, y1 = eng ? eng.top - rr.top + eng.height * 0.35 : ey * 0.3, yb = eng ? eng.bottom - rr.top - 100 : ey * 0.5, y2 = yb + 80;
+      const lead = W > 760 ? `C ${x0} ${y1 * 0.3}, ${side} ${y1 * 0.4}, ${side} ${y1}` : `C ${x0} 40, ${side} 30, ${side} 110 L ${side} ${y1}`;
+      const d = `M ${x0} 0 ${lead} L ${side} ${yb} C ${side} ${yb + 50}, ${left} ${yb + 30}, ${left} ${y2} S ${ex} ${ey * 0.97}, ${ex} ${ey}`;
+      endY = ey; path.setAttribute("d", d); glow.setAttribute("d", d);
+      len = glow.getTotalLength();
+      glow.style.strokeDasharray = `${len}`;
+      update();
+    };
+    const update = () => {
+      if (!len) return;
+      const rr = root.getBoundingClientRect();
+      const p = reduced ? 1 : Math.max(0, Math.min(1, (innerHeight * 0.75 - rr.top) / (endY + innerHeight * 0.1)));
+      glow.style.strokeDashoffset = `${len * (1 - p)}`;
+      const pt = glow.getPointAtLength(len * p);
+      orb.style.transform = `translate(${pt.x}px, ${pt.y}px)`;
+      orb.style.opacity = p > 0.005 ? "1" : "0";
+      layers.forEach((l, i) => l.classList.toggle("is-lit", p >= 0.93 || reduced));
+    };
+    layout();
+    addEventListener("scroll", update, { passive: true });
+    addEventListener("resize", layout);
+    document.fonts?.ready.then(layout);
+    new ResizeObserver(layout).observe(root);
+  }
+  document.addEventListener("astro:page-load", init);
+</script>

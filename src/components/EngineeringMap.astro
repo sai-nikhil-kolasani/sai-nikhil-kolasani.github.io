@@ -1,0 +1,408 @@
+---
+import { withBase } from "../lib";
+
+// Portfolio overview of four engineering areas. Examples come from the roles on Work and the profile skill groups.
+const areas = [
+  {
+    id: "cicd", label: "CI/CD Delivery", tag: "Source to release",
+    nodes: [{ id: "source", label: "Source" }, { id: "build", label: "Build" }, { id: "test", label: "Test" }],
+    text: "Pipelines that carry source through build and test to a deployable release.",
+    example: "At CEI I build reusable GitHub Actions workflows. At Disney Cruise Line I worked on on-prem delivery with Jenkins, Harness and Helm.",
+    href: "/projects/#experience", cta: "See the CEI and Disney chapters",
+  },
+  {
+    id: "k8s", label: "Kubernetes Platform", tag: "Clusters and releases",
+    nodes: [{ id: "helm", label: "Helm" }, { id: "rke", label: "Rancher / RKE2" }, { id: "env", label: "Environments" }],
+    text: "The platform releases run on: packaging, cluster management and the environments teams depend on.",
+    example: "At Disney Cruise Line I contributed to the Rancher-to-RKE2 migration, delivered on-prem with Helm, and built separate Elasticsearch and Couchbase Capella environments.",
+    href: "/projects/#experience", cta: "See the Disney chapter",
+  },
+  {
+    id: "auto", label: "DevOps & AI Automation", tag: "Migrate, validate, diagnose",
+    nodes: [{ id: "mig", label: "Migration validation" }, { id: "diag", label: "Pipeline diagnostics" }],
+    text: "Automation that moves repositories, checks the result, and explains failing pipelines.",
+    example: "At CEI I build automation for enterprise GitHub migrations and AI-assisted pipeline diagnostics. The Showcase has a simulated validation report.",
+    href: "/projects/#showcase", cta: "Open the Engineering Showcase",
+  },
+  {
+    id: "cloud", label: "Cloud & Hybrid Infrastructure", tag: "Cloud and on-prem",
+    nodes: [{ id: "aws", label: "AWS" }, { id: "gcp", label: "Google Cloud" }, { id: "onprem", label: "On-prem" }],
+    text: "Delivery platforms that span public cloud and on-prem environments.",
+    example: "Hybrid on-prem and cloud delivery at Disney Cruise Line and earlier roles, with AWS monitoring and logging at Synchrony.",
+    href: "/projects/#experience", cta: "See the Synchrony chapter",
+  },
+];
+---
+
+<section class="em" id="engineering" aria-labelledby="em-h" data-em>
+  <div class="wrap">
+    <header class="em-head" data-io>
+      <p class="sec-no sec-no-dark">02 · Engineering map</p>
+      <h2 id="em-h" class="e2w-title em-title"><span class="mask"><span data-rise>How my engineering</span></span> <span class="mask"><span data-rise style="--d:.12s">work connects</span></span></h2>
+      <p class="em-lede">A portfolio overview of my engineering skills. Select an area to see how it connects to the others, with a real example from my work.</p>
+    </header>
+
+    <div class="em-layout">
+      <div class="em-map" data-map>
+        <svg class="em-svg" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="em-goo" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur in="SourceGraphic" stdDeviation="3" result="b" /><feColorMatrix in="b" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 20 -8" /></filter>
+            <filter id="em-blur" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="4" /></filter>
+          </defs>
+          <g data-edges></g>
+          <g data-orbs filter="url(#em-goo)"></g>
+        </svg>
+        <div class="em-grid">
+          {areas.map((a) => (
+            <article class="em-card" data-card={a.id}>
+              <h3 class="em-h3"><button type="button" class="em-area" data-area={a.id} data-node={a.id} aria-pressed="false" aria-controls="em-panel">{a.label}</button></h3>
+              <p class="em-tag">{a.tag}</p>
+              <ul class="em-nodes">
+                {a.nodes.map((n) => <li class="em-node" data-node={n.id}>{n.label}</li>)}
+              </ul>
+            </article>
+          ))}
+        </div>
+      </div>
+
+      <div class="em-panel" id="em-panel" data-panel>
+        <div data-view="explore">
+          {areas.map((a) => (
+            <div class="em-detail" data-detail={a.id}>
+              <h3 class="em-dh">{a.label}</h3>
+              <p class="em-dt">{a.text}</p>
+              <p class="em-ex"><strong>Real example</strong>{a.example}</p>
+              <p class="em-dl"><a href={withBase(a.href)}>{a.cta} →</a></p>
+            </div>
+          ))}
+          <div class="em-start" data-start hidden>
+            <p><strong>Optional mini-game</strong> Ship the Release: three quick fictional incidents, about a minute.</p>
+            <button type="button" class="em-btn" data-g-start>Start</button>
+          </div>
+        </div>
+
+        <div data-view="game" hidden>
+          <p class="em-step" data-g-step></p>
+          <h3 class="em-dh" data-g-title tabindex="-1"></h3>
+          <p class="em-problem" data-g-problem></p>
+          <div class="em-actions" data-g-actions role="group" aria-label="Choose an action"></div>
+          <p class="em-say" data-g-say role="status" aria-live="polite"></p>
+          <div class="em-after" data-g-after hidden>
+            <p class="em-ex"><strong>From my work</strong><span data-g-fact></span></p>
+            <p class="em-dl"><a data-g-link href="#">Link</a></p>
+          </div>
+          <div class="em-bar">
+            <button type="button" class="em-btn em-retry" data-g-retry hidden>Retry this stage</button>
+            <button type="button" class="em-btn" data-g-next hidden>Next stage</button>
+            <button type="button" class="em-btn em-btn-ghost" data-g-exit>Exit game</button>
+          </div>
+        </div>
+
+        <div data-view="done" hidden>
+          <p class="em-step">Stage 3 of 3 complete</p>
+          <h3 class="em-dh em-verified" data-g-done tabindex="-1">Release verified</h3>
+          <p class="em-dt">Build fixed, rollout recovered, migration validated. Everything in this run used fictional data in your browser.</p>
+          <p class="em-dl"><a class="em-btn em-btn-link" href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
+          <p class="em-dl em-links"><a href={withBase("/about/")}>About</a><a href={withBase("/projects/#experience")}>Work</a></p>
+          <div class="em-bar"><button type="button" class="em-btn em-btn-ghost" data-g-again>Play again</button><button type="button" class="em-btn em-btn-ghost" data-g-exit>Back to the map</button></div>
+        </div>
+      </div>
+    </div>
+    <p class="em-quick">Prefer to go straight there? <a href={withBase("/about/")}>About</a> · <a href={withBase("/projects/#experience")}>Work</a> · <a href={withBase("/projects/#showcase")}>Engineering Showcase</a></p>
+  </div>
+</section>
+
+<style is:global>
+  .em { position: relative; z-index: 1; padding: 2.5rem 0 6.5rem; color: #F5F1E8; }
+  .em-head { padding-top: 1rem; }
+  .em-title { margin-bottom: 1rem; }
+  .em-lede { margin: 0 0 1.8rem; max-width: 40rem; color: #C9CEDA; font-size: 1.05rem; line-height: 1.55; }
+  .em-layout { display: grid; gap: 1.25rem; }
+  @media (min-width: 960px) { .em-layout { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); align-items: start; gap: 1.75rem; } }
+  .em-map { position: relative; }
+  .em-svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+  .em-grid { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.2rem .9rem; }
+  @media (min-width: 640px) { .em-grid { gap: 3.2rem 3.2rem; } }
+  .em-card { position: relative; padding: .8rem .8rem .95rem; border-radius: 1rem; border: 1px solid #2a3957; background: linear-gradient(160deg, #182235, #0e1421); transition: border-color .4s, box-shadow .4s; min-width: 0; }
+  @media (min-width: 640px) { .em-card { padding: 1.05rem 1.1rem 1.2rem; } }
+  .em-card.is-on { border-color: #76E2C2; box-shadow: 0 0 0 1px rgba(118,226,194,.35), 0 18px 50px -20px rgba(118,226,194,.45); }
+  .em-h3 { margin: 0; font-size: 1rem; line-height: 1.2; }
+  .em-area { display: block; width: 100%; min-height: 44px; padding: .5rem .65rem; text-align: left; font: inherit; font-weight: 800; font-size: .95rem; line-height: 1.2; color: #F5F1E8; background: rgba(184,170,255,.12); border: 1px solid rgba(184,170,255,.45); border-radius: .65rem; cursor: pointer; transition: background-color .3s, border-color .3s; }
+  @media (min-width: 640px) { .em-area { font-size: 1.1rem; padding: .55rem .8rem; } }
+  .em-area:hover { background: rgba(184,170,255,.22); }
+  .em-area[aria-pressed="true"] { background: #76E2C2; border-color: #76E2C2; color: #0C1018; }
+  .em-area:focus-visible, .em-btn:focus-visible, .em-panel a:focus-visible, .em-act:focus-visible { outline: 3px solid #B8AAFF; outline-offset: 2px; }
+  .em-tag { margin: .55rem 0 .6rem .1rem; font-size: .74rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: #8e97ad; }
+  .em-nodes { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: .45rem .5rem; }
+  .em-node { padding: .3rem .6rem; border-radius: 999px; border: 1px solid #36466a; background: #0f1626; color: #E4E1D8; font-size: .78rem; font-weight: 600; line-height: 1.2; transition: background-color .35s, border-color .35s, color .35s, box-shadow .35s; }
+  @media (min-width: 640px) { .em-node { font-size: .86rem; padding: .35rem .75rem; } }
+  .em-node.is-linked { border-color: #76E2C2; color: #fff; background: #123a37; }
+  .em-node[data-state="ok"], .em-area[data-state="ok"] { border-color: #76E2C2; background: #123a37; color: #fff; box-shadow: 0 0 14px -2px rgba(118,226,194,.7); }
+  .em-node[data-state="bad"], .em-area[data-state="bad"] { border-color: #FF7A7A; background: #3a1a22; color: #fff; box-shadow: 0 0 14px -2px rgba(255,122,122,.7); }
+  .em-node[data-state="warn"], .em-area[data-state="warn"] { border-color: #F5B14C; background: #3a2c14; color: #fff; }
+  .em-node.is-hit { animation: em-hit .6s ease-out; }
+  @keyframes em-hit { 0% { transform: scale(1.14); } 100% { transform: none; } }
+  .em-edge { fill: none; stroke: rgba(142,151,173,.4); stroke-width: 1.5; stroke-dasharray: 2 6; stroke-linecap: round; transition: stroke .4s; }
+  .em-edge.on { stroke: #76E2C2; stroke-width: 2.4; stroke-dasharray: 10 7; animation: em-flow 1.1s linear infinite; }
+  .em-edge.on.bad { stroke: #FF7A7A; }
+  .em-glow { fill: none; stroke: #76E2C2; stroke-width: 9; stroke-linecap: round; opacity: 0; transition: opacity .4s; }
+  .em-glow.on { opacity: .28; }
+  .em-glow.on.bad { stroke: #FF7A7A; }
+  @keyframes em-flow { to { stroke-dashoffset: -34; } }
+  .em-orbs circle { fill: #F5F1E8; }
+  .em-panel { position: relative; padding: 1.2rem 1.2rem 1.3rem; border-radius: 1rem; border: 1px solid #2a3957; background: rgba(24,34,53,.92); min-width: 0; }
+  @media (min-width: 960px) { .em-panel { position: sticky; top: 6rem; } }
+  .em-detail[hidden] { display: none; }
+  .em-dh { margin: 0 0 .4rem; font-size: clamp(1.25rem, 3vw, 1.6rem); font-weight: 800; letter-spacing: -.02em; line-height: 1.15; color: #F5F1E8; }
+  .em-dh:focus { outline: none; }
+  .em-dt { margin: 0 0 .8rem; color: #D3D7E2; line-height: 1.5; }
+  .em-ex { margin: 0 0 .8rem; color: #D3D7E2; line-height: 1.5; font-size: .95rem; padding-left: .8rem; border-left: 3px solid #76E2C2; }
+  .em-ex strong { display: block; margin-bottom: .15rem; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; color: #76E2C2; }
+  .em-dl { margin: 0 0 .5rem; font-weight: 700; }
+  .em-panel a { color: #76E2C2; text-underline-offset: 3px; display: inline-flex; min-height: 44px; align-items: center; }
+  .em-start { margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #2a3957; display: flex; flex-wrap: wrap; gap: .6rem 1rem; align-items: center; justify-content: space-between; }
+  .em-start p { margin: 0; flex: 1 1 14rem; color: #C9CEDA; font-size: .9rem; line-height: 1.4; }
+  .em-start strong { display: block; color: #B8AAFF; font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; }
+  .em-btn { min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 2px solid #76E2C2; background: #76E2C2; color: #0C1018; font: inherit; font-weight: 800; cursor: pointer; display: inline-flex; align-items: center; }
+  .em-btn:hover { background: #B8AAFF; border-color: #B8AAFF; }
+  .em-btn-ghost { background: transparent; color: #F5F1E8; border-color: #4a5a88; }
+  .em-btn-ghost:hover { background: rgba(184,170,255,.18); border-color: #B8AAFF; }
+  .em-panel a.em-btn-link { background: #76E2C2; color: #0C1018; padding: .5rem 1.1rem; border-radius: 1.4rem; text-decoration: none; font-weight: 800; }
+  .em-links { display: flex; gap: 1.2rem; }
+  .em-step { margin: 0 0 .3rem; font-size: .74rem; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: #B8AAFF; }
+  .em-problem { margin: 0 0 .9rem; color: #F5F1E8; line-height: 1.5; padding: .6rem .8rem; border-radius: .6rem; border: 1px solid rgba(255,122,122,.5); background: rgba(255,122,122,.1); }
+  .em-actions { display: grid; gap: .5rem; margin-bottom: .8rem; }
+  .em-act { min-height: 44px; padding: .5rem .8rem; text-align: left; font: inherit; font-weight: 700; color: #F5F1E8; background: #182235; border: 1px solid #4a5a88; border-radius: .6rem; cursor: pointer; }
+  .em-act:hover:not(:disabled) { border-color: #B8AAFF; background: #1f2b45; }
+  .em-act:disabled { opacity: .55; cursor: default; }
+  .em-act.is-picked { opacity: 1; border-color: #B8AAFF; }
+  .em-say { margin: 0 0 .8rem; min-height: 1.5em; font-weight: 600; line-height: 1.5; color: #F5F1E8; }
+  .em-say.ok { color: #9FF0D6; } .em-say.bad { color: #FFB0B0; }
+  .em-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: .4rem; }
+  .em-bar [hidden] { display: none; }
+  .em-verified { color: #76E2C2; font-size: clamp(1.7rem, 4vw, 2.2rem); }
+  .em-quick { margin: 1.4rem 0 0; color: #AEB4C4; font-size: .95rem; }
+  .em-quick a { color: #76E2C2; }
+  .em[data-js] [data-detail][hidden] { display: none; }
+  /* Wrong answer: steady red pipeline, no flashing */
+  .em-map[data-alert] .em-card { border-color: #FF7A7A; box-shadow: 0 0 0 1px rgba(255,122,122,.35), 0 18px 50px -22px rgba(255,90,90,.5); }
+  .em-map[data-alert] .em-node, .em-map[data-alert] .em-area { border-color: #FF7A7A; background: #3a1a22; color: #fff; }
+  .em-map[data-alert] .em-edge.on, .em-map[data-alert] .em-glow.on { stroke: #FF7A7A; }
+  .em-say.bad { padding: .55rem .75rem; border-left: 4px solid #FF7A7A; background: rgba(255,122,122,.12); border-radius: .4rem; }
+  .em-retry { background: #FF7A7A; border-color: #FF7A7A; color: #20080c; padding: 0 1.4rem; box-shadow: 0 0 0 4px rgba(255,122,122,.25); }
+  .em-retry:hover { background: #ffa0a0; border-color: #ffa0a0; }
+  /* Correct answer: one green pulse through the completed step */
+  .em-map[data-pass] .em-node[data-state="ok"] { animation: em-pass .9s ease-out 1; }
+  @keyframes em-pass { 0% { box-shadow: 0 0 0 0 rgba(118,226,194,.9); } 100% { box-shadow: 0 0 0 14px rgba(118,226,194,0); } }
+  /* Release verified: one-time ring and rising sparks */
+  .em-verified { position: relative; display: inline-block; }
+  .em-verified::before { content: ""; position: absolute; left: 50%; top: 50%; width: 1em; height: 1em; margin: -.5em 0 0 -.5em; border-radius: 50%; border: 2px solid #76E2C2; opacity: 0; animation: em-ring 1.4s ease-out 1; pointer-events: none; }
+  .em-verified::after { content: "✦  ✧  ✦"; position: absolute; left: 0; right: 0; top: -1.1em; text-align: center; font-size: .6em; letter-spacing: .4em; color: #B8AAFF; opacity: 0; animation: em-spark 1.6s ease-out 1; pointer-events: none; }
+  @keyframes em-ring { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(9); } }
+  @keyframes em-spark { 0% { opacity: 0; transform: translateY(.6em); } 30% { opacity: 1; } 100% { opacity: 0; transform: translateY(-.6em); } }
+  @media (prefers-reduced-motion: reduce) { .em-map[data-pass] .em-node { animation: none; } .em-verified::before, .em-verified::after { animation: none; display: none; } }
+  @media (prefers-reduced-motion: reduce) { .em-edge.on { animation: none; } .em-node.is-hit { animation: none; } .em-card, .em-node, .em-area { transition: none; } }
+</style>
+
+<script>
+  import { sfx } from "../scripts/sfx";
+  type Step = string[];
+  type Tone = "" | "bad";
+  const EDGES: Record<string, [string, string]> = {
+    "src-build": ["source", "build"], "build-test": ["build", "test"], "test-k8s": ["test", "k8s"], "k8s-cloud": ["k8s", "cloud"],
+    "k8s-helm": ["k8s", "helm"], "k8s-rke": ["k8s", "rke"], "k8s-env": ["k8s", "env"],
+    "cloud-aws": ["cloud", "aws"], "cloud-gcp": ["cloud", "gcp"], "cloud-onprem": ["cloud", "onprem"],
+    "auto-mig": ["auto", "mig"], "auto-diag": ["auto", "diag"], "diag-build": ["diag", "build"], "mig-cloud": ["mig", "cloud"],
+  };
+  const AREA_ROUTE: Record<string, Step[]> = {
+    cicd: [["src-build"], ["build-test"], ["test-k8s"], ["k8s-cloud"]],
+    k8s: [["test-k8s"], ["k8s-helm", "k8s-rke", "k8s-env"]],
+    cloud: [["k8s-cloud"], ["cloud-aws", "cloud-gcp", "cloud-onprem"]],
+    auto: [["auto-mig", "auto-diag"], ["diag-build", "mig-cloud"]],
+  };
+  const FULL: Step[] = [["src-build"], ["build-test"], ["test-k8s"], ["k8s-cloud"]];
+  type Act = { label: string; ok: boolean; say: string; steps: Step[]; nodes: Record<string, string> };
+  type Stage = { title: string; problem: string; start: Record<string, string>; steps: Step[]; actions: Act[]; fact: string; href: string; cta: string };
+  // Fictional incidents. Each stage reuses nodes from the map above.
+  const STAGES: Stage[] = [
+    {
+      title: "Fix a failed build", problem: "Build #214 failed: tests cannot resolve a package from a stale dependency cache.",
+      start: { source: "ok", build: "bad", test: "", k8s: "", cloud: "" }, steps: [["src-build"]],
+      actions: [
+        { label: "Clear the cache and rebuild", ok: true, say: "Clearing the stale cache let the build resolve its packages, so the tests passed and the release moved on.", steps: [["src-build"], ["build-test"], ["test-k8s"]], nodes: { build: "ok", test: "ok" } },
+        { label: "Skip the failing tests", ok: false, say: "Skipping tests hid the real fault, so the release gate blocked the unverified build.", steps: [["src-build"], ["build-test"]], nodes: { build: "warn", test: "bad" } },
+        { label: "Retry the same build", ok: false, say: "The cache was still stale, so the same build failed again.", steps: [["src-build"]], nodes: { build: "bad" } },
+      ],
+      fact: "At CEI I build reusable GitHub Actions workflows and AI-assisted pipeline diagnostics.", href: "/projects/#experience", cta: "See CEI on Work",
+    },
+    {
+      title: "Recover an unhealthy rollout", problem: "The new release is stuck: pods restart in a loop after a bad config value.",
+      start: { k8s: "bad", helm: "warn", rke: "", env: "bad", cloud: "" }, steps: [["test-k8s"], ["k8s-helm", "k8s-env"]],
+      actions: [
+        { label: "Roll back to the last healthy revision", ok: true, say: "Rolling back restored the last healthy revision, so the pods settled and the environment recovered.", steps: [["k8s-helm"], ["k8s-env", "k8s-rke"]], nodes: { k8s: "ok", helm: "ok", env: "ok", rke: "ok" } },
+        { label: "Scale up to ten replicas", ok: false, say: "More replicas only started more crashing pods and made the problem louder.", steps: [["k8s-env"]], nodes: { env: "bad", k8s: "bad" } },
+        { label: "Delete the pods", ok: false, say: "The pods came back with the same bad config and crashed again.", steps: [["k8s-helm"]], nodes: { helm: "bad", k8s: "bad" } },
+      ],
+      fact: "At Disney Cruise Line I worked on on-prem delivery with Helm and contributed to the Rancher-to-RKE2 migration.", href: "/projects/#experience", cta: "See Disney on Work",
+    },
+    {
+      title: "Validate a migrated repository", problem: "Validation found one missing LFS object compared with the pre-migration baseline.",
+      start: { auto: "", mig: "bad", diag: "", cloud: "" }, steps: [["auto-mig"]],
+      actions: [
+        { label: "Re-push the object, then validate again", ok: true, say: "Re-pushing the object closed the gap, and validation matched the baseline, so handoff could proceed.", steps: [["auto-mig"], ["mig-cloud"]], nodes: { mig: "ok", auto: "ok", cloud: "ok" } },
+        { label: "Mark it migrated and hand off", ok: false, say: "Handing off with a missing object would break the first checkout, so validation blocked it.", steps: [["mig-cloud"]], nodes: { mig: "bad", cloud: "bad" } },
+        { label: "Run validation again unchanged", ok: false, say: "Nothing changed, so validation reported the same missing object.", steps: [["auto-mig"]], nodes: { mig: "bad" } },
+      ],
+      fact: "At CEI I build automation for enterprise GitHub migrations and check each destination against a baseline.", href: "/projects/#showcase", cta: "See the migration explorer",
+    },
+  ];
+
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-em]");
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = "1"; root.setAttribute("data-js", "");
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const $$ = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const NS = "http://www.w3.org/2000/svg";
+    const map = $("[data-map]"), svg = $<HTMLElement>(".em-svg") as unknown as SVGSVGElement, gE = $("[data-edges]") as unknown as SVGGElement, gO = $("[data-orbs]") as unknown as SVGGElement;
+    const nodeEl: Record<string, HTMLElement> = {};
+    $$("[data-node]").forEach((e) => (nodeEl[e.dataset.node!] = e));
+    const cards = $$("[data-card]"), areaBtns = $$<HTMLButtonElement>("[data-area]"), details = $$("[data-detail]");
+    const views = { explore: $("[data-view=explore]"), game: $("[data-view=game]"), done: $("[data-view=done]") };
+    const startBox = $("[data-start]"); startBox.hidden = false;
+    let mode: "explore" | "game" | "done" = "explore";
+
+    // ---------- edges ----------
+    const edgeEl: Record<string, { base: SVGPathElement; glow: SVGPathElement; len: number }> = {};
+    for (const id in EDGES) {
+      const glow = document.createElementNS(NS, "path"), base = document.createElementNS(NS, "path");
+      glow.setAttribute("class", "em-glow"); glow.setAttribute("filter", "url(#em-blur)"); base.setAttribute("class", "em-edge");
+      gE.append(glow, base); edgeEl[id] = { base, glow, len: 0 };
+    }
+    const edgePoint = (r: DOMRect, tx: number, ty: number, mr: DOMRect) => {
+      const cx = r.left + r.width / 2 - mr.left, cy = r.top + r.height / 2 - mr.top, dx = tx - cx, dy = ty - cy;
+      const k = Math.min(dx ? (r.width / 2 + 3) / Math.abs(dx) : 1e9, dy ? (r.height / 2 + 3) / Math.abs(dy) : 1e9);
+      return [cx + dx * k, cy + dy * k];
+    };
+    function layout() {
+      const mr = map.getBoundingClientRect(); if (!mr.width) return;
+      svg.setAttribute("viewBox", `0 0 ${mr.width} ${mr.height}`);
+      for (const id in EDGES) {
+        const [a, b] = EDGES[id], ra = nodeEl[a].getBoundingClientRect(), rb = nodeEl[b].getBoundingClientRect();
+        const ca = [ra.left + ra.width / 2 - mr.left, ra.top + ra.height / 2 - mr.top], cb = [rb.left + rb.width / 2 - mr.left, rb.top + rb.height / 2 - mr.top];
+        const [sx, sy] = edgePoint(ra, cb[0], cb[1], mr), [ex, ey] = edgePoint(rb, ca[0], ca[1], mr), dx = ex - sx, dy = ey - sy;
+        const d = Math.abs(dx) > Math.abs(dy) * 1.2 ? `M${sx} ${sy} C${sx + dx * 0.5} ${sy},${ex - dx * 0.5} ${ey},${ex} ${ey}` : `M${sx} ${sy} C${sx} ${sy + dy * 0.5},${ex} ${ey - dy * 0.5},${ex} ${ey}`;
+        const e = edgeEl[id]; e.base.setAttribute("d", d); e.glow.setAttribute("d", d); e.len = e.base.getTotalLength();
+      }
+    }
+
+    // ---------- route state and pulses ----------
+    const STEP = 900, PAUSE = 800;
+    let steps: Step[] = [], tone: Tone = "", loop = true, t0 = 0, raf = 0, visible = false;
+    const orbs: SVGCircleElement[] = [];
+    const orbAt = (n: number) => { while (orbs.length <= n) { const c = document.createElementNS(NS, "circle"); c.setAttribute("r", "0"); gO.append(c); orbs.push(c); } return orbs[n]; };
+    function paintEdges() {
+      const on = new Set(steps.flat());
+      for (const id in edgeEl) { const o = on.has(id); for (const p of [edgeEl[id].base, edgeEl[id].glow]) { p.classList.toggle("on", o); p.classList.toggle("bad", o && tone === "bad"); } }
+      const linked = new Set<string>(); on.forEach((id) => EDGES[id].forEach((n) => linked.add(n)));
+      for (const n in nodeEl) nodeEl[n].classList.toggle("is-linked", linked.has(n) && !nodeEl[n].dataset.state);
+    }
+    function setRoute(s: Step[], o: { tone?: Tone; loop?: boolean } = {}) {
+      steps = s; tone = o.tone ?? ""; loop = o.loop ?? true; t0 = performance.now(); paintEdges();
+      orbs.forEach((c) => c.setAttribute("r", "0")); kick();
+    }
+    function frame(now: number) {
+      raf = 0; if (!visible || document.hidden || reduced) return;
+      const T = steps.length * STEP, cyc = loop ? T + PAUSE : T, el = now - t0;
+      let n = 0;
+      if (steps.length && (loop || el < T)) {
+        const ph = el % cyc;
+        steps.forEach((ids, i) => ids.forEach((id) => {
+          const u = (ph - i * STEP) / STEP; if (u < 0 || u > 1.25 || !edgeEl[id].len) return;
+          for (let k = 0; k < 5; k++) {
+            const uu = u - k * 0.08; if (uu < 0 || uu > 1) continue;
+            const pt = edgeEl[id].base.getPointAtLength(edgeEl[id].len * uu), c = orbAt(n++);
+            c.setAttribute("cx", pt.x.toFixed(1)); c.setAttribute("cy", pt.y.toFixed(1)); c.setAttribute("r", String(4 - k * 0.6));
+            c.style.fill = tone === "bad" ? "#FF9A9A" : "#F5F1E8";
+          }
+        }));
+      }
+      for (; n < orbs.length; n++) orbs[n].setAttribute("r", "0");
+      if (loop || el < T + 100) raf = requestAnimationFrame(frame);
+    }
+    function kick() { if (!raf && visible && !reduced) raf = requestAnimationFrame(frame); }
+    new IntersectionObserver((es) => { visible = es.some((e) => e.isIntersecting); kick(); }, { rootMargin: "80px" }).observe(map);
+
+    // ---------- explore ----------
+    function setState(m: Record<string, string>) {
+      for (const n in m) {
+        const el = nodeEl[n]; if (!el) continue;
+        const was = el.dataset.state || "";
+        if (m[n]) el.dataset.state = m[n]; else delete el.dataset.state;
+        if (m[n] && m[n] !== was && !reduced) { el.classList.remove("is-hit"); void el.offsetWidth; el.classList.add("is-hit"); }
+      }
+    }
+    const clearStates = () => { for (const n in nodeEl) delete nodeEl[n].dataset.state; };
+    let current = "";
+    function select(id: string) {
+      if (mode !== "explore") return; current = id;
+      areaBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.area === id)));
+      cards.forEach((c) => c.classList.toggle("is-on", c.dataset.card === id));
+      details.forEach((d) => (d.hidden = d.dataset.detail !== id));
+      setRoute(AREA_ROUTE[id], { loop: true });
+    }
+    areaBtns.forEach((b) => { b.addEventListener("click", () => select(b.dataset.area!)); b.addEventListener("focus", () => select(b.dataset.area!)); });
+
+    // ---------- Ship the Release ----------
+    const g = (s: string) => $(s);
+    const stepEl = g("[data-g-step]"), titleEl = g("[data-g-title]"), probEl = g("[data-g-problem]"), actsEl = g("[data-g-actions]"), sayEl = g("[data-g-say]"), afterEl = g("[data-g-after]");
+    const factEl = g("[data-g-fact]"), linkEl = g("[data-g-link]") as HTMLAnchorElement, retryBtn = g("[data-g-retry]"), nextBtn = g("[data-g-next]");
+    let stage = 0, locked = false;
+    const base = document.querySelector("base")?.getAttribute("href") || import.meta.env.BASE_URL || "/";
+    const withBase = (p: string) => (base.endsWith("/") ? base.slice(0, -1) : base) + p;
+    function show(v: "explore" | "game" | "done") { mode = v; (Object.keys(views) as (keyof typeof views)[]).forEach((k) => (views[k].hidden = k !== v)); areaBtns.forEach((b) => (b.toggleAttribute("aria-disabled", v !== "explore"))); }
+    function toPanel() { if (innerWidth < 960) { const r = $("[data-panel]").getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) $("[data-panel]").scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }); } }
+    function loadStage() {
+      const s = STAGES[stage]; locked = false;
+      clearStates(); cards.forEach((c) => c.classList.remove("is-on")); areaBtns.forEach((b) => b.setAttribute("aria-pressed", "false"));
+      for (let i = 0; i < stage; i++) setState(STAGES[i].actions.find((a) => a.ok)!.nodes);
+      setState(s.start); setRoute(s.steps, { loop: true, tone: "bad" });
+      stepEl.textContent = `Stage ${stage + 1} of ${STAGES.length}`; titleEl.textContent = s.title; probEl.textContent = s.problem;
+      map.removeAttribute("data-alert"); map.removeAttribute("data-pass"); sayEl.textContent = ""; sayEl.className = "em-say"; afterEl.hidden = true; retryBtn.hidden = true; nextBtn.hidden = true;
+      actsEl.replaceChildren(...s.actions.map((a, i) => { const b = document.createElement("button"); b.type = "button"; b.className = "em-act"; b.textContent = a.label; b.addEventListener("click", () => choose(i, b)); return b; }));
+    }
+    function choose(i: number, btn: HTMLButtonElement) {
+      if (locked) return; locked = true;
+      const s = STAGES[stage], a = s.actions[i];
+      [...actsEl.children].forEach((b) => { (b as HTMLButtonElement).disabled = true; b.classList.toggle("is-picked", b === btn); });
+      setState(a.nodes); setRoute(a.steps, { loop: false, tone: a.ok ? "" : "bad" });
+      sayEl.textContent = a.ok ? a.say : `Check failed: ${a.say}`; sayEl.className = `em-say ${a.ok ? "ok" : "bad"}`;
+      if (a.ok) {
+        map.setAttribute("data-pass", ""); sfx.play("ok");
+        factEl.textContent = s.fact; linkEl.textContent = `${s.cta} →`; linkEl.href = withBase(s.href); afterEl.hidden = false;
+        nextBtn.textContent = stage === STAGES.length - 1 ? "Verify the release" : "Next stage"; nextBtn.hidden = false; nextBtn.focus({ preventScroll: true });
+      } else { map.setAttribute("data-alert", ""); sfx.play("bad"); retryBtn.hidden = false; retryBtn.focus({ preventScroll: true }); }
+      toPanel();
+    }
+    function finish() {
+      show("done"); map.removeAttribute("data-alert"); map.removeAttribute("data-pass"); sfx.play("win"); clearStates(); setState({ source: "ok", build: "ok", test: "ok", k8s: "ok", helm: "ok", rke: "ok", env: "ok", cloud: "ok", mig: "ok", auto: "ok", diag: "ok", aws: "ok", gcp: "ok", onprem: "ok" });
+      cards.forEach((c) => c.classList.add("is-on")); setRoute(FULL, { loop: false }); toPanel(); g("[data-g-done]").focus({ preventScroll: true });
+    }
+    function begin() { stage = 0; show("game"); loadStage(); toPanel(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); }
+    function exit() { map.removeAttribute("data-alert"); map.removeAttribute("data-pass"); show("explore"); clearStates(); cards.forEach((c) => c.classList.remove("is-on")); select(current || "cicd"); }
+    g("[data-g-start]").addEventListener("click", begin);
+    retryBtn.addEventListener("click", () => { loadStage(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); });
+    nextBtn.addEventListener("click", () => { if (stage === STAGES.length - 1) finish(); else { stage++; loadStage(); (actsEl.firstElementChild as HTMLElement | null)?.focus({ preventScroll: true }); } });
+    $$("[data-g-exit]").forEach((b) => b.addEventListener("click", exit));
+    g("[data-g-again]").addEventListener("click", begin);
+    document.addEventListener("em:try", () => { if (mode === "explore") begin(); });
+
+    new ResizeObserver(layout).observe(map);
+    document.fonts?.ready.then(layout);
+    layout();
+    select("cicd");
+  }
+  document.addEventListener("astro:page-load", init);
+  if (document.readyState !== "loading") init();
+</script>
