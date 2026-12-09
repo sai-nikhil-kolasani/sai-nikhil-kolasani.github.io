@@ -2,6 +2,9 @@
 import { withBase } from "../lib";
 import { CHAPTERS, WELCOME_TEXT, WELCOME_AUDIO } from "../chapters";
 import { DISPLAY_NAME, POSITIONING, ABOUT_PHOTO } from "../config";
+import { execSync } from "node:child_process";
+let BUILD = "unknown";
+try { BUILD = `${execSync("git rev-parse --short HEAD").toString().trim()} @ ${new Date().toISOString().slice(11, 19)}Z`; } catch { /* diagnostic only */ }
 const PORTRAIT = ABOUT_PHOTO || "/images/about-photo.jpg";
 const { variant = "dark" } = Astro.props;
 // Split the display name into letter spans for the entrance. The H1 keeps its real text via aria-label.
@@ -14,7 +17,7 @@ const L3 = splitLine("Kolasani");
 
 <script is:inline>document.documentElement.classList.add("js-motion")</script>
 <style is:inline set:html={`@font-face{font-family:"Instrument Serif";font-style:normal;font-weight:400;font-display:swap;src:url(${withBase("/fonts/instrument-serif-normal.woff2")}) format("woff2")}@font-face{font-family:"Instrument Serif";font-style:italic;font-weight:400;font-display:swap;src:url(${withBase("/fonts/instrument-serif-italic.woff2")}) format("woff2")}`} />
-<section class:list={["hero", variant === "lab" && "hero--lab"]} aria-labelledby="hero-h">
+<section class:list={["hero", variant === "lab" && "hero--lab"]} aria-labelledby="hero-h" data-build={BUILD}>
   {variant === "lab" && (
     <svg class="nm-defs" width="0" height="0" aria-hidden="true" focusable="false">
       <defs>
@@ -517,13 +520,30 @@ const L3 = splitLine("Kolasani");
   // The name's own cue on the gesture that unlocks audio; one per gesture even if several events report it.
   const q = new URLSearchParams(location.search);
   const diag = q.get("audio") === "diagnostic";
-  let diagBox: HTMLElement | null = null;
+  // Temporary diagnostic panel. The last page click is always the first line so it cannot be cut off.
+  const dg = { last: "no click yet", name: "no", resumed: "no", started: "no", test: "not pressed" };
+  let diagBox: HTMLElement | null = null, diagText: HTMLElement | null = null;
+  const render = () => { if (diagText) diagText.textContent = `AUDIO DIAGNOSTIC (temporary)\nbuild: ${document.querySelector<HTMLElement>(".hero")?.dataset.build ?? "?"}\nlast click: ${dg.last}\nname click received: ${dg.name}\naudio resumed: ${dg.resumed}\ncue started: ${dg.started}\ntest cue: ${dg.test}`; };
   if (diag) {
-    diagBox = document.createElement("pre");
-    diagBox.setAttribute("aria-live", "polite");
-    diagBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;margin:0;padding:8px 10px;max-width:calc(100vw - 16px);font:12px/1.45 ui-monospace,monospace;color:#fff;background:rgba(12,16,24,.92);border-radius:8px;pointer-events:none;white-space:pre-wrap";
-    diagBox.textContent = "AUDIO DIAGNOSTIC (temporary)\nclick the name: it plays the workflow Run cue\nname click received: no\naudio resumed: no\ncue started: no\n(clicks anywhere are also listed below)";
+    diagBox = document.createElement("div");
+    diagBox.style.cssText = "position:fixed;left:8px;bottom:8px;z-index:99999;max-width:calc(100vw - 16px);padding:8px 10px;font:12px/1.45 ui-monospace,monospace;color:#fff;background:rgba(12,16,24,.94);border-radius:8px";
+    diagText = document.createElement("pre");
+    diagText.setAttribute("aria-live", "polite");
+    diagText.style.cssText = "margin:0 0 6px;white-space:pre-wrap;pointer-events:none";
+    const tb = document.createElement("button");
+    tb.type = "button"; tb.textContent = "Play test cue";
+    tb.style.cssText = "font:600 12px ui-monospace,monospace;padding:6px 10px;border-radius:6px;border:1px solid #F3D6A0;background:#F3D6A0;color:#120C29;cursor:pointer";
+    // Same calls and event as Run the workflow (sfx.stop, then the start cue) but nothing else of the workflow runs.
+    tb.addEventListener("click", () => {
+      const before = sfx.info().started, t0 = performance.now();
+      sfx.stop(); sfx.play("start");
+      let done = false;
+      const tick = () => { if (done) return; const i = sfx.info(); done = i.started > before; dg.test = i.started > before ? `started ${Math.round(performance.now() - t0)} ms after click (context ${i.state})` : `not started yet (context ${i.state})`; render(); };
+      tick(); for (let ms = 50; ms <= 2000; ms += 50) setTimeout(tick, ms);
+    });
+    diagBox.append(diagText, tb);
     document.body.append(diagBox);
+    render();
   }
   const report = (via: string, before: number, t0: number) => {
     if (!diagBox) return;
@@ -532,7 +552,10 @@ const L3 = splitLine("Kolasani");
       const i = sfx.info(), now = Math.round(performance.now() - t0);
       if (resumedAt < 0 && i.state === "running") resumedAt = now;
       if (startedAt < 0 && i.started > before) startedAt = now;
-      diagBox!.textContent = `AUDIO DIAGNOSTIC (temporary)\nname click received: yes (${via}, ${nameEl?.classList.contains("nm-particles") ? "particle canvas" : "glass letters"})\naudio resumed: ${resumedAt >= 0 ? "yes, " + resumedAt + " ms after click" : "not yet"} (context ${i.state})\ncue started: ${startedAt >= 0 ? "yes, " + startedAt + " ms after click" : "not yet"} (queued ${i.queued})${lastDoc ? "\n" + lastDoc : ""}`;
+      dg.name = `yes (${via}, ${nameEl?.classList.contains("nm-particles") ? "particle canvas" : "glass letters"})`;
+      dg.resumed = `${resumedAt >= 0 ? "yes, " + resumedAt + " ms after click" : "not yet"} (context ${i.state})`;
+      dg.started = `${startedAt >= 0 ? "yes, " + startedAt + " ms after click" : "not yet"} (queued ${i.queued})`;
+      render();
     };
     show();
     for (let ms = 50; ms <= 2000; ms += 50) setTimeout(show, ms);
@@ -545,22 +568,31 @@ const L3 = splitLine("Kolasani");
   // against the name's own line boxes, so neither the particle canvas, an overlay nor a pointer-events rule can hide a click.
   // The page-level unlock in sfx.ts runs first on the same event. pointerup and click both report a gesture; one cue per gesture.
   const onName = (x: number, y: number) => {
+    let idx = 0;
     for (const line of document.querySelectorAll<HTMLElement>(".hero--lab .hero-l2, .hero--lab .hero-l3")) {
+      idx++;
       const words = line.querySelectorAll<HTMLElement>(".nw");
       if (!words.length) continue;
       const m = line.getBoundingClientRect(), f = words[0].getBoundingClientRect(), l = words[words.length - 1].getBoundingClientRect();
-      if (x >= f.left - 8 && x <= l.right + 8 && y >= m.top - 8 && y <= m.bottom + 8) return true;
+      if (x >= f.left - 8 && x <= l.right + 8 && y >= m.top - 8 && y <= m.bottom + 8) return idx;
     }
-    return false;
+    return 0;
   };
-  let lastDoc = "";
   const gesture = (e: MouseEvent | PointerEvent) => {
-    const inside = onName(e.clientX, e.clientY);
+    const line = onName(e.clientX, e.clientY);
     const tg = e.target instanceof Element ? e.target.closest("a,button") : null;
-    if (diagBox && e.type === "click") lastDoc = `document click seen at ${Math.round(e.clientX)},${Math.round(e.clientY)}: ${inside ? "on the name" : "not on the name"}`;
-    if (inside && !tg) nameCue(e.type);
-    else if (diagBox) diagBox.textContent = diagBox.textContent!.replace(/\n(document click.*)?$/, "") + (lastDoc ? "\n" + lastDoc : "");
+    if (inside_(line, tg)) nameCue(e.type);
   };
+  const inside_ = (line: number, tg: Element | null) => line > 0 && !tg;
+  // Every click on the page updates the diagnostic's first readout line.
+  addEventListener("click", (e) => {
+    if (!diagBox) return;
+    const t = e.target instanceof Element ? e.target : null, line = onName(e.clientX, e.clientY);
+    const under = document.elementFromPoint(e.clientX, e.clientY);
+    const d = (n: Element | null) => n ? n.tagName.toLowerCase() + (typeof n.className === "string" && n.className ? "." + n.className.trim().split(/\s+/)[0] : "") : "none";
+    dg.last = `${Math.round(e.clientX)},${Math.round(e.clientY)} target ${d(t)} under ${d(under)} | in name: ${line === 1 ? "line SAI NIKHIL" : line === 2 ? "line KOLASANI" : "no"}`;
+    render();
+  }, { capture: true, passive: true });
   addEventListener("click", gesture, { capture: true, passive: true });
   addEventListener("pointerup", (e) => { if (e.pointerType === "mouse" || Math.hypot(e.clientX - tapX, e.clientY - tapY) <= 10) gesture(e); }, { capture: true, passive: true });
   addEventListener("pointerdown", (e) => { tapX = e.clientX; tapY = e.clientY; }, { capture: true, passive: true });
