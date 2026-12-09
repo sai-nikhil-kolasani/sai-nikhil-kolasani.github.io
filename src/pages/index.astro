@@ -18,13 +18,27 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
       <div class="wrap grid items-center gap-10 md:grid-cols-2">
         <div>
           <p class="eyebrow">Work</p>
-          <h2 id="work-h" class="h-section !mb-4">Migrations, delivery, and local-first AI</h2>
+          <h2 id="work-h" class="h-section !mb-4" data-reveal>Migrations, delivery, and local-first AI</h2>
           <p class="text-mute">Reusable tooling plans enterprise repository migrations, transfers Git history, and validates the destination before handoff to repository owners.</p>
           <p class="mt-4 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
         </div>
         <WorkTeaser />
       </div>
       <div class="wrap">
+        <div class="jp" data-reveal>
+          <p class="eyebrow">Career journey</p>
+          <h3 class="jp-h">From Guntur to the United States, one role at a time</h3>
+          <ol class="jp-route" aria-label="Career journey preview">
+            <li><b>ANU</b><span>Engineering, 2014–2018</span></li>
+            <li><b>Valdel</b><span>DevOps / SysAdmin</span></li>
+            <li><b>Synchrony</b><span>DevOps Engineer</span></li>
+            <li><b>Wichita State</b><span>Master's, research</span></li>
+            <li><b>Scholar</b><span>DevOps Engineer</span></li>
+            <li><b>Disney</b><span>Platform delivery</span></li>
+            <li><b>CEI</b><span>AI DevOps</span></li>
+          </ol>
+          <p class="mt-5 font-semibold"><a class="jp-link" href={withBase("/projects/#experience")}>Explore my journey →</a></p>
+        </div>
         <ul class="case-previews">
           <li>
             <a class="case-card" href={withBase("/projects/ayyan-scribe/")}>
@@ -65,6 +79,18 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
   .e2w-orb { position: absolute; left: 0; top: 0; width: 22px; height: 22px; margin: -11px 0 0 -11px; border-radius: 50%; z-index: 2; pointer-events: none; background: radial-gradient(circle at 35% 30%, #F5F1E8, #76E2C2 45%, #2f8d77); box-shadow: 0 0 18px 6px rgba(118,226,194,.55); will-change: transform; }
   .e2w-work { padding-top: 7rem; position: relative; border-top: 0; }
   .stack-layer.is-lit { border-color: #76E2C2; box-shadow: 0 0 0 2px rgba(118,226,194,.55), 10px 14px 24px rgba(12,16,24,.14); }
+  .jp { margin-top: 2.5rem; padding: 1.5rem; border-radius: 1rem; background: #0C1018; color: #F5F1E8; }
+  .jp .eyebrow { color: #76E2C2; }
+  .jp-h { color: #F5F1E8; font-size: clamp(1.3rem, 3.4vw, 2rem); font-weight: 800; line-height: 1.15; margin: .2rem 0 1.2rem; max-width: 28ch; }
+  .jp-route { list-style: none; margin: 0; padding: 0 0 0 1.1rem; border-left: 2px solid #76E2C2; display: grid; gap: .7rem; }
+  .jp-route li { position: relative; display: flex; flex-wrap: wrap; gap: .2rem .7rem; }
+  .jp-route li::before { content: ""; position: absolute; left: -1.5rem; top: .45rem; width: 10px; height: 10px; border-radius: 50%; background: #B8AAFF; box-shadow: 0 0 10px #B8AAFF; }
+  .jp-route span { color: #C9CEDA; } .jp-route b { color: #F5F1E8; }
+  @media (min-width: 900px) { .jp-route { grid-template-columns: repeat(7, 1fr); border-left: 0; border-top: 2px solid #76E2C2; padding: 1.2rem 0 0; gap: 1rem; } .jp-route li { flex-direction: column; } .jp-route li::before { left: 0; top: -1.7rem; } }
+  .jp-link { color: #76E2C2; }
+  [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  [data-reveal].is-in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { [data-reveal] { opacity: 1; transform: none; transition: none; } }
   .case-previews { list-style: none; margin: 3rem 0 0; padding: 0; display: grid; gap: 1.25rem; }
   @media (min-width: 760px) { .case-previews { grid-template-columns: 1fr 1fr; gap: 1.75rem; } }
   .case-card { display: flex; flex-direction: column; height: 100%; background: #0C1018; color: #F5F1E8; border-radius: 1rem; overflow: hidden; text-decoration: none; box-shadow: 0 18px 40px rgba(12,16,24,.22); }
@@ -87,6 +113,9 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
     const path = root.querySelector<SVGPathElement>("[data-e2w-path]")!, glow = root.querySelector<SVGPathElement>("[data-e2w-glow]")!, orb = root.querySelector<HTMLElement>("[data-e2w-orb]")!;
     const layers = [...root.querySelectorAll<HTMLElement>(".stack-layer")];
     const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const rv = document.querySelectorAll<HTMLElement>("[data-reveal]");
+    if (reduced || !("IntersectionObserver" in window)) rv.forEach((e) => e.classList.add("is-in"));
+    else { const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add("is-in"); io.unobserve(e.target); } }), { threshold: 0.15 }); rv.forEach((e) => io.observe(e)); }
     let len = 0;
     const layout = () => {
       const rr = root.getBoundingClientRect(), first = layers[0]?.getBoundingClientRect();
