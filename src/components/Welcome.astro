@@ -12,17 +12,19 @@ const { variant = "dark" } = Astro.props;
     <div class="hero-intro">
       <div class="hero-id">
         <p class="hero-no" aria-hidden="true">{variant === "lab" ? "Engineering lab · 01" : "01 · Introduction"}</p>
+        <div class="hero-name">
         <h1 id="hero-h" class="hero-title" aria-label={`Meet ${DISPLAY_NAME}`}>
           <span class="mask hero-l1" aria-hidden="true"><span class="hero-meet">Meet</span></span>
           <span class="mask hero-l2" aria-hidden="true"><span class="hero-meet hero-meet-1">Sai Nikhil</span></span>
           <span class="mask hero-l3" aria-hidden="true"><span class="hero-meet hero-meet-2">Kolasani</span></span>
         </h1>
-        <p class="hero-role">{POSITIONING}</p>
-      </div>
       <figure class="hero-portrait">
         <img src={withBase(PORTRAIT)} alt={`Portrait of ${DISPLAY_NAME}`} width="400" height="400" fetchpriority="high" />
         <figcaption class="sr-only">Portrait of {DISPLAY_NAME}</figcaption>
       </figure>
+        </div>
+        <p class="hero-role">{POSITIONING}</p>
+      </div>
     </div>
     <div class="hero-copy">
       <div class="hero-btns hero-actions">
@@ -31,6 +33,7 @@ const { variant = "dark" } = Astro.props;
         <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide Me</button>
         <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
       </div>
+      <slot name="flow" />
 
       <div class="welcome" data-welcome hidden>
         <div class="welcome-row">
@@ -148,10 +151,11 @@ const { variant = "dark" } = Astro.props;
   .hero--lab .hero-intro { display: block; }
   .hero--lab .hero-id { display: block; }
   .hero--lab .hero-title .hero-l1, .hero--lab .hero-title .hero-l2, .hero--lab .hero-title .hero-l3 { display: block; margin-right: 0; }
-  .hero--lab .hero-meet { font-size: clamp(2.5rem, 12.5vw, 4.4rem); line-height: 1; }
+  .hero--lab .hero-name { --fs: clamp(2.8rem, 16vw, 5.6rem); position: relative; }
+  .hero--lab .hero-meet { font-size: var(--fs); line-height: 1; }
   .hero--lab .hero-no { margin: 0 0 .6rem; }
   .hero--lab .hero-role { margin: .9rem 0 0; }
-  .hero--lab .hero-portrait { display: block; box-sizing: border-box; width: 6.5rem; height: 6.5rem; margin: 1.1rem 0 0; padding: 4px; border: 3px solid #0C1018; border-radius: 50%; background: #F5F1E8; overflow: hidden; }
+  .hero--lab .hero-portrait { position: absolute; top: calc(var(--fs) * .1); left: calc(var(--fs) * 2.5); box-sizing: border-box; width: calc(var(--fs) * .8); height: calc(var(--fs) * .8); margin: 0; padding: max(2px, calc(var(--fs) * .03)); border: max(2px, calc(var(--fs) * .035)) solid #0C1018; border-radius: 50%; background: #F5F1E8; overflow: hidden; }
   .hero--lab .hero-portrait img { width: 100%; height: 100%; border: 0; box-shadow: none; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
   .hero--lab .hero-copy { margin-top: 1.1rem; }
   .hero--lab .hero-btns { display: grid; grid-template-columns: repeat(3, max-content); justify-content: start; gap: .5rem; }
@@ -160,8 +164,7 @@ const { variant = "dark" } = Astro.props;
   .hero--lab .hero-ach { grid-column: 1 / -1; justify-self: start; }
   @media (min-width: 900px) {
     .hero--lab .hero-grid { grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); row-gap: 0; align-content: start; grid-template-rows: auto 1fr; }
-    .hero--lab .hero-meet { font-size: clamp(3rem, 5.2vw, 4.8rem); }
-    .hero--lab .hero-portrait { width: 7.5rem; height: 7.5rem; }
+    .hero--lab .hero-name { --fs: clamp(3rem, 6.2vw, 5.6rem); }
     .hero--lab .hero-btns .btn, .hero--lab .hero-btns .btn-light { padding: 0 1.2rem; font-size: 1rem; }
     .hero--lab .hero-btns { gap: .65rem; }
     .hero--lab .hero-stage { align-self: start; margin-top: 0; grid-row: 1 / span 3; }

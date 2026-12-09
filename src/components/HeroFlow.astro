@@ -1,0 +1,154 @@
+---
+const STEPS = [
+  { id: "research", name: "Research", cap: "Scope the problem" },
+  { id: "planning", name: "Planning", cap: "Map the dependencies" },
+  { id: "development", name: "Development", cap: "Prepare a commit" },
+];
+---
+
+<section class="hf" data-hf aria-labelledby="hf-h">
+  <div class="hf-top">
+    <h2 id="hf-h" class="hf-h">From idea to commit</h2>
+    <button type="button" class="hf-run" data-hf-run>Run the workflow</button>
+  </div>
+  <ol class="hf-steps">
+    {STEPS.map((s, i) => (
+      <li class="hf-step" data-hf-step={i}>
+        <span class="hf-vis" aria-hidden="true">
+          {s.id === "research" && (
+            <svg viewBox="0 0 64 44"><circle class="hf-dot" cx="26" cy="22" r="3" /><circle class="hf-ring" cx="26" cy="22" r="14" /><path class="hf-handle" d="M36 32 L46 40" /></svg>
+          )}
+          {s.id === "planning" && (
+            <svg viewBox="0 0 64 44"><path class="hf-edge" d="M12 30 L30 12 L52 26 M30 12 L30 36 M12 30 L30 36 L52 26" /><circle class="hf-node" cx="12" cy="30" r="4" /><circle class="hf-node" cx="30" cy="12" r="4" /><circle class="hf-node" cx="52" cy="26" r="4" /><circle class="hf-node" cx="30" cy="36" r="4" /></svg>
+          )}
+          {s.id === "development" && (
+            <svg viewBox="0 0 64 44"><path class="hf-edge hf-edge-solid" d="M8 22 H56" /><circle class="hf-commit" data-hf-commit cx="32" cy="22" r="7" /></svg>
+          )}
+        </span>
+        <span class="hf-n">{String(i + 1).padStart(2, "0")}</span>
+        <b class="hf-name">{s.name}</b>
+        <span class="hf-cap">{s.cap}</span>
+      </li>
+    ))}
+  </ol>
+  <p class="hf-status" data-hf-status role="status" aria-live="polite">Run the workflow to hand a commit to the pipeline.</p>
+</section>
+
+<style is:global>
+  .hf { margin-top: 1.4rem; padding: 1rem 1rem 1.1rem; border: 2px solid #0C1018; border-radius: 1rem; background: rgba(255,255,255,.6); max-width: 36rem; }
+  .hf-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .6rem; }
+  .hf-h { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5a4fc4; }
+  .hf-run { min-height: 44px; padding: 0 1.1rem; border: 2px solid #0C1018; border-radius: 999px; background: #F5F1E8; color: #0C1018; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
+  .hf-run:hover { background: #0C1018; color: #F5F1E8; }
+  .hf-run:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
+  .hf-run[aria-busy="true"] { background: #5a4fc4; border-color: #5a4fc4; color: #fff; }
+  .hf-steps { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .hf-step { position: relative; display: grid; gap: .1rem; padding: .55rem .6rem .65rem; border: 1.5px solid #c9c3b4; border-radius: .7rem; background: #fff; transition: border-color .4s, background-color .4s, box-shadow .4s; }
+  .hf-step:not(:last-child)::after { content: "→"; position: absolute; right: -.55rem; top: 50%; z-index: 1; transform: translateY(-50%); font-weight: 800; color: #5a4fc4; background: #F5F1E8; border-radius: 50%; width: 1rem; height: 1rem; line-height: 1rem; font-size: .75rem; text-align: center; }
+  .hf-vis svg { display: block; width: 100%; height: 2.6rem; }
+  .hf-n { font-size: .68rem; font-weight: 800; letter-spacing: .12em; color: #6a6f80; }
+  .hf-name { font-size: .95rem; line-height: 1.15; }
+  .hf-cap { font-size: .8rem; line-height: 1.3; color: #3a4153; }
+  .hf-ring, .hf-handle, .hf-edge { fill: none; stroke: #9b96ad; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: stroke .4s, stroke-dashoffset .9s ease, transform .9s ease; }
+  .hf-ring { transform-origin: 26px 22px; }
+  .hf-dot, .hf-node, .hf-commit { fill: #cfcad9; transition: fill .4s, transform .6s cubic-bezier(.2,.8,.2,1); transform-box: fill-box; transform-origin: center; }
+  .hf-edge { stroke-dasharray: 90; stroke-dashoffset: 90; }
+  .hf-edge-solid { stroke-dasharray: none; stroke-dashoffset: 0; }
+  .hf-commit { fill: #fff; stroke: #9b96ad; stroke-width: 2; }
+  /* Beats: .is-on while a step plays, .is-done once it has played */
+  .hf-step.is-on, .hf-step.is-done { border-color: #0C1018; }
+  .hf-step.is-on { background: #efe9ff; box-shadow: 0 0 0 3px rgba(90,79,196,.25); }
+  .is-on .hf-ring, .is-done .hf-ring { stroke: #5a4fc4; transform: scale(.6); }
+  .hf-step:not(.is-on):not(.is-done) .hf-ring { transform: scale(1.35); }
+  .is-on .hf-handle, .is-done .hf-handle { stroke: #0C1018; }
+  .is-on .hf-dot, .is-done .hf-dot, .is-on .hf-node, .is-done .hf-node { fill: #5a4fc4; }
+  .is-on .hf-edge, .is-done .hf-edge { stroke: #5a4fc4; stroke-dashoffset: 0; }
+  .is-on .hf-commit, .is-done .hf-commit { fill: #76E2C2; stroke: #0C1018; }
+  .is-on .hf-commit { transform: scale(1.25); }
+  .hf-commit.is-gone { opacity: 0; }
+  .hf-status { margin: .75rem 0 0; font-size: .86rem; line-height: 1.4; color: #2b3242; min-height: 2.4em; }
+  /* Marker that travels from the commit into the Delivery Pipeline panel */
+  .hf-fly { position: absolute; z-index: 20; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; box-shadow: 0 0 0 5px rgba(118,226,194,.35), 0 0 18px 4px rgba(118,226,194,.7); pointer-events: none; opacity: 0; }
+  .pl-step.hf-landed { box-shadow: 0 0 0 3px #76E2C2; }
+  @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-step { padding: .45rem .45rem .55rem; } .hf-cap { font-size: .76rem; } }
+  @media (prefers-reduced-motion: reduce) { .hf-step, .hf-ring, .hf-edge, .hf-node, .hf-dot, .hf-commit { transition: none; } .hf-fly { display: none; } }
+</style>
+
+<script>
+  function init() {
+    const root = document.querySelector<HTMLElement>("[data-hf]");
+    const pl = document.querySelector<HTMLElement>("[data-pl]");
+    const grid = root?.closest<HTMLElement>(".hero-grid");
+    if (!root || !pl || !grid || root.dataset.ready) return;
+    root.dataset.ready = "1";
+    const run = root.querySelector<HTMLButtonElement>("[data-hf-run]")!;
+    const status = root.querySelector<HTMLElement>("[data-hf-status]")!;
+    const beats = [...root.querySelectorAll<HTMLElement>("[data-hf-step]")];
+    const commit = root.querySelector<SVGCircleElement>("[data-hf-commit]")!;
+    const plSteps = [...pl.querySelectorAll<HTMLButtonElement>("[data-step]")];
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const fly = document.createElement("span");
+    fly.className = "hf-fly"; fly.setAttribute("aria-hidden", "true"); grid.appendChild(fly);
+    let token = 0, running = false;
+    const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+    const reset = () => { beats.forEach((b) => b.classList.remove("is-on", "is-done")); commit.classList.remove("is-gone"); fly.style.opacity = "0"; plSteps.forEach((b) => b.classList.remove("hf-landed")); };
+    const centre = (el: Element) => { const g = grid.getBoundingClientRect(), r = el.getBoundingClientRect(); return { x: r.left - g.left + r.width / 2, y: r.top - g.top + r.height / 2 }; };
+    const stop = (msg: string) => { token++; running = false; run.removeAttribute("aria-busy"); run.textContent = "Run the workflow"; fly.style.opacity = "0"; commit.classList.remove("is-gone"); status.textContent = msg; };
+
+    const travel = (id: number) => new Promise<void>((resolve) => {
+      const from = centre(commit), dur = innerWidth >= 900 ? 1200 : 1000, wide = innerWidth >= 900;
+      fly.style.opacity = "1"; commit.classList.add("is-gone");
+      const t0 = performance.now();
+      const frame = (now: number) => {
+        if (id !== token) { resolve(); return; }
+        const t = Math.min(1, (now - t0) / dur), e = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        const to = centre(plSteps[0]), arc = Math.sin(Math.PI * t);
+        const x = from.x + (to.x - from.x) * e + (wide ? 0 : arc * 26), y = from.y + (to.y - from.y) * e - (wide ? arc * 46 : 0);
+        fly.style.transform = `translate(${x}px, ${y}px)`;
+        if (t < 1) requestAnimationFrame(frame); else resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+
+    async function start() {
+      const id = ++token; running = true;
+      reset(); run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
+      const live = () => id === token;
+      if (reduced) {
+        beats.forEach((b) => b.classList.add("is-done"));
+        status.textContent = "Research, planning and development are done. The commit moves to the pipeline.";
+        plSteps[0].click(); await sleep(700); if (!live()) return;
+        plSteps[1].click();
+      } else {
+        const msgs = ["Research: scoping the problem.", "Planning: mapping the dependencies.", "Development: preparing a commit."];
+        for (let i = 0; i < beats.length; i++) {
+          beats[i].classList.add("is-on"); status.textContent = msgs[i];
+          await sleep(1000); if (!live()) return;
+          beats[i].classList.remove("is-on"); beats[i].classList.add("is-done");
+        }
+        status.textContent = "Handing the commit to the Delivery Pipeline.";
+        const down = plSteps[0].getBoundingClientRect().top > innerHeight * 0.8;
+        if (down) plSteps[0].scrollIntoView({ block: "center", behavior: "smooth" });
+        await travel(id); if (!live()) return;
+        fly.style.opacity = "0"; plSteps[0].classList.add("hf-landed");
+        plSteps[0].click(); status.textContent = "Build is running.";
+        await sleep(2000); if (!live()) return;
+        plSteps[0].classList.remove("hf-landed"); plSteps[1].click(); status.textContent = "Test is running.";
+        await sleep(300); if (!live()) return;
+      }
+      running = false; token++; run.removeAttribute("aria-busy"); run.textContent = "Run again"; commit.classList.remove("is-gone");
+      status.textContent = "Stopped on Test. Read the result, then select Deploy or Observe.";
+    }
+
+    run.addEventListener("click", start);
+    // A visitor's own selection (real click, tap or key press) ends the guided run and is honored as-is.
+    pl.addEventListener("click", (e) => {
+      const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-step]");
+      if (!b || !e.isTrusted || !running) return;
+      stop(`Guided run stopped. Showing ${b.textContent?.replace(/\d+/g, "").trim()}.`);
+      plSteps.forEach((x) => x.classList.remove("hf-landed"));
+    }, true);
+  }
+  document.addEventListener("astro:page-load", init);
+  if (document.readyState !== "loading") init();
+</script>

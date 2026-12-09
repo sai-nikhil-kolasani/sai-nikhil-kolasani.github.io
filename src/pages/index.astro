@@ -1,6 +1,7 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Welcome from "../components/Welcome.astro";
+import HeroFlow from "../components/HeroFlow.astro";
 import PipelineLab from "../components/PipelineLab.astro";
 import EngineeringMap from "../components/EngineeringMap.astro";
 import { withBase } from "../lib";
@@ -10,7 +11,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
   <div class="home-open home-open--lab">
-    <Welcome variant="lab"><PipelineLab /></Welcome>
+    <Welcome variant="lab"><HeroFlow slot="flow" /><PipelineLab /></Welcome>
   </div>
 
   <div class="e2w" data-e2w>
