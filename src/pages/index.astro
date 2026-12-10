@@ -21,8 +21,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
     <section class="section e2w-work" aria-labelledby="work-h">
       <div class="wrap">
         <header class="e2w-head" data-io>
-          <p class="sec-no sec-no-dark">03 · Discover my career</p>
-          <h2 id="work-h" class="e2w-title"><span class="mask"><span data-rise>One journey,</span></span> <span class="mask"><span data-rise style="--d:.12s">role by role</span></span></h2>
+                    <h2 id="work-h" class="e2w-title"><span class="mask"><span data-rise>One journey,</span></span> <span class="mask"><span data-rise style="--d:.12s">role by role</span></span></h2>
         </header>
         <div class="jp" data-reveal>
           <p class="eyebrow">Career journey</p>
@@ -39,19 +38,18 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
           <p class="mt-5 font-semibold"><a class="jp-link" href={withBase("/projects/#experience")}>Explore my journey →</a></p>
         </div>
 
-        <p class="sec-no sec-no-gap">04 · Two featured projects</p>
-        <h2 class="e2w-title e2w-title-light" data-reveal>Built, shipped, and documented</h2>
+        <h2 id="cases-h" class="e2w-title e2w-title-light e2w-cases" data-reveal>Two case studies, built and documented</h2>
         <ul class="case-previews">
           <li>
             <a class="case-card" href={withBase("/projects/ayyan-scribe/")}>
               <span class="case-img"><img src={withBase("/images/ayyan/demo-dashboard.png")} alt="Ayyan Scribe dashboard showing a local transcript" width="1900" height="874" loading="lazy" /></span>
-              <span class="case-body"><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes, with no cloud account.</span><em>Read the case study →</em></span>
+              <span class="case-body"><small>Case study · Local-first AI</small><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes, with no cloud account.</span><em>Read the case study →</em></span>
             </a>
           </li>
           <li>
             <a class="case-card" href={withBase("/projects/macos-devops-workstation/")}>
               <span class="case-img"><img src={withBase("/images/workstation/dry-run-card.png")} alt="Terminal dry run output from the macOS DevOps Workstation" width="1800" height="1125" loading="lazy" /></span>
-              <span class="case-body"><strong>macOS DevOps Workstation</strong><span>Audit, dry run, and validate a Mac setup from the terminal.</span><em>Read the case study →</em></span>
+              <span class="case-body"><small>Case study · Platform tooling</small><strong>macOS DevOps Workstation</strong><span>Audit, dry run, and validate a Mac setup from the terminal.</span><em>Read the case study →</em></span>
             </a>
           </li>
         </ul>
@@ -76,8 +74,7 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
 
   <section class="section" aria-labelledby="chapters-h">
     <div class="wrap">
-      <p class="eyebrow">Chapters</p>
-      <h2 id="chapters-h" class="h-section !mb-6">Where to go next</h2>
+            <h2 id="chapters-h" class="h-section !mb-6">Where to go next</h2>
       <ul class="grid gap-4 sm:grid-cols-3">
         <li class="panel"><h3 class="text-lg font-bold">About</h3><p class="mt-1 text-mute">Bio, skills, and my GitHub Actions credential.</p><p class="mt-3"><a class="font-semibold" href={withBase("/about/")}>Read About →</a></p></li>
         <li class="panel"><h3 class="text-lg font-bold">Experience</h3><p class="mt-1 text-mute">Roles and education in one timeline.</p><p class="mt-3"><a class="font-semibold" href={withBase("/projects/#experience")}>See the timeline →</a></p></li>
@@ -130,21 +127,21 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
   .nx-d { margin: .5rem 0 0; color: #2b3242; line-height: 1.55; }
   .nx-n { margin: .6rem 0 0; font-size: .88rem; color: #4a5163; }
   .nx-l { display: flex; gap: 1rem; margin: .6rem 0 0; font-weight: 700; }
-  .case-previews { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.75rem; }
-  .case-card { position: relative; display: flex; flex-direction: column; background: #0C1018; color: #F5F1E8; border-radius: 1.1rem; overflow: hidden; text-decoration: none; box-shadow: 0 24px 60px rgba(12,16,24,.28); }
-  .case-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #182235; }
+  .case-previews { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.5rem; }
+  @media (min-width: 760px) { .case-previews { grid-template-columns: 1fr 1fr; gap: 2rem; } }
+  .e2w-cases { scroll-margin-top: 5rem; margin-top: 5rem; }
+  .case-card { position: relative; display: flex; flex-direction: column; height: 100%; background: #FBFAF7; color: #0C1018; border: 2px solid #0C1018; border-radius: 1.1rem; overflow: hidden; text-decoration: none; box-shadow: 8px 8px 0 #DAD3F0; transition: transform .35s cubic-bezier(.2,.7,.2,1), box-shadow .35s cubic-bezier(.2,.7,.2,1); }
+  .case-card:hover, .case-card:focus-visible { transform: translate(-3px, -3px); box-shadow: 11px 11px 0 #DAD3F0; }
+  .case-img { display: block; aspect-ratio: 16 / 10; overflow: hidden; background: #182235; border-bottom: 2px solid #0C1018; }
   .case-img img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transition: transform .8s cubic-bezier(.2,.7,.2,1); }
-  .case-card:hover .case-img img, .case-card:focus-visible .case-img img { transform: scale(1.05); }
-  .case-body { display: flex; flex-direction: column; gap: .3rem; padding: 1.1rem 1.3rem 1.4rem; }
-  .case-body strong { font-size: clamp(1.5rem, 3.4vw, 2.2rem); letter-spacing: -.02em; line-height: 1.1; }
-  .case-body span { color: #D3D7E2; max-width: 36rem; }
-  .case-body em { font-style: normal; font-weight: 700; color: #76E2C2; margin-top: .5rem; }
-  @media (min-width: 900px) {
-    .case-img { aspect-ratio: 21 / 9; }
-    .case-body { position: absolute; left: 0; right: 0; bottom: 0; padding: 4rem 2rem 1.8rem; background: linear-gradient(transparent, rgba(12,16,24,.96) 45%); }
-  }
-  .case-card:focus-visible { outline: 3px solid #76E2C2; outline-offset: 3px; }
-  @media (prefers-reduced-motion: reduce) { .case-img img { transition: none; } .case-card:hover .case-img img { transform: none; } }
+  .case-card:hover .case-img img, .case-card:focus-visible .case-img img { transform: scale(1.04); }
+  .case-body { display: flex; flex-direction: column; gap: .35rem; padding: 1.2rem 1.4rem 1.5rem; }
+  .case-body small { font-size: .78rem; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: #4a3fb0; }
+  .case-body strong { font-size: clamp(1.4rem, 3vw, 1.8rem); letter-spacing: -.02em; line-height: 1.15; }
+  .case-body span { color: #2b3242; max-width: 36rem; line-height: 1.5; }
+  .case-body em { font-style: normal; font-weight: 700; color: #0b6b55; margin-top: .5rem; text-decoration: underline; text-underline-offset: 3px; }
+  .case-card:focus-visible { outline: 3px solid #4a3fb0; outline-offset: 4px; }
+  @media (prefers-reduced-motion: reduce) { .case-img img { transition: none; } .case-card:hover .case-img img { transform: none; } .case-card, .case-card:hover, .case-card:focus-visible { transition: none; transform: none; } }
 </style>
 
 <script>

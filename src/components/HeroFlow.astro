@@ -146,12 +146,13 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
   .hf-status { margin: .6rem 0 0; font-size: .9rem; line-height: 1.4; color: #2b3242; min-height: 2.6em; }
   .hf-done { margin: .2rem 0 0; font-weight: 800; color: #0c6b52; }
   .hf-fly { position: absolute; z-index: 20; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; box-shadow: 0 0 0 5px rgba(118,226,194,.35), 0 0 18px 4px rgba(118,226,194,.7); pointer-events: none; opacity: 0; }
-  .pl-step.hf-landed { box-shadow: 0 0 0 3px #76E2C2; }
+  .pl-step.hf-landed { box-shadow: 0 0 0 3px #76E2C2; animation: hf-land .7s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes hf-land { 0% { transform: scale(.94); box-shadow: 0 0 0 14px rgba(118,226,194,.0); } 45% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(118,226,194,.45); } 100% { transform: none; box-shadow: 0 0 0 3px #76E2C2; } }
   @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-run { padding: 0 .9rem; } }
   @media (prefers-reduced-motion: reduce) {
     .hf-scene *, .hf-pills li { animation: none !important; transition: none !important; }
     .eng-arm { transform: translate(94px, 114px) rotate(-30deg) !important; }
-    .hf-fly { display: none; }
+    .hf-fly { display: none; } .pl-step.hf-landed { animation: none; }
   }
 </style>
 
@@ -186,7 +187,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     }
 
     const travel = (id: number) => new Promise<void>((resolve) => {
-      const wide = innerWidth >= 900, dur = wide ? 1300 : 1100, from = centre(commit);
+      const wide = innerWidth >= 900, dur = wide ? 1700 : 1400, from = centre(commit);
       fly.style.opacity = "1"; let cued = false;
       const t0 = performance.now();
       const frame = (now: number) => {
@@ -223,7 +224,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
       if (!reduced) {
         if (plSteps[0].getBoundingClientRect().top > innerHeight * 0.8) plSteps[0].scrollIntoView({ block: "center", behavior: "smooth" });
         await travel(id); if (!live()) return;
-        fly.style.opacity = "0"; plSteps[0].classList.add("hf-landed");
+        fly.style.opacity = "0"; plSteps[0].classList.add("hf-landed"); await sleep(450); if (!live()) return;
       } else { sfx.play("handoff"); await sleep(900); }
       if (!live()) return;
       phase("pipeline");
