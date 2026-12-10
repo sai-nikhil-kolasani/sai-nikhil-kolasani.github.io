@@ -38,7 +38,6 @@ const L3 = splitLine("Kolasani");
   <div class="wrap hero-grid">
     <div class="hero-intro">
       <div class="hero-id">
-        <p class="hero-no" aria-hidden="true">{variant === "lab" ? "Engineering lab · 01" : "01 · Introduction"}</p>
         <div class="hero-name">
         <h1 id="hero-h" class="hero-title" aria-label={`Meet ${DISPLAY_NAME}`}>
           <span class="mask hero-l1" aria-hidden="true"><span class="hero-meet">Meet</span></span>
@@ -59,6 +58,7 @@ const L3 = splitLine("Kolasani");
         <button type="button" class="btn hero-play" data-play>Play Welcome</button>
         <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide Me</button>
         <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
+        <p class="hero-cases"><span>Case studies:</span> <a href={withBase("/projects/ayyan-scribe/")}>Ayyan Scribe</a> <a href={withBase("/projects/macos-devops-workstation/")}>macOS Workstation</a></p>
       </div>
       <div class="welcome" data-welcome hidden>
         <div class="welcome-row">
@@ -124,7 +124,7 @@ const L3 = splitLine("Kolasani");
 <style is:global>
   .hero { position: relative; overflow: visible; background: transparent; color: #F5F1E8; z-index: 3; }
   .hero-bg { display: none; }
-  .hero-grid { position: relative; display: grid; gap: 1rem; padding-top: 2.2rem; padding-bottom: 2.5rem; }
+  .hero-grid { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; padding-top: 2.2rem; padding-bottom: 2.5rem; }
   .hero-stage, .hero-flow { min-width: 0; }
   @media (min-width: 900px) {
     .hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.12fr); column-gap: 2.5rem; padding-top: 3.2rem; padding-bottom: 3rem; align-content: start; align-items: start; }
@@ -132,7 +132,6 @@ const L3 = splitLine("Kolasani");
     .hero-stage { grid-column: 2; grid-row: 1 / span 3; align-self: center; }
     .hero-copy { max-width: 36rem; }
   }
-  .hero-no { margin: 0 0 .5rem; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: #76E2C2; }
   .mask { display: block; overflow: hidden; padding-bottom: .12em; margin-bottom: -.12em; }
   @media (max-width: 899px) { .hero-title .hero-l1, .hero-title .hero-l2 { display: inline-block; vertical-align: top; margin-right: .22em; } }
   .hero-title { margin: 0; color: #F5F1E8; pointer-events: none; position: relative; z-index: 0; }
@@ -143,7 +142,7 @@ const L3 = splitLine("Kolasani");
   @media (min-width: 900px) { .hero-portrait img { width: 7rem; height: 7rem; } }
   .hero-role { margin: .9rem 0 0; font-size: 1.15rem; font-weight: 600; color: #76E2C2; max-width: 30rem; }
   .hero-intro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 1rem 1.4rem; align-items: start; }
-  .hero-id { min-width: 0; }
+  .hero-id, .hero-intro { min-width: 0; }
   .hero-actions { margin-top: 0; }
   .hero-btns { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem .75rem; }
   .hero .btn { background: #76E2C2; border-color: #76E2C2; color: #0C1018; min-height: 44px; cursor: pointer; }
@@ -176,11 +175,13 @@ const L3 = splitLine("Kolasani");
   .hero-meet, .hero-name { animation: line-up .95s cubic-bezier(.2,.8,.2,1) both; }
   .hero-meet { animation-delay: .1s; }
   .hero-meet-1 { animation-delay: .18s; } .hero-meet-2 { animation-delay: .26s; }
-  .hero-no, .hero-role, .hero-actions { animation: fade-up .8s cubic-bezier(.2,.7,.2,1) both; }
-  .hero-no { animation-delay: 0s; } .hero-role { animation-delay: .6s; } .hero-actions { animation-delay: .78s; }
-  @media (prefers-reduced-motion: reduce) { .hero-portrait img, .hero-meet, .hero-name, .hero-no, .hero-role, .hero-actions { animation: none; } }
+  .hero-cases { grid-column: 1 / -1; width: 0; min-width: 100%; margin: .5rem 0 0; display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; font-size: .98rem; color: #3b4254; animation: fade-up .8s .9s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-cases a { color: #0b6b55; font-weight: 700; text-underline-offset: 3px; }
+  .hero-cases a:focus-visible { outline: 3px solid #4a3fb0; outline-offset: 3px; }
+  .hero-role, .hero-actions { animation: fade-up .8s cubic-bezier(.2,.7,.2,1) both; }
+  .hero-role { animation-delay: .6s; } .hero-actions { animation-delay: .78s; }
+  @media (prefers-reduced-motion: reduce) { .hero-portrait img, .hero-meet, .hero-name, .hero-role, .hero-actions, .hero-cases { animation: none; } }
   .hero--lab { color: #0C1018; }
-  .hero--lab .hero-no { color: #5a4fc4; }
   .hero--lab .hero-title { color: #0C1018; }
   .hero--lab .hero-meet { background: linear-gradient(95deg, #0C1018 35%, #5a4fc4 95%); -webkit-background-clip: text; background-clip: text; color: transparent; font-size: clamp(2.3rem, 10.6vw, 5.4rem); }
   .hero--lab .hero-role { color: #0b6b55; font-size: 1.2rem; }
@@ -202,7 +203,6 @@ const L3 = splitLine("Kolasani");
   .hero--lab .hero-title .hero-l1, .hero--lab .hero-title .hero-l2, .hero--lab .hero-title .hero-l3 { display: block; margin-right: 0; }
   .hero--lab .hero-name { --fs: clamp(2.8rem, 16vw, 5.6rem); position: relative; }
   .hero--lab .hero-meet { font-size: var(--fs); line-height: 1; }
-  .hero--lab .hero-no { margin: 0 0 .6rem; }
   .hero--lab .hero-role { margin: .9rem 0 0; }
   .hero--lab .hero-portrait { position: absolute; top: calc(var(--fs) * .1); left: calc(var(--fs) * 2.3); box-sizing: border-box; width: calc(var(--fs) * .8); height: calc(var(--fs) * .8); margin: 0; padding: max(2px, calc(var(--fs) * .03)); border: max(2px, calc(var(--fs) * .035)) solid #0C1018; border-radius: 50%; background: #F5F1E8; overflow: hidden; }
   .hero--lab .hero-portrait img { width: 100%; height: 100%; border: 0; box-shadow: none; border-radius: 50%; object-fit: cover; object-position: 50% 30%; }
