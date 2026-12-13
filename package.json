@@ -15,18 +15,26 @@
     "astro": "astro",
     "test": "node --test scripts/",
     "sync:projects": "node scripts/sync-projects.mjs",
-    "sync:drafts": "node scripts/sync-projects.mjs --drafts"
+    "sync:drafts": "node scripts/sync-projects.mjs --drafts",
+    "check": "astro check"
   },
   "dependencies": {
-    "@astrojs/mdx": "^2.0.3",
-    "@astrojs/sitemap": "~3.2.1",
-    "@astrojs/tailwind": "^5.0.3",
-    "astro": "^4.0.2",
-    "sharp": "^0.32.6",
-    "tailwindcss": "^3.3.5"
+    "@astrojs/mdx": "^3.1.9",
+    "@astrojs/sitemap": "3.6.0",
+    "@astrojs/tailwind": "^5.1.5",
+    "astro": "^4.16.19",
+    "tailwindcss": "^3.4.19"
   },
   "devDependencies": {
-    "@tailwindcss/typography": "^0.5.10",
-    "d3-geo": "^3.1.2"
+    "@tailwindcss/typography": "^0.5.20",
+    "d3-geo": "^3.1.2",
+    "@astrojs/check": "0.9.4",
+    "@astrojs/language-server": "2.15.4",
+    "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "esbuild": "^0.25.12",
+    "postcss-selector-parser": "^6.1.6",
+    "sharp": "^0.35.6"
   }
 }
