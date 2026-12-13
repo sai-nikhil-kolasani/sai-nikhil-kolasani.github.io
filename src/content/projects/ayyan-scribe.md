@@ -21,10 +21,10 @@ home:
   order: 1
   label: Local-first AI
   blurb: Local-first meeting transcription and notes, with no cloud account.
-  image: /images/ayyan/demo-dashboard.png
+  image: /images/ayyan/demo-dashboard-card.webp
   alt: Ayyan Scribe dashboard showing a local transcript
-  width: 1900
-  height: 874
+  width: 1200
+  height: 552
 results:
   - "Transcribes on the CPU with Whisper.net. The README states that nothing is sent to a cloud service and no audio is written to disk."
   - "Exports one UTF-8 text file per meeting with chronological [HH:mm:ss] timestamps."

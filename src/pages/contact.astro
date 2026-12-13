@@ -1,6 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { DISPLAY_NAME, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config";
+import { DISPLAY_NAME, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL, CONTACT_PHONE } from "../config";
 ---
 
 <BaseLayout
@@ -15,7 +15,7 @@ import { DISPLAY_NAME, GITHUB_URL, LINKEDIN_URL, CONTACT_EMAIL } from "../config
     <ul class="mt-8 space-y-3 text-lg">
       {GITHUB_URL && <li><strong>GitHub:</strong> <a href={GITHUB_URL} target="_blank" rel="noopener">{GITHUB_URL.replace("https://", "")}</a></li>}
       {LINKEDIN_URL && <li><strong>LinkedIn:</strong> <a href={LINKEDIN_URL} target="_blank" rel="noopener">linkedin.com/in/sai-nikhil-9966151a9</a></li>}
-      <li><strong>Phone:</strong> <a href="tel:+18139661234">+1-813-966-1234</a></li>
+      <li><strong>Phone:</strong> <a href={`tel:${CONTACT_PHONE.tel}`}>{CONTACT_PHONE.display}</a></li>
       {CONTACT_EMAIL && <li><strong>Email:</strong> <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a></li>}
     </ul>
   </div>

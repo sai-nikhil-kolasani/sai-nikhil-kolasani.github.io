@@ -42,9 +42,7 @@ function whenRunning(fn: (c: AudioContext) => void) {
   else pending.push({ t: performance.now(), fn });
 }
 
-let started = 0;
 function pluck(c: AudioContext, t: number, f: number, o: { dur?: number; type?: OscillatorType; gain?: number; att?: number } = {}) {
-  started++;
   const osc = track(c.createOscillator()), g = c.createGain(), dur = o.dur ?? 0.35;
   osc.type = o.type ?? "triangle"; osc.frequency.setValueAtTime(f, t);
   g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(o.gain ?? 0.6, t + (o.att ?? 0.012)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
@@ -115,8 +113,6 @@ function fadeVoice() {
 
 export const sfx = {
   get enabled() { return enabled; },
-  // Diagnostic read-out: context state and how many cue notes have been started so far.
-  info() { return { state: ctx?.state ?? "none", enabled, started, queued: pending.length }; },
   // Called from a click, tap or key press: browsers allow audio from then on. Sound stays off until the first one.
   unlock() { enabled = true; try { const c = ensure(); return c.state === "running" ? Promise.resolve() : c.resume().then(flush).catch(() => {}); } catch { return Promise.resolve(); } },
   play(name: Name, strength = 1) {
@@ -152,3 +148,6 @@ export const sfx = {
 for (const ev of ["pointerdown", "pointerup", "mousedown", "mouseup", "touchend", "click", "keydown"]) addEventListener(ev, () => { void sfx.unlock(); }, { capture: true, passive: true });
 
 addEventListener("snk:speech", (e) => { speaking = !!(e as CustomEvent).detail; applyLevel(); });
+
+// Navigation silences everything and parks the context; the next click, tap or key press resumes it through unlock().
+document.addEventListener("astro:before-swap", () => { sfx.stop(); pending.length = 0; void ctx?.suspend().catch(() => {}); });

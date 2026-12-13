@@ -11,7 +11,7 @@ const innovation = all.filter((p) => p.data.group === "innovation");
     <h3 class="mb-1 text-2xl font-bold">Innovation Projects</h3>
     <p class="mb-8 max-w-2xl text-mute">Personal projects that apply the same discipline to developer environments and local-first AI.</p>
     <div class="space-y-16">
-      {innovation.map((p) => <ProjectCard slug={p.slug} featured={true} {...p.data} />)}
+      {innovation.map((p) => <ProjectCard slug={p.slug} {...p.data} />)}
     </div>
   </div>
 )}

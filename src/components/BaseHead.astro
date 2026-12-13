@@ -1,15 +1,18 @@
 ---
 import '../styles/global.css';
 import { withBase } from '../lib';
+import { DISPLAY_NAME } from '../config';
 
 export interface Props {
 	title: string;
 	description: string;
 	image?: string;
 	ogType?: string;
+	noindex?: boolean;
 }
 
-const { title, description, image = '/social.png', ogType = 'website' } = Astro.props;
+const DEFAULT_IMAGE = '/social.png';
+const { title, description, image = DEFAULT_IMAGE, ogType = 'website', noindex = false } = Astro.props;
 const imageUrl = new URL(withBase(image), Astro.site);
 ---
 
@@ -17,7 +20,7 @@ const imageUrl = new URL(withBase(image), Astro.site);
 <meta name="viewport" content="width=device-width,initial-scale=1" />
 <link rel="icon" type="image/svg+xml" href={withBase('/favicon.svg')} />
 <link rel="sitemap" href={withBase('/sitemap-index.xml')} />
-<link rel="canonical" href={Astro.url} />
+{noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={Astro.url} />}
 <meta name="generator" content={Astro.generator} />
 
 <title>{title}</title>
@@ -28,10 +31,18 @@ const imageUrl = new URL(withBase(image), Astro.site);
 <meta property="og:url" content={Astro.url} />
 <meta property="og:title" content={title} />
 <meta property="og:description" content={description} />
+<meta property="og:site_name" content={DISPLAY_NAME} />
 <meta property="og:image" content={imageUrl} />
+{image === DEFAULT_IMAGE && (
+	<>
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+		<meta property="og:image:alt" content={`${DISPLAY_NAME}, AI & DevOps Engineer`} />
+	</>
+)}
 
-<meta property="twitter:card" content="summary_large_image" />
-<meta property="twitter:url" content={Astro.url} />
-<meta property="twitter:title" content={title} />
-<meta property="twitter:description" content={description} />
-<meta property="twitter:image" content={imageUrl} />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:url" content={Astro.url} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+<meta name="twitter:image" content={imageUrl} />

@@ -1,19 +1,21 @@
 ---
 import { withBase } from "../lib";
+import { CAREER } from "../config";
 
-const L = (f: string) => `/images/organizations/${f}.webp`;
-// Facts come from the public portfolio and the résumé. Stops without source skills list none.
-const stops = [
-  { id: "anu", kind: "Education", org: "Acharya Nagarjuna University", title: "Bachelor's degree, Engineering", period: "Aug 2014 – May 2018", logo: L("acharya-nagarjuna-university"), blurb: "The journey starts with an engineering degree in India.", skills: ["Engineering degree"] },
-  { id: "valdel", kind: "Role", org: "Valdel Engineers & Constructors", title: "DevOps / System Administrator", period: "Jun 2018 – Sep 2020", logo: L("valdel"), blurb: "First DevOps role: CI/CD, infrastructure as code and monitoring in Bengaluru.", skills: ["Jenkins", "Ansible", "Monitoring & alerting"] },
-  { id: "synchrony", kind: "Role", org: "Synchrony", title: "DevOps Engineer", period: "Sep 2020 – Nov 2021", logo: L("synchrony"), blurb: "Production reliability work in the Greater Bengaluru Area.", skills: ["Centralized logging", "Real-time monitoring", "Security patching"] },
-  { id: "wsu-masters", kind: "Education", org: "Wichita State University", title: "Master's degree, Management", period: "Jan 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "Landing in Wichita for a master's degree. The U.S. chapter begins.", skills: ["Management master's degree"] },
-  { id: "wsu-gra", kind: "Role", org: "Wichita State University", title: "Graduate Research Assistant", period: "Aug 2022 – Dec 2023", logo: L("wichita-state-university"), blurb: "A research role at the same university, alongside the degree.", skills: ["Graduate Research Assistant"] },
-  { id: "scholar", kind: "Role", org: "Scholar IT Solutions Inc.", title: "DevOps Engineer", period: "Feb 2024 – Feb 2025", logo: L("scholar-it-solutions"), blurb: "Automation and data integration for supply-chain and ERP workflows.", skills: ["Python", "REST API integration", "AWS CloudWatch"] },
-  { id: "disney", kind: "Role", org: "Disney Cruise Line", title: "System Engineer", period: "Feb 2025 – Mar 2026", logo: L("disney-cruise-line"), blurb: "Contributed to the Rancher-to-RKE2 migration, worked on on-prem delivery with Helm, Jenkins and Harness, and built separate Elasticsearch and Couchbase Capella environments.", skills: ["Kubernetes / RKE2", "Helm", "Jenkins & Harness"] },
-  { id: "cei", kind: "Role", org: "Computer Enterprises, Inc.", title: "AI DevOps Developer", period: "Mar 2026 – Present", logo: L("cei"), blurb: "AI-assisted pipeline diagnostics, reusable GitHub Actions workflows and GitHub migrations.", skills: ["GitHub Enterprise migration", "GitHub Actions", "Post-migration validation"], link: true },
-];
-const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id === "cei" ? "CEI" : s.id === "wsu-masters" ? "WSU · Master's" : s.id === "wsu-gra" ? "WSU · Research" : s.org.split(" ")[0].replace(",", ""));
+// Titles, organisations, dates, logos and chip labels come from EXPERIENCE / EDUCATION in config.ts.
+// Story text comes from the public portfolio and the résumé. Stops without source skills list none.
+const STORY: Record<string, { blurb: string; skills: string[]; link?: boolean }> = {
+  "anu": { blurb: "The journey starts with an engineering degree in India.", skills: ["Engineering degree"] },
+  "valdel": { blurb: "First DevOps role: CI/CD, infrastructure as code and monitoring in Bengaluru.", skills: ["Jenkins", "Ansible", "Monitoring & alerting"] },
+  "synchrony": { blurb: "Production reliability work in the Greater Bengaluru Area.", skills: ["Centralized logging", "Real-time monitoring", "Security patching"] },
+  "wsu-masters": { blurb: "Landing in Wichita for a master's degree. The U.S. chapter begins.", skills: ["Management master's degree"] },
+  "wsu-gra": { blurb: "A research role at the same university, alongside the degree.", skills: ["Graduate Research Assistant"] },
+  "scholar": { blurb: "Automation and data integration for supply-chain and ERP workflows.", skills: ["Python", "REST API integration", "AWS CloudWatch"] },
+  "disney": { blurb: "Contributed to the Rancher-to-RKE2 migration, worked on on-prem delivery with Helm, Jenkins and Harness, and built separate Elasticsearch and Couchbase Capella environments.", skills: ["Kubernetes / RKE2", "Helm", "Jenkins & Harness"] },
+  "cei": { blurb: "AI-assisted pipeline diagnostics, reusable GitHub Actions workflows and GitHub migrations.", skills: ["GitHub Enterprise migration", "GitHub Actions", "Post-migration validation"], link: true },
+};
+const stops = CAREER.map((e) => ({ ...e, ...STORY[e.id] }));
+const short = (s: { short: string }) => s.short;
 ---
 
 <section id="experience" class="jr" aria-labelledby="exp-h" data-journey data-land={withBase("/data/land-110m.json")} data-india={withBase("/data/india-50m.json")}>
@@ -28,7 +30,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         <div class="jr-rail" aria-hidden="true"><span></span></div>
         <nav class="jr-nav" aria-label="Career chapters">
           {stops.map((s, i) => (
-            <button type="button" class="jr-chip" data-jump={i} aria-label={`${s.org}: ${s.title}`}>
+            <button type="button" class="jr-chip" data-jump={i} aria-label={`${short(s)}: ${s.org}, ${s.title}`}>
               <img src={withBase(s.logo)} alt="" width="28" height="28" loading="lazy" />
               <span>{short(s)}</span>
             </button>
@@ -106,46 +108,46 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   /* Static timeline: reduced motion, no JS, no canvas. One line runs through every entry. */
   .jr-stage, .jr-bar { display: none; }
   .jr-list { position: relative; margin: 1.5rem 0 0; padding: 0; list-style: none; display: grid; gap: 1.25rem; }
-  .jr-list::before { content: ""; position: absolute; left: 3rem; top: 1rem; bottom: 1rem; width: 2px; margin-left: -1px; background: #9B8CF5; border-radius: 2px; }
+  .jr-list::before { content: ""; position: absolute; left: 3rem; top: 1rem; bottom: 1rem; width: 2px; margin-left: -1px; background: var(--indigo-9b8cf5); border-radius: 2px; }
   .jr-item, .jr-leg { position: relative; display: flex; gap: 1rem; align-items: flex-start; border-radius: .9rem; }
-  .jr-logo { position: relative; z-index: 1; display: flex; flex: none; width: 6rem; height: 4rem; align-items: center; justify-content: center; padding: .5rem; border-radius: .6rem; border: 1px solid #e6e1d6; background: #fff; box-shadow: 0 1px 2px rgba(12,16,24,.08); }
+  .jr-logo { position: relative; z-index: 1; display: flex; flex: none; width: 6rem; height: 4rem; align-items: center; justify-content: center; padding: .5rem; border-radius: .6rem; border: 1px solid var(--cream-e6e1d6); background: var(--white); box-shadow: 0 1px 2px rgba(12,16,24,.08); }
   .jr-logo img { width: 100%; height: 100%; object-fit: contain; }
   .jr-leg-dot { position: relative; z-index: 1; flex: none; width: 6rem; display: flex; justify-content: center; }
-  .jr-leg-dot::before { content: ""; width: 14px; height: 14px; margin-top: .25rem; border-radius: 50%; background: #76E2C2; box-shadow: 0 0 0 4px #F5F1E8, 0 0 0 6px #9B8CF5; }
-  .jr-kind { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #5d4fc9; }
-  .jr-org { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: #0C1018; }
-  .jr-title { margin: 0; font-weight: 600; color: #5d4fc9; }
-  .jr-period { margin: 0; font-size: .875rem; color: #5b6070; }
-  .jr-blurb { margin: .4rem 0 0; font-size: .92rem; line-height: 1.5; color: #5b6070; max-width: 38rem; }
+  .jr-leg-dot::before { content: ""; width: 14px; height: 14px; margin-top: .25rem; border-radius: 50%; background: var(--mint); box-shadow: 0 0 0 4px var(--paper), 0 0 0 6px var(--indigo-9b8cf5); }
+  .jr-kind { margin: 0; font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--indigo-5d4fc9); }
+  .jr-org { margin: 0; font-size: 1.1rem; font-weight: 700; line-height: 1.3; color: var(--ink); }
+  .jr-title { margin: 0; font-weight: 600; color: var(--indigo-5d4fc9); }
+  .jr-period { margin: 0; font-size: .875rem; color: var(--gray-5b6070); }
+  .jr-blurb { margin: .4rem 0 0; font-size: .92rem; line-height: 1.5; color: var(--gray-5b6070); max-width: 38rem; }
   .jr-skills { display: flex; flex-wrap: wrap; gap: .35rem; margin: .6rem 0 0; padding: 0; list-style: none; }
-  .jr-skills li { padding: .18rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: #E5F8F1; color: #0f5b49; border: 1px solid #b5ead8; }
+  .jr-skills li { padding: .18rem .6rem; border-radius: 999px; font-size: .78rem; font-weight: 600; background: var(--green-e5f8f1); color: var(--green-0f5b49); border: 1px solid var(--green-b5ead8); }
   .jr-link { margin: .8rem 0 0; display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .9rem; }
-  .jr-link a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; color: #5d4fc9; text-decoration: underline; text-underline-offset: 3px; }
-  .jr-planned { padding: .18rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: #ECE8FF; color: #4a3db0; border: 1px solid #cfc6ff; }
+  .jr-link a { display: inline-flex; min-height: 44px; align-items: center; font-weight: 700; color: var(--indigo-5d4fc9); text-decoration: underline; text-underline-offset: 3px; }
+  .jr-planned { padding: .18rem .6rem; border-radius: 999px; font-size: .75rem; font-weight: 700; background: var(--indigo-ece8ff); color: var(--indigo-4a3db0); border: 1px solid var(--indigo-cfc6ff); }
 
   /* Live scroll-driven mode */
   .jr-live .jr-track { height: calc((100svh - var(--hdr, 4.5rem)) + var(--scroll-units, 9) * 78svh); }
-  .jr-live .jr-sticky { position: sticky; top: var(--hdr, 4.5rem); height: calc(100svh - var(--hdr, 4.5rem)); display: flex; flex-direction: column; gap: .6rem; padding: .6rem clamp(.75rem, 2.5vw, 2rem); width: 100vw; margin-left: calc(50% - 50vw); max-width: 100vw; box-sizing: border-box; background: #F5F1E8; }
+  .jr-live .jr-sticky { position: sticky; top: var(--hdr, 4.5rem); height: calc(100svh - var(--hdr, 4.5rem)); display: flex; flex-direction: column; gap: .6rem; padding: .6rem clamp(.75rem, 2.5vw, 2rem); width: 100vw; margin-left: calc(50% - 50vw); max-width: 100vw; box-sizing: border-box; background: var(--paper); }
   .jr-live .jr-bar { display: flex; flex-wrap: nowrap; align-items: center; gap: .6rem; position: relative; flex: none; }
   .jr-live .jr-bar[hidden] { display: none; }
-  .jr-live .jr-rail { position: absolute; left: 0; right: 0; bottom: -.1rem; height: 3px; background: #d9d3c4; border-radius: 3px; overflow: hidden; }
-  .jr-live .jr-rail span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, #9B8CF5, #76E2C2); }
+  .jr-live .jr-rail { position: absolute; left: 0; right: 0; bottom: -.1rem; height: 3px; background: var(--amber-d9d3c4); border-radius: 3px; overflow: hidden; }
+  .jr-live .jr-rail span { display: block; height: 100%; width: calc(var(--p, 0) * 100%); background: linear-gradient(90deg, var(--indigo-9b8cf5), var(--mint)); }
   .jr-live .jr-nav { display: flex; gap: .4rem; flex: 1; overflow-x: auto; padding: .1rem .1rem .45rem; scrollbar-width: none; }
   .jr-live .jr-nav::-webkit-scrollbar { display: none; }
-  .jr-chip { display: inline-flex; flex: none; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .75rem 0 .35rem; border-radius: 999px; border: 1px solid #d9d3c4; background: #fff; font: inherit; font-size: .8rem; font-weight: 600; color: #182235; cursor: pointer; transition: background-color .3s, border-color .3s, color .3s; }
-  .jr-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: #fff; }
-  .jr-chip:hover { border-color: #9B8CF5; }
-  .jr-chip[aria-current="step"] { background: #182235; border-color: #182235; color: #F5F1E8; }
-  .jr-chip:focus-visible, .jr-play:focus-visible, .jr-link a:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
-  .jr-play { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: #5d4fc9; color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
-  .jr-play[aria-pressed="true"] { background: #182235; }
-  .jr-music { flex: none; min-height: 44px; padding: 0 .95rem; border-radius: 999px; border: 2px solid #5d4fc9; background: transparent; color: #3f348f; font: inherit; font-weight: 700; cursor: pointer; }
-  .jr-music[aria-pressed="true"] { background: #76E2C2; border-color: #1c8b70; color: #0C1018; }
-  .jr-music:focus-visible { outline: 3px solid #5d4fc9; outline-offset: 2px; }
+  .jr-chip { display: inline-flex; flex: none; align-items: center; gap: .4rem; min-height: 44px; padding: 0 .75rem 0 .35rem; border-radius: 999px; border: 1px solid var(--amber-d9d3c4); background: var(--white); font: inherit; font-size: .8rem; font-weight: 600; color: var(--navy); cursor: pointer; transition: background-color .3s, border-color .3s, color .3s; }
+  .jr-chip img { width: 28px; height: 28px; border-radius: 50%; object-fit: contain; background: var(--white); }
+  .jr-chip:hover { border-color: var(--indigo-9b8cf5); }
+  .jr-chip[aria-current="step"] { background: var(--navy); border-color: var(--navy); color: var(--paper); }
+  .jr-chip:focus-visible, .jr-play:focus-visible, .jr-link a:focus-visible { outline: 3px solid var(--indigo-5d4fc9); outline-offset: 2px; }
+  .jr-play { flex: none; min-height: 44px; padding: 0 1.1rem; border-radius: 999px; border: 0; background: var(--indigo-5d4fc9); color: var(--white); font: inherit; font-weight: 700; cursor: pointer; }
+  .jr-play[aria-pressed="true"] { background: var(--navy); }
+  .jr-music { flex: none; min-height: 44px; padding: 0 .95rem; border-radius: 999px; border: 2px solid var(--indigo-5d4fc9); background: transparent; color: var(--indigo-3f348f); font: inherit; font-weight: 700; cursor: pointer; }
+  .jr-music[aria-pressed="true"] { background: var(--mint); border-color: var(--green-1c8b70); color: var(--ink); }
+  .jr-music:focus-visible { outline: 3px solid var(--indigo-5d4fc9); outline-offset: 2px; }
   .jr-live .jr-body { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: .5rem; }
-  .jr-live .jr-stage { display: block; position: relative; min-height: 0; overflow: hidden; border-radius: 1rem; background: #0C1018; box-shadow: 0 18px 40px -22px rgba(12,16,24,.6); }
+  .jr-live .jr-stage { display: block; position: relative; min-height: 0; overflow: hidden; border-radius: 1rem; background: var(--ink); box-shadow: 0 18px 40px -22px rgba(12,16,24,.6); }
   .jr-live .jr-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-  .jr-note, .jr-hint { position: absolute; z-index: 2; margin: 0; font-size: .75rem; color: #C9CCD6; }
+  .jr-note, .jr-hint { position: absolute; z-index: 2; margin: 0; font-size: .75rem; color: var(--slate-c9ccd6); }
   .jr-note { bottom: .6rem; left: .8rem; }
   .jr-hint { bottom: .6rem; right: .8rem; padding: .2rem .6rem; border-radius: 999px; background: rgba(12,16,24,.7); transition: opacity .6s; }
   .jr-live .jr-list { position: absolute; z-index: 5; top: .8rem; left: .8rem; width: min(19rem, 44%); margin: 0; display: block; pointer-events: none; }
@@ -153,33 +155,33 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   .jr-cap { display: none; margin: 0; }
   .jr-sk { position: absolute; inset: 0; z-index: 3; pointer-events: none; overflow: hidden; }
   .jr-sk svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-  .jr-sk path { fill: none; stroke: #76E2C2; stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: jr-draw .6s ease-out forwards; filter: drop-shadow(0 0 3px rgba(118,226,194,.8)); }
-  .jr-sk circle { fill: #76E2C2; }
-  .jr-sk-l { position: absolute; right: .8rem; padding: .3rem .75rem; border-radius: 999px; background: rgba(12,16,24,.94); border: 1px solid #76E2C2; color: #F5F1E8; font-size: .9rem; font-weight: 700; white-space: nowrap; animation: jr-lbl .5s .35s both; box-shadow: 0 0 14px rgba(118,226,194,.35); }
+  .jr-sk path { fill: none; stroke: var(--mint); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 1; animation: jr-draw .6s ease-out forwards; filter: drop-shadow(0 0 3px rgba(118,226,194,.8)); }
+  .jr-sk circle { fill: var(--mint); }
+  .jr-sk-l { position: absolute; right: .8rem; padding: .3rem .75rem; border-radius: 999px; background: rgba(12,16,24,.94); border: 1px solid var(--mint); color: var(--paper); font-size: .9rem; font-weight: 700; white-space: nowrap; animation: jr-lbl .5s .35s both; box-shadow: 0 0 14px rgba(118,226,194,.35); }
   @keyframes jr-draw { to { stroke-dashoffset: 0; } }
   @keyframes jr-lbl { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: none; } }
   .jr-live .jr-list::before, .jr-live .jr-static-only { display: none; }
-  .jr-live .jr-item { display: none; padding: .7rem .9rem; background: rgba(12,16,24,.84); border: 1px solid rgba(118,226,194,.35); border-radius: .9rem; backdrop-filter: blur(6px); color: #F5F1E8; }
-  .jr-live .jr-item .jr-org { color: #F5F1E8; } .jr-live .jr-item .jr-title { color: #B8AAFF; } .jr-live .jr-item .jr-kind { color: #76E2C2; } .jr-live .jr-item .jr-period { color: #C9CCD6; }
-  .jr-live .jr-item .jr-link a { color: #76E2C2; } .jr-live .jr-item .jr-planned { background: #2a2457; color: #d9d2ff; border-color: #5d4fc9; }
+  .jr-live .jr-item { display: none; padding: .7rem .9rem; background: rgba(12,16,24,.84); border: 1px solid rgba(118,226,194,.35); border-radius: .9rem; backdrop-filter: blur(6px); color: var(--paper); }
+  .jr-live .jr-item .jr-org { color: var(--paper); } .jr-live .jr-item .jr-title { color: var(--violet); } .jr-live .jr-item .jr-kind { color: var(--mint); } .jr-live .jr-item .jr-period { color: var(--slate-c9ccd6); }
+  .jr-live .jr-item .jr-link a { color: var(--mint); } .jr-live .jr-item .jr-planned { background: var(--indigo-2a2457); color: var(--indigo-d9d2ff); border-color: var(--indigo-5d4fc9); }
   .jr-live .jr-item .jr-logo, .jr-live .jr-item .jr-blurb, .jr-live .jr-item .jr-skills { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
   .jr-live .jr-item.is-active { display: flex; animation: jr-in .45s both; }
-  .jr-live .jr-item.is-arrive { outline: 3px solid #76E2C2; outline-offset: 3px; }
+  .jr-live .jr-item.is-arrive { outline: 3px solid var(--mint); outline-offset: 3px; }
   .jr-live .jr-skills li { opacity: 0; transform: translateY(6px); transition: opacity .4s, transform .4s; transition-delay: calc(var(--n) * 70ms); }
   .jr-live .jr-item.is-on .jr-skills li { opacity: 1; transform: none; }
   .jr-legcard { display: none; }
-  .jr-live .jr-legcard.is-active { display: block; padding: .7rem .9rem; background: #0C1018; border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.6); animation: jr-in .45s both; }
-  .jr-live .jr-legcard .jr-kind { color: #76E2C2; }
-  .jr-live .jr-legcard .jr-org { color: #F5F1E8; font-size: 1.3rem; }
-  .jr-live .jr-legcard .jr-title { color: #B8AAFF; }
-  .jr-live .jr-legcard .jr-blurb { color: #C9CCD6; }
+  .jr-live .jr-legcard.is-active { display: block; padding: .7rem .9rem; background: var(--ink); border-radius: 1.1rem; box-shadow: 0 18px 40px -26px rgba(12,16,24,.6); animation: jr-in .45s both; }
+  .jr-live .jr-legcard .jr-kind { color: var(--mint); }
+  .jr-live .jr-legcard .jr-org { color: var(--paper); font-size: 1.3rem; }
+  .jr-live .jr-legcard .jr-title { color: var(--violet); }
+  .jr-live .jr-legcard .jr-blurb { color: var(--slate-c9ccd6); }
   .jr-hot { position: absolute; inset: 0; z-index: 3; pointer-events: none; }
   .jr-hotbtn { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; padding: 0; border: 0; border-radius: 50%; background: transparent; cursor: pointer; pointer-events: auto; }
-  .jr-hotbtn::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; animation: jr-ping 1.8s infinite; }
-  .jr-hotbtn:focus-visible { outline: 3px solid #B8AAFF; }
-  .jr-tip { position: absolute; z-index: 4; left: .7rem; right: .7rem; bottom: 2.3rem; margin: 0; padding: .5rem .8rem; border-radius: .7rem; background: rgba(12,16,24,.94); color: #F5F1E8; font-size: .85rem; line-height: 1.35; border: 1px solid #76E2C2; }
+  .jr-hotbtn::before { content: ""; position: absolute; inset: 14px; border-radius: 50%; background: var(--mint); border: 2px solid var(--ink); animation: jr-ping 1.8s infinite; }
+  .jr-hotbtn:focus-visible { outline: 3px solid var(--violet); }
+  .jr-tip { position: absolute; z-index: 4; left: .7rem; right: .7rem; bottom: 2.3rem; margin: 0; padding: .5rem .8rem; border-radius: .7rem; background: rgba(12,16,24,.94); color: var(--paper); font-size: .85rem; line-height: 1.35; border: 1px solid var(--mint); }
   .jr-tip[hidden] { display: none; }
-  .jr-skills li.is-hot { background: #0f5b49; color: #fff; border-color: #0f5b49; }
+  .jr-skills li.is-hot { background: var(--green-0f5b49); color: var(--white); border-color: var(--green-0f5b49); }
   @keyframes jr-ping { 0% { box-shadow: 0 0 0 0 rgba(118,226,194,.7); } 100% { box-shadow: 0 0 0 12px rgba(118,226,194,0); } }
   @keyframes jr-in { from { opacity: 0; transform: translateX(14px); } to { opacity: 1; transform: none; } }
 
@@ -199,11 +201,11 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     .jr-live .jr-link { margin: .2rem 0 0; }
     .jr-live .jr-link a { min-height: 32px; font-size: .8rem; }
     .jr-live .jr-planned { font-size: .65rem; }
-    .jr-live .jr-cap { display: block; min-height: 6.4rem; padding: .5rem .8rem; border-radius: .9rem; background: #0C1018; border: 1px solid #76E2C2; color: #F5F1E8; font-size: .85rem; line-height: 1.35; }
-    .jr-live .jr-cap b { display: block; color: #76E2C2; font-size: 1rem; }
+    .jr-live .jr-cap { display: block; min-height: 6.4rem; padding: .5rem .8rem; border-radius: .9rem; background: var(--ink); border: 1px solid var(--mint); color: var(--paper); font-size: .85rem; line-height: 1.35; }
+    .jr-live .jr-cap b { display: block; color: var(--mint); font-size: 1rem; }
     .jr-cap-set { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .4rem; }
-    .jr-cap-set i { font-style: normal; font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; border: 1px solid #36466a; color: #C9CCD6; }
-    .jr-cap-set i.on { background: #76E2C2; border-color: #76E2C2; color: #0C1018; }
+    .jr-cap-set i { font-style: normal; font-size: .72rem; font-weight: 600; padding: .1rem .5rem; border-radius: 999px; border: 1px solid var(--slate-36466a); color: var(--slate-c9ccd6); }
+    .jr-cap-set i.on { background: var(--mint); border-color: var(--mint); color: var(--ink); }
     .jr-sk-l { right: auto; left: 50%; bottom: .6rem; top: auto !important; transform: translateX(-50%); font-size: .85rem; animation: jr-lblm .4s .3s both; }
     .jr-sk-l:not(.is-last) { display: none; }
     .jr-note { display: none; }
@@ -230,6 +232,8 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   const seg = (t: number, a: number, b: number) => clamp((t - a) / (b - a));
   const mix = (a: number, b: number, k: number) => a + (b - a) * k;
   const reduced = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+  // One soundtrack (and one AudioContext) for the whole session, however often the Work page is visited.
+  const music = createMusic();
 
   // Scene pan of each of the 8 stops (the WSU degree and research share one scene, 3.25 is the lab) and the scroll weight of each leg.
   const SPN = [0, 1, 2, 3, 3.25, 4, 5, 6];
@@ -291,8 +295,9 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
   const TILT = 0.6;
 
   function init() {
-    const root = document.querySelector<HTMLElement>("[data-journey]");
-    if (!root || root.dataset.ready) return;
+    const found = document.querySelector<HTMLElement>("[data-journey]");
+    if (!found || found.dataset.ready) return;
+    const root: HTMLElement = found; // typed binding so the hoisted helpers below see a non-null root
     root.dataset.ready = "1";
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const track = $("[data-track]"), stage = $("[data-stage]"), canvas = $<HTMLCanvasElement>("[data-canvas]"), bar = $("[data-bar]");
@@ -301,8 +306,18 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
     const params = new URLSearchParams(location.search);
     if (params.get("journey") === "static" || reduced()) { root.dataset.journeyState = "static"; return; }
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
+    const ctx0 = canvas.getContext("2d");
+    if (!ctx0) return;
+    const ctx: CanvasRenderingContext2D = ctx0;
+    // Window/document listeners, the music poll and the frame loop all end when the page is swapped out.
+    const ac = new AbortController(), signal = ac.signal;
+    let poll = 0;
+    const observers: (IntersectionObserver | ResizeObserver)[] = [];
+    document.addEventListener("astro:before-swap", () => {
+      ac.abort(); clearInterval(poll); observers.forEach((o) => o.disconnect()); cancelAnimationFrame(raf); raf = 0; playing = false;
+      if (music.on) void music.setOn(false);
+      music.setActive(false);
+    }, { once: true });
     const offCv = document.createElement("canvas"), fx = offCv.getContext("2d")!;
     let land: Poly[] = [], india: Poly[] = [];
     let W = 0, H = 0, dpr = 1, raf = 0, visible = false, playing = false, pos = 0, lastNow = 0, curS = -1, activeStop = -1, settledStop = -2, arrive = false, legOn = false, settleAt = 0;
@@ -751,8 +766,13 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
         const nxt = (pos += (g.range / 95000) * dt);
         if (nxt >= g.top + g.range - 1) { scrollTo({ top: g.top + g.range, behavior: "instant" }); setPlaying(false); } else scrollTo({ top: nxt, behavior: "instant" });
       }
-      lastNow = now; frame(now); raf = requestAnimationFrame(loop);
+      // Idle (no scroll, not playing): the scene only has slow ambient motion, so ~30 fps is enough.
+      const sk = curS >= 0 ? curS : scrollY;
+      if (playing || sk !== idleS) { idleS = sk; idleAt = now; }
+      if (playing || now - idleAt < 1000 || now - drawnAt >= 32) { drawnAt = now; frame(now); }
+      lastNow = now; raf = requestAnimationFrame(loop);
     }
+    let idleS = NaN, idleAt = 0, drawnAt = 0;
     const kick = () => { if (!raf && visible) { lastNow = 0; raf = requestAnimationFrame(loop); } };
     function setPlaying(v: boolean) {
       playing = v; playBtn.setAttribute("aria-pressed", String(v)); playBtn.textContent = v ? "Pause Journey" : "Play Journey"; root.dataset.journeyState = v ? "playing" : "ready";
@@ -763,7 +783,7 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       const r = stage.getBoundingClientRect(); if (!r.width || !r.height) return;
       dpr = Math.min(window.devicePixelRatio || 1, 2); W = r.width; H = r.height;
       for (const cv of [canvas, offCv]) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
-      setHdr(); if (!raf) frame(performance.now());
+      setHdr(); frame(performance.now());
     };
 
     chips.forEach((b, n) => b.addEventListener("click", () => { setPlaying(false); jump(n); }));
@@ -773,24 +793,26 @@ const short = (s: { id: string; org: string }) => (s.id === "anu" ? "ANU" : s.id
       chips[clamp(n + (k === "ArrowRight" ? 1 : -1), 0, chips.length - 1)].focus(); e.preventDefault();
     });
     // Soundtrack: opt-in, quiet, follows the journey (plays while playing or being scrolled), ducks under the AI guide.
-    const musicBtn = $<HTMLButtonElement>("[data-music]"), music = createMusic();
+    const musicBtn = $<HTMLButtonElement>("[data-music]");
     let lastScroll = 0, hold = false, holdAt = 0;
     const syncMusic = () => music.setActive(music.on && visible && !document.hidden && !hold && (playing || performance.now() - lastScroll < 2500));
     musicBtn.addEventListener("click", async () => {
       const v = !music.on; await music.setOn(v); hold = false; lastScroll = performance.now(); music.setProgress(curS >= 0 ? curS / TOTAL : sNow() / TOTAL);
       musicBtn.setAttribute("aria-pressed", String(v)); musicBtn.textContent = v ? "Music on" : "Music off"; musicBtn.setAttribute("aria-label", `Journey soundtrack, ${v ? "on" : "off"}`); syncMusic();
     });
-    addEventListener("snk:speech", (e) => music.setDuck(!!(e as CustomEvent).detail));
-    addEventListener("scroll", () => { if (performance.now() - holdAt < 600) return; lastScroll = performance.now(); hold = false; syncMusic(); }, { passive: true });
-    document.addEventListener("visibilitychange", syncMusic);
-    setInterval(syncMusic, 600);
-    root.addEventListener("jr:music-probe", () => { root.dataset.musicGain = music.gain.toFixed(3); root.dataset.musicState = music.state; });
+    addEventListener("snk:speech", (e) => music.setDuck(!!(e as CustomEvent).detail), { signal });
+    addEventListener("scroll", () => { if (performance.now() - holdAt < 600) return; lastScroll = performance.now(); hold = false; syncMusic(); }, { passive: true, signal });
+    document.addEventListener("visibilitychange", syncMusic, { signal });
+    poll = window.setInterval(syncMusic, 600);
     playBtn.addEventListener("click", () => { if (playing) { hold = true; holdAt = performance.now(); } setPlaying(!playing); syncMusic(); });
-    for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, (e) => { if (playing && !(e.target instanceof HTMLElement && e.target.closest("[data-play-journey]"))) setPlaying(false); }, { passive: true });
-    document.addEventListener("visibilitychange", kick);
-    new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "100px" }).observe(track);
-    new ResizeObserver(size).observe(stage);
-    addEventListener("resize", setHdr);
+    for (const ev of ["wheel", "touchstart", "keydown"]) addEventListener(ev, (e) => { if (playing && !(e.target instanceof HTMLElement && e.target.closest("[data-play-journey]"))) setPlaying(false); }, { passive: true, signal });
+    document.addEventListener("visibilitychange", kick, { signal });
+    const vio = new IntersectionObserver((es) => { visible = es.some((x) => x.isIntersecting); kick(); }, { rootMargin: "100px" });
+    vio.observe(track);
+    const ro = new ResizeObserver(size);
+    ro.observe(stage);
+    observers.push(vio, ro);
+    addEventListener("resize", setHdr, { signal });
     if (params.has("journeyS")) curS = clamp(Number(params.get("journeyS")), 0, TOTAL);
 
     Promise.all([fetch(root.dataset.land!).then((r) => r.json()), fetch(root.dataset.india!).then((r) => r.json())]).then(([lg, ig]) => {

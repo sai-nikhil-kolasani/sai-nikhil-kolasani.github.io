@@ -4,7 +4,7 @@ import { OWNER_NAME, GITHUB_URL, LINKEDIN_URL } from "../config";
 
 <footer class="border-t border-rule py-10 text-sm text-mute">
   <div class="wrap flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-    <p>&copy; {new Date().getFullYear()} {OWNER_NAME}. Built with <a href="https://github.com/manuelernestog/astrofy" target="_blank" rel="noopener">Astrofy</a> (MIT) and Astro.</p>
+    <p>&copy; {new Date().getFullYear()} {OWNER_NAME}. Built with <a class="underline" href="https://github.com/manuelernestog/astrofy" target="_blank" rel="noopener">Astrofy</a> (MIT) and Astro.</p>
     <p class="flex gap-5">
       {GITHUB_URL && <a href={GITHUB_URL} target="_blank" rel="noopener">GitHub</a>}
       {LINKEDIN_URL && <a href={LINKEDIN_URL} target="_blank" rel="noopener">LinkedIn</a>}
