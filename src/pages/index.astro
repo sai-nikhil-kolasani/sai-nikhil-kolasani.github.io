@@ -7,6 +7,13 @@ import EngineeringMap from "../components/EngineeringMap.astro";
 import { withBase } from "../lib";
 import { NEXT_PROJECTS } from "../next-projects";
 import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
+import { getCollection } from "astro:content";
+
+const cases = (await getCollection("projects", (p) => p.data.featured && !!p.data.home && (!p.data.draft || import.meta.env.DEV)))
+  .map((p) => ({ slug: p.slug, data: { title: p.data.title, home: p.data.home! } }))
+  .sort((a, b) => a.data.home.order - b.data.home.order);
+const NUM = ["Zero", "One", "Two", "Three", "Four", "Five", "Six"];
+const caseCount = NUM[cases.length] ?? String(cases.length);
 ---
 
 <BaseLayout title={SITE_TITLE} description={SITE_DESCRIPTION} sideBarActiveItemID="home">
@@ -38,20 +45,16 @@ import { SITE_TITLE, SITE_DESCRIPTION } from "../config";
           <p class="mt-5 font-semibold"><a class="jp-link" href={withBase("/projects/#experience")}>Explore my journey →</a></p>
         </div>
 
-        <h2 id="cases-h" class="e2w-title e2w-title-light e2w-cases" data-reveal>Two case studies, built and documented</h2>
+        <h2 id="cases-h" class="e2w-title e2w-title-light e2w-cases" data-reveal>{caseCount} case studies, built and documented</h2>
         <ul class="case-previews">
-          <li>
-            <a class="case-card" href={withBase("/projects/ayyan-scribe/")}>
-              <span class="case-img"><img src={withBase("/images/ayyan/demo-dashboard.png")} alt="Ayyan Scribe dashboard showing a local transcript" width="1900" height="874" loading="lazy" /></span>
-              <span class="case-body"><small>Case study · Local-first AI</small><strong>Ayyan Scribe</strong><span>Local-first meeting transcription and notes, with no cloud account.</span><em>Read the case study →</em></span>
-            </a>
-          </li>
-          <li>
-            <a class="case-card" href={withBase("/projects/macos-devops-workstation/")}>
-              <span class="case-img"><img src={withBase("/images/workstation/dry-run-card.png")} alt="Terminal dry run output from the macOS DevOps Workstation" width="1800" height="1125" loading="lazy" /></span>
-              <span class="case-body"><small>Case study · Platform tooling</small><strong>macOS DevOps Workstation</strong><span>Audit, dry run, and validate a Mac setup from the terminal.</span><em>Read the case study →</em></span>
-            </a>
-          </li>
+          {cases.map(({ slug, data: { title, home } }) => (
+            <li>
+              <a class="case-card" href={withBase(`/projects/${slug}/`)}>
+                <span class="case-img"><img src={withBase(home.image)} alt={home.alt} width={home.width} height={home.height} loading="lazy" /></span>
+                <span class="case-body"><small>Case study · {home.label}</small><strong>{title}</strong><span>{home.blurb}</span><em>Read the case study →</em></span>
+              </a>
+            </li>
+          ))}
         </ul>
         <p class="mt-8 font-semibold"><a href={withBase("/projects/#showcase")}>Enterprise Engineering Showcase →</a></p>
 

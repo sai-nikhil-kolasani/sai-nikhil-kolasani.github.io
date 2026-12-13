@@ -1,0 +1,9 @@
+{
+  "user": "sai-nikhil-kolasani",
+  "site": "https://sai-nikhil-kolasani.github.io",
+  "exclude": ["sai-nikhil-kolasani.github.io", "demo", "skills-test-with-actions"],
+  "excludeTopics": ["portfolio-exclude"],
+  "includeForks": false,
+  "includeArchived": false,
+  "readmeMaxChars": 6000
+}

@@ -3,6 +3,9 @@ name: Deploy to GitHub Pages
 on:
   push:
     branches: [main]
+  # Re-sync GitHub projects every six hours (scripts/sync-projects.mjs runs inside npm run build).
+  schedule:
+    - cron: '23 */6 * * *'
   workflow_dispatch:
 
 permissions:
@@ -24,7 +27,15 @@ jobs:
           node-version: 20
           cache: npm
       - run: npm ci
+      - run: npm test
+      # PORTFOLIO_SYNC_TOKEN: fine-grained, read-only owner token (see README). Without it only public repos sync.
       - run: npm run build
+        env:
+          PORTFOLIO_SYNC_TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}
+          GITHUB_TOKEN: ${{ github.token }}
+      - run: node scripts/sync-projects.mjs --verify dist
+        env:
+          PORTFOLIO_SYNC_TOKEN: ${{ secrets.PORTFOLIO_SYNC_TOKEN }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

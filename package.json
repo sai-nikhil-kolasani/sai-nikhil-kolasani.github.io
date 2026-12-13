@@ -10,9 +10,12 @@
   "scripts": {
     "dev": "astro dev",
     "start": "astro dev",
-    "build": "astro build",
+    "build": "node scripts/sync-projects.mjs && astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "test": "node --test scripts/",
+    "sync:projects": "node scripts/sync-projects.mjs",
+    "sync:drafts": "node scripts/sync-projects.mjs --drafts"
   },
   "dependencies": {
     "@astrojs/mdx": "^2.0.3",
