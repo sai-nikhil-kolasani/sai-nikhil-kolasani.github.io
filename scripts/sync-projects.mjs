@@ -6,12 +6,15 @@
 // 2. Links committed case studies (src/content/projects/*.md[x]) to repos by `repoId` (survives renames)
 //    or `sourceUrl`. Committed files are never modified.
 // 3. Public, non-excluded, unlinked repos with a description and README get a generated card + page in
-//    src/content/projects/synced/ (git-ignored). Private repos are published only through a committed,
-//    `approved: true` case study.
+//    src/content/projects/synced/ (git-ignored). Private, non-excluded repos with a description get an
+//    idea card + page: name, description, status and "Source code private" only (no README, languages,
+//    releases or link). A committed `approved: true` case study replaces the idea card.
 // 4. Writes src/generated/repo-meta.json (git-ignored): live status, languages and release info for
 //    published entries only, and public/sync-manifest.json (git-ignored) to detect changes next run.
 //
-// Privacy: private repo names, URLs and drafts are never written under src/ or public/ and never logged.
+// Privacy: excluded private repos (portfolio-exclude topic / exclude list) and private repos without a
+// description are never written under src/ or public/ and never named in logs. Private README content and
+// code facts are never fetched for the build.
 // `--drafts` additionally writes .sync/ (git-ignored, outside the build) with the full inventory and
 // draft case studies for unpublished repos, for local review only.
 import fs from 'node:fs';
@@ -128,6 +131,24 @@ ${readme.body}
 `;
 }
 
+export function ideaPage(repo, slug, cfg, status) {
+  const tags = (repo.topics || []).filter((t) => !(cfg.excludeTopics || []).includes(t));
+  return `---
+title: ${q(titleize(repo.name))}
+slug: ${q(slug)}
+summary: ${q(repo.description)}
+category: ${q(classify({ ...repo, topics: tags }))}
+group: innovation
+order: 300
+generated: true
+status: ${q(status)}
+tags: ${q(tags)}
+---
+
+The source code for this project is private.
+`;
+}
+
 export function draftPage(repo, d, cfg) {
   const readme = d?.readme ? sanitizeReadme(d.readme.text, repo, cfg.readmeMaxChars) : { summary: '', body: '' };
   return `---
@@ -191,11 +212,11 @@ export function link(repos, files, cfg, complete) {
     }
     curated.push({ file, slug, fm, repo: repo || null, missing: !repo && id && complete });
   }
-  const candidates = repos.filter((r) => !owner.has(r.id) && !r.private && !excludedReason(r, cfg)).sort((a, b) => a.name.localeCompare(b.name));
+  const candidates = repos.filter((r) => !owner.has(r.id) && !excludedReason(r, cfg)).sort((a, b) => a.name.localeCompare(b.name));
   const stats = {
     total: repos.length, public: repos.filter((r) => !r.private).length, private: repos.filter((r) => r.private).length,
-    linked: owner.size, excluded: repos.filter((r) => !owner.has(r.id) && !r.private && excludedReason(r, cfg)).length,
-    privateUnpublished: repos.filter((r) => r.private && !owner.has(r.id)).length,
+    linked: owner.size, excluded: repos.filter((r) => !owner.has(r.id) && excludedReason(r, cfg)).length,
+    privateUnpublished: repos.filter((r) => r.private && !owner.has(r.id) && (excludedReason(r, cfg) || !r.description)).length,
   };
   return { curated, candidates, events, errors, stats, all: byId };
 }
@@ -209,6 +230,8 @@ export function build(linked, details, previous, cfg, now = Date.now()) {
     const release = d?.release ? { tag: d.release.tag, date: d.release.date, url: pub ? d.release.url : null } : null;
     return { visibility: pub ? 'public' : 'private', archived: !!repo.archived, url: pub ? repo.html_url : null, status: devStatus(repo, release, now), pushedAt: repo.pushed_at, languages: d?.languages?.slice(0, 5) || [], release };
   };
+  // Private repos without a committed case study publish only the idea: name, description, status. No code facts.
+  const ideaMeta = (repo) => ({ visibility: 'private', archived: !!repo.archived, url: null, status: devStatus(repo, null, now), pushedAt: repo.pushed_at, languages: [], release: null });
   for (const c of curated) {
     if (c.repo) meta[c.slug] = metaFor(c.repo, details.get(c.repo.id));
     else if (c.missing) meta[c.slug] = { visibility: 'missing' };
@@ -217,23 +240,27 @@ export function build(linked, details, previous, cfg, now = Date.now()) {
   const prevById = new Map(previous.map((e) => [e.repoId, e]));
   for (const repo of candidates) {
     const d = details.get(repo.id);
-    if (!repo.description || !d?.readme) { events.push(`${repo.name}: not published, needs a GitHub description and a README.`); continue; }
+    const who = repo.private ? 'a private repository' : repo.name; // never name an unpublished private repo
+    if (repo.private ? !repo.description : !repo.description || !d?.readme) { events.push(`${who}: not published, needs a GitHub description${repo.private ? '' : ' and a README'}.`); continue; }
     let slug = prevById.get(repo.id)?.slug || slugify(repo.name);
-    if (curated.some((c) => c.slug === slug)) { events.push(`${repo.name}: not published, slug "${slug}" belongs to a committed case study. Link it with repoId or exclude it.`); continue; }
+    if (curated.some((c) => c.slug === slug)) { events.push(`${who}: not published, its slug belongs to a committed case study. Link it with repoId or exclude it.`); continue; }
     for (let i = 2; taken.has(slug); i++) slug = `${slugify(repo.name)}-${i}`;
     taken.add(slug);
-    const m = metaFor(repo, d);
+    const m = repo.private ? ideaMeta(repo) : metaFor(repo, d);
     meta[slug] = m;
-    generated.push({ file: `${slug}.md`, text: generatedPage(repo, d, slug, cfg, m.status) });
-    manifest.push({ slug, repoId: repo.id, name: repo.name });
+    generated.push({ file: `${slug}.md`, text: repo.private ? ideaPage(repo, slug, cfg, m.status) : generatedPage(repo, d, slug, cfg, m.status) });
+    manifest.push({ slug, repoId: repo.id, name: repo.name, private: !!repo.private });
     const prev = prevById.get(repo.id);
-    if (!prev) events.push(`${slug}: new project published from ${repo.name}.`);
-    else if (prev.name !== repo.name) events.push(`${slug}: repository renamed ${prev.name} → ${repo.name}; URL kept.`);
+    if (!prev) events.push(`${slug}: new ${repo.private ? 'private project idea' : 'project'} published from ${repo.name}.`);
+    else {
+      if (prev.name !== repo.name) events.push(`${slug}: repository renamed ${prev.name} → ${repo.name}; URL kept.`);
+      if (!!prev.private !== !!repo.private) events.push(`${slug}: repository is now ${repo.private ? 'private; showing the idea only, source link removed' : 'public; README page and source link added'}.`);
+    }
   }
   const now_ = new Set(manifest.map((e) => e.repoId));
   for (const p of previous.filter((e) => !now_.has(e.repoId))) {
     const r = linked.all?.get(p.repoId);
-    const why = !r ? 'repository deleted or no longer visible' : r.private ? 'repository is no longer public' : excludedReason(r, cfg) || (linked.curated.some((c) => c.repo?.id === r.id) ? 'now covered by a committed case study' : 'missing description or README');
+    const why = !r ? 'repository deleted or no longer visible' : excludedReason(r, cfg) || (linked.curated.some((c) => c.repo?.id === r.id) ? 'now covered by a committed case study' : r.private ? 'private repository without a description' : 'missing description or README');
     events.push(`${p.slug}: unpublished (${why}).`);
   }
   return { generated, meta, manifest, events };
@@ -313,8 +340,8 @@ async function main() {
     const dist = path.resolve(ROOT, args[args.indexOf('--verify') + 1] || 'dist');
     const { repos } = await inventory(cfg, token);
     const l = link(repos, files, cfg, true);
-    const linked = new Set(l.curated.filter((c) => c.repo).map((c) => c.repo.id));
-    const secrets = repos.filter((r) => r.private && !linked.has(r.id)).map((r) => r.name.toLowerCase());
+    const shown = new Set([...l.curated.filter((c) => c.repo).map((c) => c.repo.id), ...build(l, new Map(), [], cfg).manifest.map((m) => m.repoId)]);
+    const secrets = repos.filter((r) => r.private && !shown.has(r.id)).map((r) => r.name.toLowerCase());
     const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]);
     const built = walk(dist).filter((f) => /\.(html|xml|json|js|css|txt|svg|md)$/.test(f)).map((f) => ({ file: path.relative(ROOT, f), text: fs.readFileSync(f, 'utf8') }));
     const found = leaks(built, secrets);
@@ -338,7 +365,7 @@ async function main() {
     return;
   }
   const l = link(inv.repos, files, cfg, inv.complete);
-  const wanted = [...l.curated.filter((c) => c.repo).map((c) => [c.repo, false]), ...l.candidates.map((r) => [r, true])];
+  const wanted = [...l.curated.filter((c) => c.repo).map((c) => [c.repo, false]), ...l.candidates.filter((r) => !r.private).map((r) => [r, true])]; // private: no README/languages/releases fetched
   const det = new Map();
   for (const [repo, readme] of wanted) {
     try { det.set(repo.id, await details(repo, token, readme)); } catch (e) { if (process.env.CI) throw e; }

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { link, build, frontMatter, excludedReason, classify, devStatus, sanitizeReadme, generatedPage, draftPage, leaks } from './sync-projects.mjs';
+import { link, build, frontMatter, ideaPage, excludedReason, classify, devStatus, sanitizeReadme, generatedPage, draftPage, leaks } from './sync-projects.mjs';
 
 const cfg = { user: 'me', exclude: ['me.github.io', 'Demo'], excludeTopics: ['portfolio-exclude'], includeForks: false, includeArchived: false, readmeMaxChars: 6000 };
 const NOW = Date.parse('2026-12-12T00:00:00Z');
@@ -28,12 +28,27 @@ test('public discovery: eligible public repo gets a generated page; excluded, fo
   assert.equal(frontMatter(out.generated[0].text).generated, 'true');
 });
 
-test('simulated private discovery: private repos are inventoried but never generated, named, or put in meta/manifest', () => {
-  const repos = [repo('tool'), repo('secret-sauce', { private: true })];
+test('simulated private discovery: private repo with a description becomes an idea card with no code facts', () => {
+  const repos = [repo('tool'), repo('secret-sauce', { private: true, topics: ['llm'] })];
+  const details = new Map([[repos[0].id, det()], [repos[1].id, det('# Secret\n\nINTERNAL README TEXT')]]);
+  const { out } = run(repos, [], { details });
+  const idea = out.generated.find((g) => g.file === 'secret-sauce.md');
+  const fm = frontMatter(idea.text);
+  assert.equal(fm.summary, 'secret-sauce does things');
+  assert.equal(fm.sourceUrl, undefined);
+  assert.doesNotMatch(idea.text, /INTERNAL README|github\.com|Python|Shell/);
+  assert.match(idea.text, /source code for this project is private/);
+  assert.deepEqual(out.meta['secret-sauce'], { visibility: 'private', archived: false, url: null, status: 'Active development', pushedAt: '2026-12-01T00:00:00Z', languages: [], release: null });
+  assert.equal(out.manifest.find((m) => m.slug === 'secret-sauce').private, true);
+});
+
+test('private repos that are excluded or have no description stay hidden and unnamed', () => {
+  const repos = [repo('hush', { private: true, topics: ['portfolio-exclude'] }), repo('quiet', { private: true, description: null })];
   const { out, l } = run(repos, []);
-  assert.equal(l.stats.private, 1);
-  assert.equal(l.stats.privateUnpublished, 1);
-  assert.doesNotMatch(allText([out, l.events, l.errors]), /secret-sauce/);
+  assert.deepEqual(out.generated, []);
+  assert.equal(l.stats.privateUnpublished, 2);
+  assert.doesNotMatch(allText([out, l.events, l.errors]), /hush|quiet/);
+  assert.match(out.events[0], /a private repository: not published, needs a GitHub description\./);
 });
 
 test('publication approval: private repo publishes only via committed approved case study; unapproved fails', () => {
@@ -67,14 +82,19 @@ test('visibility transitions', () => {
   assert.equal(wentPrivate.out.meta.t.url, null);
   assert.match(wentPrivate.l.events[0], /^t\.md: repository is private/);
   assert.doesNotMatch(allText(wentPrivate.l.events), /tool2/);
-  // generated public page → repo went private: unpublished, reported by slug
-  const gone = run([repo('gen', { id: 8, private: true })], [], { previous: [{ slug: 'gen', repoId: 8, name: 'gen' }] });
+  // generated public page → repo went private: stays, as an idea card without link
+  const priv = run([repo('gen', { id: 8, private: true })], [], { previous: [{ slug: 'gen', repoId: 8, name: 'gen', private: false }] });
+  assert.equal(priv.out.generated.length, 1);
+  assert.equal(frontMatter(priv.out.generated[0].text).sourceUrl, undefined);
+  assert.match(priv.out.events.join('\n'), /gen: repository is now private; showing the idea only/);
+  // private repo excluded later: unpublished
+  const gone = run([repo('gen', { id: 8, private: true, topics: ['portfolio-exclude'] })], [], { previous: [{ slug: 'gen', repoId: 8, name: 'gen', private: true }] });
   assert.deepEqual(gone.out.generated, []);
-  assert.match(gone.out.events.join('\n'), /gen: unpublished \(repository is no longer public\)/);
+  assert.match(gone.out.events.join('\n'), /gen: unpublished \(excluded by topic\)/);
   // private → public: appears automatically
-  const opened = run([repo('gen', { id: 8 })], [], { previous: [] });
-  assert.equal(opened.out.generated.length, 1);
-  assert.match(opened.out.events[0], /new project published/);
+  const opened = run([repo('gen', { id: 8 })], [], { previous: [{ slug: 'gen', repoId: 8, name: 'gen', private: true }] });
+  assert.equal(frontMatter(opened.out.generated[0].text).sourceUrl, 'https://github.com/me/gen');
+  assert.match(opened.out.events[0], /now public; README page and source link added/);
 });
 
 test('renamed, deleted and archived repositories', () => {

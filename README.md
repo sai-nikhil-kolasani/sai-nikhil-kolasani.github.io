@@ -31,7 +31,9 @@ on every push to `main`, every six hours, and on demand (**Actions → Deploy to
 | --- | --- |
 | Public, not excluded, has a GitHub description and README | Card on **Work** plus a page at `/projects/<repo>/`, generated from the README and refreshed every run |
 | Linked to a committed case study (`repoId` or `sourceUrl`) | Your handcrafted page, never rewritten; live status, release, languages and source link are refreshed |
-| Private | Nothing, until you commit an `approved: true` case study with its `repoId` (then "Source code private") |
+| Private, not excluded, has a GitHub description | Idea card + short page: name, description, status and "Source code private". No README, languages, releases or link |
+| Private, linked to an `approved: true` case study | Your handcrafted page instead of the idea card |
+| Private without a description | Nothing |
 | Excluded (`exclude` names, `portfolio-exclude` topic, forks, archived) | Nothing |
 
 Renames keep the URL (matched by repo id); repos that are deleted, archived, made private or made public are detected each
@@ -39,7 +41,9 @@ run and the site follows. Generated files (`src/content/projects/synced/`, `src/
 `.sync/`) are git-ignored. Logs show counts only, never private names, and `--verify` fails the deploy if `dist/` contains an
 unpublished private repo name or a token.
 
-**Publishing a private repo:** `PORTFOLIO_SYNC_TOKEN=$(gh auth token) npm run sync:drafts` writes `.sync/inventory.json` and
+**Hide a repo:** add the topic `portfolio-exclude` on GitHub (works for private repos without naming them anywhere public), or add its name to `exclude`.
+
+**Full case study for a private repo:** `PORTFOLIO_SYNC_TOKEN=$(gh auth token) npm run sync:drafts` writes `.sync/inventory.json` and
 draft case studies to `.sync/drafts/` (local only). Rewrite one as public-facing text, move it to `src/content/projects/`,
 set `approved: true` and `draft: false`, and commit. Committing it is the approval.
 
