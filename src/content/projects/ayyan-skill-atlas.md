@@ -4,13 +4,23 @@ summary: A free learning guide that gathers the information students and self-le
 category: Platform
 group: innovation
 order: 3
-featured: false
+featured: true
 draft: false
 status: In development
+logo: /images/atlas/logo.png
+monogram: /images/atlas/monogram.png
 tags: [Learning guide, Free access, Students]
 role: "Building a free learning guide that brings scattered study information into one map."
 repoId: 1496919807
 approved: true
+home:
+  order: 3
+  label: Learning platform
+  blurb: A free learning guide that brings scattered study information into one place.
+  image: /images/atlas/card.webp
+  alt: Ayyan Skill Atlas logo, a graduation cap above golden laurel leaves
+  width: 1200
+  height: 750
 results:
   - "Free to use: no paywall between a learner and the information."
   - "One place to find what to learn and where to learn it, instead of many separate searches."
