@@ -1,4 +1,5 @@
 ---
+import { getCollection } from "astro:content";
 import { withBase } from "../lib";
 import { CHAPTERS, WELCOME_TEXT, WELCOME_AUDIO } from "../chapters";
 import { DISPLAY_NAME, POSITIONING } from "../config";
@@ -10,6 +11,9 @@ const KERN: Record<string, number> = { AI: -0.01, KH: -0.012, KO: -0.046, OL: -0
 const splitLine = (line: string) => { let n = 0; return line.split(" ").map((w) => [...w].map((c, j, a) => ({ c, i: n++, k: j ? KERN[(a[j - 1] + c).toUpperCase()] ?? 0 : 0 }))); };
 const L2 = splitLine("Sai Nikhil");
 const L3 = splitLine("Kolasani");
+// Same set and order as the Home case cards, so a new featured case study appears here automatically.
+const cases = (await getCollection("projects", (p) => p.data.featured && !!p.data.home && (!p.data.draft || import.meta.env.DEV)))
+  .sort((a, b) => a.data.home!.order - b.data.home!.order);
 ---
 
 <script is:inline>document.documentElement.classList.add("js-motion")</script>
@@ -52,7 +56,7 @@ const L3 = splitLine("Kolasani");
         <button type="button" class="btn hero-play" data-play>Play Welcome</button>
         <button type="button" class="btn-light hero-guide" data-guide-open aria-expanded="false" aria-controls="guide">Guide Me</button>
         <a class="hero-ach" href={withBase("/about/#achievements")}>Achievements →</a>
-        <p class="hero-cases"><span>Case studies:</span> <a href={withBase("/projects/ayyan-scribe/")}>Ayyan Scribe</a> <a href={withBase("/projects/macos-devops-workstation/")}>macOS Workstation</a></p>
+        <p class="hero-cases"><span>Case studies:</span> {cases.map((c) => <><a href={withBase(`/projects/${c.slug}/`)}>{c.data.title}</a>{" "}</>)}</p>
       </div>
       <div class="welcome" data-welcome hidden>
         <div class="welcome-row">
