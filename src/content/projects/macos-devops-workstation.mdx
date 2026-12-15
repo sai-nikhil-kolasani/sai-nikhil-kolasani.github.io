@@ -12,6 +12,16 @@ imageAlt: Architecture diagram. bootstrap.sh dispatches to validation and operat
 imageCaption: "Architecture: blue is platform, teal is AI and inference, amber is validation and operations. Redrawn from the repository's architecture documentation."
 role: "Designed and built the toolkit end to end: entry point, profiles, safety model, validation and docs."
 sourceUrl: https://github.com/sai-nikhil-kolasani/macos-devops-workstation
+repoId: 1487797271
+approved: true
+home:
+  order: 2
+  label: Platform tooling
+  blurb: Audit, dry run, and validate a Mac setup from the terminal.
+  image: /images/workstation/dry-run-card.webp
+  alt: Terminal dry run output from the macOS DevOps Workstation
+  width: 1200
+  height: 750
 results:
   - Audit, apply, repeat apply and validate run on one Apple Silicon Mac.
   - Five profiles covered by mocked acceptance tests; existing tools are preserved, never upgraded.
@@ -36,7 +46,7 @@ I designed and built the toolkit as a single `bootstrap.sh` entry point that run
 - **Safety:** no `sudo`, no secrets read or stored, and redacted logs.
 
 <figure>
-  <img src="/images/workstation/help.png" alt="Terminal output of ./bootstrap.sh --help listing actions, profiles and options." width="1200" height="750" loading="lazy" />
+  <img src="/images/workstation/help.webp" alt="Terminal output of ./bootstrap.sh --help listing actions, profiles and options." width="1200" height="750" loading="lazy" />
   <figcaption>The command surface, captured from <code>./bootstrap.sh --help</code>.</figcaption>
 </figure>
 

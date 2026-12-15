@@ -2,6 +2,89 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Colour palette. The first group comes from tailwind.config.cjs; the rest are the exact shades the components use,
+   kept as separate variables (named family-hex) so near-duplicates render exactly as before. */
+:root {
+  --ink: theme('colors.ink');
+  --paper: theme('colors.paper');
+  --mint: theme('colors.mint');
+  --violet: theme('colors.violet');
+  --navy: theme('colors.navy');
+  --accent: theme('colors.accent');
+  --teal: theme('colors.teal');
+  --amber: theme('colors.amber');
+  --amber-c9c3b4: #C9C3B4;
+  --amber-d9d3c4: #D9D3C4;
+  --amber-dad7ce: #DAD7CE;
+  --amber-f5b14c: #F5B14C;
+  --amber-ffc48a: #FFC48A;
+  --amber-ffd95a: #FFD95A;
+  --black: #000;
+  --cream-e4e1d8: #E4E1D8;
+  --cream-e6e1d6: #E6E1D6;
+  --cream-f7f2e8: #F7F2E8;
+  --gray-5b6070: #5B6070;
+  --green-0b6b55: #0B6B55;
+  --green-0c6b52: #0C6B52;
+  --green-0f5b49: #0F5B49;
+  --green-1c8b70: #1C8B70;
+  --green-2f8d77: #2F8D77;
+  --green-9ff0d6: #9FF0D6;
+  --green-b5ead8: #B5EAD8;
+  --green-dff6ee: #DFF6EE;
+  --green-e5f8f1: #E5F8F1;
+  --indigo-1b1478: #1B1478;
+  --indigo-20188f: #20188F;
+  --indigo-2a1fa0: #2A1FA0;
+  --indigo-2a2457: #2A2457;
+  --indigo-2e24ad: #2E24AD;
+  --indigo-3a2fc0: #3A2FC0;
+  --indigo-3f348f: #3F348F;
+  --indigo-4a3db0: #4A3DB0;
+  --indigo-4a3fb0: #4A3FB0;
+  --indigo-5a4fc4: #5A4FC4;
+  --indigo-5d4fc9: #5D4FC9;
+  --indigo-9b8cf5: #9B8CF5;
+  --indigo-cfc6ff: #CFC6FF;
+  --indigo-d9d2ff: #D9D2FF;
+  --indigo-dad3f0: #DAD3F0;
+  --indigo-ece8ff: #ECE8FF;
+  --indigo-efe9ff: #EFE9FF;
+  --night-0a0f1a: #0A0F1A;
+  --night-0e1421: #0E1421;
+  --night-0f0a55: #0F0A55;
+  --night-0f1626: #0F1626;
+  --night-123a37: #123A37;
+  --night-141c2e: #141C2E;
+  --night-16283a: #16283A;
+  --night-1f2a44: #1F2A44;
+  --night-1f2b45: #1F2B45;
+  --night-20080c: #20080C;
+  --night-3a1a22: #3A1A22;
+  --night-3a2c14: #3A2C14;
+  --red-ff7a7a: #FF7A7A;
+  --red-ffa0a0: #FFA0A0;
+  --red-ffb0b0: #FFB0B0;
+  --slate-22304a: #22304A;
+  --slate-26324f: #26324F;
+  --slate-2a3957: #2A3957;
+  --slate-2b3242: #2B3242;
+  --slate-36466a: #36466A;
+  --slate-3b4254: #3B4254;
+  --slate-4a5163: #4A5163;
+  --slate-4a5a88: #4A5A88;
+  --slate-5b6275: #5B6275;
+  --slate-8e97ad: #8E97AD;
+  --slate-9aa3b8: #9AA3B8;
+  --slate-aeb4c4: #AEB4C4;
+  --slate-b7bdcc: #B7BDCC;
+  --slate-c9ccd6: #C9CCD6;
+  --slate-c9ceda: #C9CEDA;
+  --slate-d3d7e2: #D3D7E2;
+  --white: #FFF;
+  --white-fbfaf7: #FBFAF7;
+}
+
 @layer base {
   html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
   body { @apply bg-paper text-ink font-sans antialiased; line-height: 1.65; font-size: 1.0625rem; }
@@ -29,9 +112,9 @@
   .eyebrow-light { @apply font-sans text-xs font-semibold uppercase tracking-[0.14em] text-[#B8AAFF] mb-3; }
   .btn-light { @apply inline-flex items-center justify-center rounded-md border border-white/40 bg-transparent px-5 py-2.5 text-sm font-semibold text-white no-underline transition hover:bg-white/10; }
   .panel { @apply rounded-lg border border-rule bg-white p-5 sm:p-6; }
-  .tone-blue { --tone: #5B46D9; }
-  .tone-teal { --tone: #0F766E; }
-  .tone-amber { --tone: #B45309; }
+  .tone-blue { --tone: var(--accent); }
+  .tone-teal { --tone: var(--teal); }
+  .tone-amber { --tone: var(--amber); }
   .tone-top { border-top: 4px solid var(--tone); }
   .tone-tag { @apply inline-block rounded-full border px-2.5 py-0.5 text-xs font-semibold; color: var(--tone); border-color: var(--tone); }
   .motif { background-repeat: no-repeat; background-position: right top; }

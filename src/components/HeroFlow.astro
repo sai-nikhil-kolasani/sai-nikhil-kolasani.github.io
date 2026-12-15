@@ -80,22 +80,22 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
 </section>
 
 <style is:global>
-  .hf { margin-top: 1.4rem; padding: 1rem 1rem 1.1rem; border: 2px solid #0C1018; border-radius: 1rem; background: rgba(255,255,255,.7); max-width: 36rem; }
+  .hf { margin-top: 1.4rem; padding: 1rem 1rem 1.1rem; border: 2px solid var(--ink); border-radius: 1rem; background: rgba(255,255,255,.7); max-width: 36rem; }
   .hf-top { display: grid; gap: .6rem; }
-  .hf-h { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #5a4fc4; }
-  .hf-demo { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border: 1px solid #5a4fc4; border-radius: 999px; font-size: .64rem; letter-spacing: .08em; }
+  .hf-h { margin: 0; font-size: .78rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--indigo-5a4fc4); }
+  .hf-demo { display: inline-block; margin-left: .4rem; padding: .1rem .45rem; border: 1px solid var(--indigo-5a4fc4); border-radius: 999px; font-size: .64rem; letter-spacing: .08em; }
   .hf-ctl { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
-  .hf-run { min-height: 44px; padding: 0 1.1rem; border: 2px solid #0C1018; border-radius: 999px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
-  .hf-run { background: #0C1018; color: #F5F1E8; }
-  .hf-run:hover { background: #5a4fc4; border-color: #5a4fc4; }
-  .hf-run[aria-busy="true"] { background: #5a4fc4; border-color: #5a4fc4; color: #fff; }
-  .hf-run:focus-visible { outline: 3px solid #5a4fc4; outline-offset: 3px; }
-  .hf-scene { margin-top: .8rem; border: 1.5px solid #c9c3b4; border-radius: .8rem; background: #efe9ff; overflow: hidden; }
+  .hf-run { min-height: 44px; padding: 0 1.1rem; border: 2px solid var(--ink); border-radius: 999px; font: inherit; font-size: .92rem; font-weight: 800; cursor: pointer; }
+  .hf-run { background: var(--ink); color: var(--paper); }
+  .hf-run:hover { background: var(--indigo-5a4fc4); border-color: var(--indigo-5a4fc4); }
+  .hf-run[aria-busy="true"] { background: var(--indigo-5a4fc4); border-color: var(--indigo-5a4fc4); color: var(--white); }
+  .hf-run:focus-visible { outline: 3px solid var(--indigo-5a4fc4); outline-offset: 3px; }
+  .hf-scene { margin-top: .8rem; border: 1.5px solid var(--amber-c9c3b4); border-radius: .8rem; background: var(--indigo-efe9ff); overflow: hidden; }
   .hf-scene svg { display: block; width: 100%; height: auto; }
-  .hf-t { font: 800 8px/1 ui-monospace, monospace; fill: #76E2C2; letter-spacing: .1em; }
-  .hf-bt { font: 800 8px/1 system-ui, sans-serif; fill: #fff; text-anchor: middle; }
+  .hf-t { font: 800 8px/1 ui-monospace, monospace; fill: var(--mint); letter-spacing: .1em; }
+  .hf-bt { font: 800 8px/1 system-ui, sans-serif; fill: var(--white); text-anchor: middle; }
   .hf-df { font: 700 8px/1 ui-monospace, monospace; }
-  .p-l { fill: none; stroke: #ffd95a; stroke-width: 2; stroke-dasharray: 3 3; stroke-linecap: round; }
+  .p-l { fill: none; stroke: var(--amber-ffd95a); stroke-width: 2; stroke-dasharray: 3 3; stroke-linecap: round; }
 
   /* Which screen shows in which phase */
   .hf-scene .s-planning, .hf-scene .s-dev { display: none; }
@@ -140,14 +140,14 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
   @keyframes hf-draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
 
   .hf-pills { list-style: none; margin: .7rem 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem; }
-  .hf-pills li { padding: .15rem .5rem; border: 1.5px solid #c9c3b4; border-radius: 999px; font-size: .72rem; font-weight: 700; color: #5b6275; background: #fff; transition: background-color .3s, border-color .3s, color .3s; }
-  .hf-pills li.is-done { border-color: #0C1018; color: #0C1018; background: #dff6ee; }
-  .hf-pills li.is-on { border-color: #5a4fc4; background: #5a4fc4; color: #fff; }
-  .hf-status { margin: .6rem 0 0; font-size: .9rem; line-height: 1.4; color: #2b3242; min-height: 2.6em; }
-  .hf-done { margin: .2rem 0 0; font-weight: 800; color: #0c6b52; }
-  .hf-fly { position: absolute; z-index: 20; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: #76E2C2; border: 2px solid #0C1018; box-shadow: 0 0 0 5px rgba(118,226,194,.35), 0 0 18px 4px rgba(118,226,194,.7); pointer-events: none; opacity: 0; }
-  .pl-step.hf-landed { box-shadow: 0 0 0 3px #76E2C2; animation: hf-land .7s cubic-bezier(.3,1.4,.5,1); }
-  @keyframes hf-land { 0% { transform: scale(.94); box-shadow: 0 0 0 14px rgba(118,226,194,.0); } 45% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(118,226,194,.45); } 100% { transform: none; box-shadow: 0 0 0 3px #76E2C2; } }
+  .hf-pills li { padding: .15rem .5rem; border: 1.5px solid var(--amber-c9c3b4); border-radius: 999px; font-size: .72rem; font-weight: 700; color: var(--slate-5b6275); background: var(--white); transition: background-color .3s, border-color .3s, color .3s; }
+  .hf-pills li.is-done { border-color: var(--ink); color: var(--ink); background: var(--green-dff6ee); }
+  .hf-pills li.is-on { border-color: var(--indigo-5a4fc4); background: var(--indigo-5a4fc4); color: var(--white); }
+  .hf-status { margin: .6rem 0 0; font-size: .9rem; line-height: 1.4; color: var(--slate-2b3242); min-height: 2.6em; }
+  .hf-done { margin: .2rem 0 0; font-weight: 800; color: var(--green-0c6b52); }
+  .hf-fly { position: absolute; z-index: 20; left: 0; top: 0; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--mint); border: 2px solid var(--ink); box-shadow: 0 0 0 5px rgba(118,226,194,.35), 0 0 18px 4px rgba(118,226,194,.7); pointer-events: none; opacity: 0; }
+  .pl-step.hf-landed { box-shadow: 0 0 0 3px var(--mint); animation: hf-land .7s cubic-bezier(.3,1.4,.5,1); }
+  @keyframes hf-land { 0% { transform: scale(.94); box-shadow: 0 0 0 14px rgba(118,226,194,.0); } 45% { transform: scale(1.05); box-shadow: 0 0 0 8px rgba(118,226,194,.45); } 100% { transform: none; box-shadow: 0 0 0 3px var(--mint); } }
   @media (max-width: 420px) { .hf { padding: .85rem .7rem 1rem; } .hf-run { padding: 0 .9rem; } }
   @media (prefers-reduced-motion: reduce) {
     .hf-scene *, .hf-pills li { animation: none !important; transition: none !important; }
@@ -163,6 +163,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     const pl = document.querySelector<HTMLElement>("[data-pl]");
     const grid = root?.closest<HTMLElement>(".hero-grid");
     if (!root || !pl || !grid || root.dataset.ready) return;
+    const hf: HTMLElement = root, lab: HTMLElement = pl; // typed bindings for the hoisted start()
     root.dataset.ready = "1";
     const $ = <T extends Element>(s: string) => root.querySelector<T>(s)!;
     const run = $<HTMLButtonElement>("[data-hf-run]");
@@ -173,6 +174,9 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const fly = document.createElement("span");
     fly.className = "hf-fly"; fly.setAttribute("aria-hidden", "true"); grid.appendChild(fly);
+    // The status line narrates the guided run, so the pipeline's own live region stays quiet until it ends.
+    const plDetail = pl.querySelector<HTMLElement>("#pl-detail");
+    const quiet = (on: boolean) => plDetail?.setAttribute("aria-live", on ? "off" : "polite");
     let token = 0, running = false;
     const sleep = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
     const phase = (p: string) => { scene.dataset.phase = ""; void scene.getBoundingClientRect(); scene.dataset.phase = p; };
@@ -181,7 +185,7 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     const clearLand = () => plSteps.forEach((b) => b.classList.remove("hf-landed"));
 
     function stop(msg: string) {
-      token++; running = false; sfx.stop(); run.removeAttribute("aria-busy"); run.textContent = "Replay";
+      token++; running = false; quiet(false); sfx.stop(); run.removeAttribute("aria-busy"); run.textContent = "Replay";
       fly.style.opacity = "0"; clearLand(); mark(-1); status.textContent = msg;
       if (scene.dataset.phase !== "idle") scene.dataset.phase = "complete";
     }
@@ -204,10 +208,10 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
     async function start() {
       const id = ++token, live = () => id === token, reduced = mq.matches;
       sfx.stop();
-      running = true; done.hidden = true; clearLand();
+      running = true; quiet(true); done.hidden = true; clearLand();
       run.setAttribute("aria-busy", "true"); run.textContent = "Running…";
       sfx.play("start");
-      { const t = innerWidth >= 900 ? pl : root, r = t.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); }
+      { const t = innerWidth >= 900 ? lab : hf, r = t.getBoundingClientRect(); if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" }); }
       const beats: [string, string, number, "scan" | "connect" | "commit"][] = [
         ["research", "Research: review the brief and highlight the key requirement.", 2800, "scan"],
         ["planning", "Planning: arrange the tasks and draw the dependencies.", 3000, "connect"],
@@ -235,15 +239,17 @@ const PILLS = ["Research", "Planning", "Development", "Build", "Test", "Deploy",
         await sleep(reduced ? 1600 : 2800); if (!live()) return;
         if (i === 0) clearLand();
       }
-      mark(7); phase("complete"); running = false; token++;
+      mark(7); phase("complete"); running = false; quiet(false); token++;
       run.removeAttribute("aria-busy"); run.textContent = "Replay";
       status.textContent = "Workflow complete. The commit was built, tested, deployed and observed in this demo.";
       done.hidden = false; sfx.play("done");
-      const t = innerWidth >= 900 ? pl : root, r = t.getBoundingClientRect();
+      const t = innerWidth >= 900 ? lab : hf, r = t.getBoundingClientRect();
       if (r.top < 0 || r.bottom > innerHeight) t.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" });
     }
 
     run.addEventListener("click", start);
+    // Leaving the page ends a guided run: pending beats see a stale token and no further steps or cues fire.
+    document.addEventListener("astro:before-swap", () => { token++; running = false; sfx.stop(); }, { once: true });
     // A visitor's own selection (real click, tap or key press) ends the guided run and is honored as-is.
     pl.addEventListener("click", (e) => {
       const b = (e.target as HTMLElement).closest<HTMLButtonElement>("[data-step]");

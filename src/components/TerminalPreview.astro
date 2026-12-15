@@ -89,7 +89,10 @@ const views = [
 </section>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+  // Runs on every page load so tabs work again after a client-side navigation; each tab set is wired once.
+  const init = () => document.querySelectorAll<HTMLElement>('[data-tabs][aria-labelledby="tp-h"]').forEach((root) => {
+    if (root.dataset.ready) return;
+    root.dataset.ready = "1";
     const tabs = Array.from(root.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
     const select = (t: HTMLButtonElement, focus = false) => {
       tabs.forEach((x) => {
@@ -112,4 +115,6 @@ const views = [
       });
     });
   });
+  document.addEventListener("astro:page-load", init);
+  if (document.readyState !== "loading") init();
 </script>

@@ -103,8 +103,5 @@ export function createMusic() {
     },
     setDuck(v: boolean) { ducked = v; apply(); },
     setProgress(x: number) { p = x; },
-    // Exposed for verification only: how loud the master bus currently is.
-    get gain() { return ctx ? master.gain.value : 0; },
-    get state() { return ctx ? ctx.state : "none"; },
   };
 }

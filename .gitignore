@@ -20,3 +20,8 @@ pnpm-debug.log*
 
 # Astro
 .astro/
+# Project sync outputs (scripts/sync-projects.mjs): generated per build, may reflect private inventory locally
+src/content/projects/synced/
+src/generated/
+public/sync-manifest.json
+.sync/
